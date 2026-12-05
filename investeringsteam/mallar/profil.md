@@ -28,6 +28,13 @@ Kopiera filen till `investeringsteam/privat/profil.md` och fyll i. Katalogen `pr
 - Undantag och värderingar: <t.ex. inga tobaksbolag>
 - Hur aktiv vill du vara? <köp och behåll / några affärer per kvartal>
 
+## Daytrading (om du daytradar)
+- Andel av kapitalet som används till daytrading: <t.ex. 20 %>
+- Max förlust per dag, därefter slutar jag för dagen: <belopp>
+- Max antal affärer per dag: <antal>
+- Max positionsstorlek per affär: <belopp eller % av kapitalet>
+- Egna regler (t.ex. från /handelsutvardering): <regel – underlag>
+
 ## Kunskap
 - Erfarenhet: <år, typ av investeringar>
 - Vad vill du att teamet förklarar mer respektive mindre? <t.ex. "hoppa över grunderna i värdering">

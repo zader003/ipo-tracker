@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PÅHITTADE affärer för tester. Kontonummer, instrument och belopp är fiktiva. -->
+<FlexQueryResponse queryName="Investeringsteamet" type="AF">
+  <FlexStatements count="1">
+    <FlexStatement accountId="U0000000" fromDate="20261101" toDate="20261130" period="LastMonth" whenGenerated="20261205;081500">
+      <AccountInformation accountId="U0000000" currency="USD" />
+      <ConversionRates>
+        <ConversionRate reportDate="20261130" fromCurrency="SEK" toCurrency="USD" rate="0.1" />
+        <ConversionRate reportDate="20261130" fromCurrency="EUR" toCurrency="USD" rate="1.1" />
+      </ConversionRates>
+      <Trades>
+        <Trade currency="USD" fxRateToBase="1" assetCategory="STK" symbol="AAA" description="FIKTIV A" dateTime="20261102;093500" tradeDate="20261102" buySell="BUY" quantity="100" tradePrice="10" multiplier="1" ibCommission="-1" ibCommissionCurrency="USD" openCloseIndicator="O" levelOfDetail="EXECUTION" />
+        <Trade currency="USD" fxRateToBase="1" assetCategory="STK" symbol="AAA" description="FIKTIV A" dateTime="20261102;093500" tradeDate="20261102" buySell="BUY" quantity="100" tradePrice="10" multiplier="1" ibCommission="-1" ibCommissionCurrency="USD" openCloseIndicator="O" levelOfDetail="ORDER" />
+        <Trade currency="USD" fxRateToBase="1" assetCategory="STK" symbol="AAA" description="FIKTIV A" dateTime="20261102;095000" tradeDate="20261102" buySell="SELL" quantity="-100" tradePrice="10.5" multiplier="1" ibCommission="-1" ibCommissionCurrency="USD" openCloseIndicator="C" fifoPnlRealized="49" levelOfDetail="EXECUTION" />
+        <Trade currency="USD" fxRateToBase="1" assetCategory="STK" symbol="BBB" description="FIKTIV B" dateTime="20261103;100000" tradeDate="20261103" buySell="SELL" quantity="-50" tradePrice="20" multiplier="1" ibCommission="-1" ibCommissionCurrency="USD" openCloseIndicator="O" levelOfDetail="EXECUTION" />
+        <Trade currency="USD" fxRateToBase="1" assetCategory="STK" symbol="BBB" description="FIKTIV B" dateTime="20261103;100300" tradeDate="20261103" buySell="BUY" quantity="50" tradePrice="20.4" multiplier="1" ibCommission="-1" ibCommissionCurrency="USD" openCloseIndicator="C" fifoPnlRealized="-21" levelOfDetail="EXECUTION" />
+        <Trade currency="USD" fxRateToBase="1" assetCategory="STK" symbol="AAA" description="FIKTIV A" dateTime="20261104;150000" tradeDate="20261104" buySell="BUY" quantity="200" tradePrice="10" multiplier="1" ibCommission="-2" ibCommissionCurrency="USD" openCloseIndicator="O" levelOfDetail="EXECUTION" />
+        <Trade currency="USD" fxRateToBase="1" assetCategory="STK" symbol="AAA" description="FIKTIV A" dateTime="20261105;094000" tradeDate="20261105" buySell="SELL" quantity="-100" tradePrice="11" multiplier="1" ibCommission="-1" ibCommissionCurrency="USD" openCloseIndicator="C" levelOfDetail="EXECUTION" />
+        <Trade currency="USD" fxRateToBase="1" assetCategory="STK" symbol="AAA" description="FIKTIV A" dateTime="20261105;110000" tradeDate="20261105" buySell="SELL" quantity="-300" tradePrice="9" multiplier="1" ibCommission="-3" ibCommissionCurrency="USD" openCloseIndicator="C;O" levelOfDetail="EXECUTION" />
+        <Trade currency="USD" fxRateToBase="1" assetCategory="STK" symbol="AAA" description="FIKTIV A" dateTime="20261105;113000" tradeDate="20261105" buySell="BUY" quantity="200" tradePrice="8.5" multiplier="1" ibCommission="-2" ibCommissionCurrency="USD" openCloseIndicator="C" levelOfDetail="EXECUTION" />
+        <Trade currency="EUR" fxRateToBase="1.1" assetCategory="STK" symbol="CCC" description="FIKTIV C" dateTime="20261106;091000" tradeDate="20261106" buySell="SELL" quantity="-10" tradePrice="50" multiplier="1" ibCommission="-2" ibCommissionCurrency="EUR" openCloseIndicator="C" fifoPnlRealized="30" levelOfDetail="EXECUTION" />
+        <Trade currency="USD" fxRateToBase="1" assetCategory="STK" symbol="DDD" description="FIKTIV D" dateTime="20261106;140000" tradeDate="20261106" buySell="BUY" quantity="10" tradePrice="5" multiplier="1" ibCommission="-1" ibCommissionCurrency="USD" openCloseIndicator="O" levelOfDetail="EXECUTION" />
+      </Trades>
+    </FlexStatement>
+  </FlexStatements>
+</FlexQueryResponse>

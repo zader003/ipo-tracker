@@ -12,6 +12,9 @@ Det är **beslutsstöd, inte investeringsrådgivning**. Teamet lägger inga orde
 /investeringsrad Jag har fått erbjudande om att investera i en seed-runda i <bolag>. Vad ska jag titta på?
 /investeringsrad ISK eller KF för mina amerikanska utdelningsaktier?
 /investeringsrad Följ upp mitt beslut om <bolag> från i våras.
+
+/handelsutvardering        Statistik och regler ur dina egna affärer hos IBKR
+/handelsdag                Förberedelse inför börsöppning: bevakningslista, kalender, dina regler
 ```
 
 Första gången: kopiera mallarna och fyll i, så slipper teamet gissa. Har du konto hos Interactive Brokers kan innehaven hämtas automatiskt, se [ibkr/README.md](ibkr/README.md).
@@ -32,9 +35,17 @@ cp investeringsteam/mallar/*.md investeringsteam/privat/
 | Onoterat-analytiker | `.claude/agents/onoterat-analytiker.md` | Due diligence på onoterade bolag, pre-IPO, VC/PE-fonder, ELTIF, investmentbolag. |
 | Allokerare | `.claude/agents/allokerare.md` | Fördelning mellan tillgångsslag, valutasäkring, rebalansering, instrument för svenska privatpersoner. |
 | Skatterådgivare | `.claude/agents/skatteradgivare.md` | ISK, KF, depå, eget bolag, utländsk källskatt och W-8BEN, onoterat utanför ISK, arvsfrågor. |
+| Handelsanalytiker | `.claude/agents/handelsanalytiker.md` | Dina egna affärer: finns det en fördel, var tjänas och förloras pengarna, vilka regler stöder datan. Används via `/handelsutvardering`. |
 | Kritiker | `.claude/agents/kritiker.md` | Djävulens advokat. Kontrollerar de viktigaste siffrorna själv och prövar tesen innan du får den. Kör på en annan modell. |
 
 Gemensamma regler för alla roller (källkrav, aktualitet, rapportformat): `investeringsteam/gemensamma-regler.md`.
+
+## Daytrading
+
+Två kommandon är byggda för den som daytradar. Inget av dem ger köp- eller säljsignaler.
+
+- **`/handelsutvardering`** kör `investeringsteam/ibkr/handelsstatistik.py` på dina IBKR-affärer och låter handelsanalytikern tolka resultatet: träffsäkerhet, vinst/förlust-kvot, avgifternas andel, resultat per tid på dagen, innehavstid, lång/kort och instrument, med konfidensintervall så att du ser om resultatet går att skilja från slumpen. Du får högst fem regler som datan stöder.
+- **`/handelsdag`** kör `investeringsteam/handel/bevakning.py` för din bevakningslista (kurs i förhandeln, gap, relativ volym, typisk dagsrörelse, rubriker), tar fram dagens makrobesked och bolagsrapporter med svenska klockslag och påminner om dina egna regler. Skapa listan från `investeringsteam/mallar/bevakningslista.md`.
 
 ## Hur ett ärende går till
 
