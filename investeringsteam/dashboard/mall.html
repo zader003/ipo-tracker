@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="referrer" content="no-referrer">
+<title>Handelsöversikt</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --pos: #257de0; --neg: #ec4647;
+  --good-text: #006c10; --bad-text: #c42b2c; --wash: rgba(37,125,224,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --pos: #338ced; --neg: #eb6263;
+    --good-text: #53c556; --bad-text: #f07a7b; --wash: rgba(51,140,237,0.14);
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --series-1: #338ced; --pos: #338ced; --neg: #eb6263;
+  --good-text: #53c556; --bad-text: #f07a7b; --wash: rgba(51,140,237,0.14);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+.viz-root {
+  min-height: 100vh; background: var(--page); color: var(--text-primary);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.wrap { max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; }
+header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+.sub, .note { color: var(--text-secondary); font-size: 13px; }
+.note { margin: 6px 0 0; }
+button, select {
+  font: inherit; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer;
+}
+button:hover, select:hover { background: var(--wash); }
+button:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+nav.tabs { display: flex; gap: 4px; margin: 20px 0 16px; border-bottom: 1px solid var(--border); }
+nav.tabs button { border: 0; border-radius: 8px 8px 0 0; background: none; padding: 8px 14px; color: var(--text-secondary); }
+nav.tabs button[aria-selected="true"] { color: var(--text-primary); font-weight: 600; box-shadow: inset 0 -2px 0 var(--text-primary); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 16px; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 6px 12px; }
+.seg button[aria-pressed="true"] { background: var(--wash); font-weight: 600; }
+.filters label { color: var(--text-secondary); font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+.g3 { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
+.card .chart { margin-top: 10px; position: relative; }
+.hero { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; margin-bottom: 16px; }
+.hero .card.main { flex: 1 1 260px; }
+.hero .big { font-size: 48px; font-weight: 600; line-height: 1.1; margin-top: 4px; }
+.tiles { flex: 3 1 600px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.tile .lbl { color: var(--text-secondary); font-size: 13px; }
+.tile .val { font-size: 22px; font-weight: 600; margin-top: 2px; }
+.tile .det { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+.pos-t { color: var(--good-text); } .neg-t { color: var(--bad-text); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { color: var(--text-secondary); font-weight: 500; position: sticky; top: 0; background: var(--surface-1); }
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { color: var(--text-primary); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow: auto; max-height: 560px; margin-top: 10px; }
+details.tabular { margin-top: 8px; }
+details.tabular summary { color: var(--text-secondary); font-size: 12px; cursor: pointer; }
+details.tabular .tablewrap { max-height: 260px; }
+.msg { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.msg code { font-size: 12px; }
+.tip {
+  position: fixed; pointer-events: none; z-index: 10; display: none;
+  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); max-width: 280px;
+}
+.tip .tv { font-size: 14px; font-weight: 600; }
+.tip .tl { color: var(--text-secondary); }
+.tip .row { display: flex; gap: 6px; align-items: center; }
+.tip .key { width: 12px; height: 2px; border-radius: 1px; flex: none; }
+svg text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+svg .endlbl { fill: var(--text-primary); font-weight: 600; }
+.watch-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.watch-head > div:first-child { min-width: 0; }
+.watch-head > div:first-child .sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.watch-head > div:last-child { flex: none; }
+.watch-head .px { font-size: 22px; font-weight: 600; }
+.kv { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
+.kv b { color: var(--text-primary); font-weight: 600; }
+.mini { font-size: 12px; color: var(--text-secondary); margin-top: 10px; }
+.legend { display: flex; gap: 12px; font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Handelsöversikt</h1>
+      <div class="sub" id="meta"></div>
+    </div>
+    <button id="theme" type="button" aria-label="Byt mellan ljust och mörkt läge">Ljust / mörkt</button>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="oversikt" aria-selected="true">Översikt</button>
+    <button role="tab" data-tab="affarer" aria-selected="false">Affärer</button>
+    <button role="tab" data-tab="bevakning" aria-selected="false">Bevakning</button>
+    <button role="tab" data-tab="innehav" aria-selected="false">Innehav</button>
+  </nav>
+
+  <div id="meddelanden"></div>
+
+  <div class="filters" id="filters">
+    <div class="seg" role="group" aria-label="Urval" id="f-urval">
+      <button type="button" data-v="alla" aria-pressed="true">Alla affärer</button>
+      <button type="button" data-v="dag" aria-pressed="false">Dagsaffärer</button>
+      <button type="button" data-v="lang" aria-pressed="false">Längre</button>
+    </div>
+    <label>Period
+      <select id="f-period">
+        <option value="0">Hela rapportperioden</option>
+        <option value="7">Senaste 7 dagarna</option>
+        <option value="30">Senaste 30 dagarna</option>
+        <option value="90">Senaste 90 dagarna</option>
+      </select>
+    </label>
+    <label>Instrument <select id="f-symbol"><option value="">Alla</option></select></label>
+    <label>Sida
+      <select id="f-sida"><option value="">Lång och kort</option><option>Lång</option><option>Kort</option></select>
+    </label>
+  </div>
+
+  <section id="tab-oversikt" role="tabpanel">
+    <div class="hero">
+      <div class="card main">
+        <div class="lbl sub">Resultat efter courtage</div>
+        <div class="big" id="hero-val">–</div>
+        <div class="sub" id="hero-sub"></div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h2>Ackumulerat resultat</h2><div class="sub">Efter varje avslutad affär</div><div class="chart" id="c-kurva"></div></div>
+      <div class="card"><h2>Nedgång från högsta punkten</h2><div class="sub">Hur långt under tidigare topp resultatet låg</div><div class="chart" id="c-dd"></div></div>
+      <div class="card"><h2>Resultat per dag</h2><div class="sub">Summa per handelsdag (stängningsdag)</div><div class="chart" id="c-dag"></div></div>
+      <div class="card"><h2>Fördelning av resultat per affär</h2><div class="sub">Antal affärer per resultatintervall</div><div class="chart" id="c-hist"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h2>Per klockslag</h2><div class="sub">Resultat efter timme då affären öppnades (rapportens tidszon)</div><div class="chart" id="c-timme"></div></div>
+      <div class="card"><h2>Per veckodag</h2><div class="sub">Resultat efter dag då affären öppnades</div><div class="chart" id="c-veckodag"></div></div>
+      <div class="card"><h2>Per innehavstid</h2><div class="sub">Hur länge positionen var öppen</div><div class="chart" id="c-innehav"></div></div>
+      <div class="card"><h2>Per instrument</h2><div class="sub">De 15 instrument som påverkat resultatet mest</div><div class="chart" id="c-instrument"></div></div>
+    </div>
+    <p class="note">Statistiken bygger på affärer som både öppnats och stängts inom rapportperioden, matchade enligt först in, först ut. Belopp i <span class="valuta"></span>. Det här är en sammanställning av historiska affärer, inte köp- eller säljsignaler.</p>
+  </section>
+
+  <section id="tab-affarer" role="tabpanel" hidden>
+    <div class="card">
+      <h2>Avslutade affärer</h2>
+      <div class="sub" id="affarer-sub">Klicka på en kolumnrubrik för att sortera.</div>
+      <div class="tablewrap" id="t-avslut"></div>
+    </div>
+    <div class="card" style="margin-top:16px" id="card-fore">
+      <h2>Avslut av positioner öppnade före perioden</h2>
+      <div class="sub">Resultat enligt IBKR:s egen beräkning. Ingår inte i statistiken ovan.</div>
+      <div class="tablewrap" id="t-fore"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Alla exekveringar</h2>
+      <div class="sub">Varje enskild utförd order i rapporten, filtrerat på instrument.</div>
+      <div class="tablewrap" id="t-exek"></div>
+    </div>
+  </section>
+
+  <section id="tab-bevakning" role="tabpanel" hidden>
+    <p class="sub" id="bev-sub"></p>
+    <div class="grid g3" id="bev-grid"></div>
+  </section>
+
+  <section id="tab-innehav" role="tabpanel" hidden>
+    <div class="hero" id="innehav-hero"></div>
+    <div class="grid g2">
+      <div class="card"><h2>Positioner efter värde</h2><div class="sub" id="innehav-sub"></div><div class="chart" id="c-positioner"></div></div>
+      <div class="card"><h2>Orealiserat resultat per position</h2><div class="sub">Mot anskaffningsvärdet</div><div class="chart" id="c-orealiserat"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>Alla positioner</h2><div class="tablewrap" id="t-positioner"></div></div>
+  </section>
+</div>
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+</div>
+
+<script id="data" type="application/json">/*__DATA__*/null</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent) || {};
+const IB = DATA.ibkr;
+const VALUTA = IB ? IB.valuta : "SEK";
+const NS = "http://www.w3.org/2000/svg";
+const $ = (s) => document.querySelector(s);
+
+// ---------------------------------------------------------------- format
+const nf = (d) => new Intl.NumberFormat("sv-SE", { minimumFractionDigits: d, maximumFractionDigits: d });
+const nf0 = nf(0), nf1 = nf(1), nf2 = nf(2);
+const fmtKr = (v) => v == null ? "–" : nf0.format(v) + " " + VALUTA;
+const fmtSigned = (v) => v == null ? "–" : (v > 0 ? "+" : "") + nf0.format(v) + " " + VALUTA;
+const fmtPct = (v, d = 0) => v == null ? "–" : nf(d).format(v * 100) + " %";
+const fmtPctTal = (v, d = 1) => v == null ? "–" : (v > 0 ? "+" : "") + nf(d).format(v) + " %";
+const fmtPris = (v) => v == null ? "–" : (Math.abs(v) < 2 ? nf(4) : nf2).format(v);
+// En stil per axel: alla etiketter i tusental om axeln når 10 000, annars i sin helhet.
+const axelFmt = (ticks) => {
+  const max = Math.max(...ticks.map(Math.abs));
+  const tus = VALUTA === "SEK" ? " tkr" : " tn";
+  if (max >= 1e7) return (v) => v === 0 ? "0" : nf0.format(v / 1e6) + " mn";
+  if (max >= 1e4) return (v) => v === 0 ? "0" : (v % 1000 === 0 ? nf0 : nf1).format(v / 1e3) + tus;
+  return (v) => nf0.format(v);
+};
+const fmtAxel = (v) => axelFmt([v])(v);
+const fmtVarde = (v) => nf0.format(v);
+const fmtAxelPris = (v) => (Math.abs(v) < 10 ? nf2 : nf0).format(v);
+const parseTid = (s) => s ? new Date(s) : null;
+const datum = (d) => d.toLocaleDateString("sv-SE");
+const datumKort = (d) => d.toLocaleDateString("sv-SE", { day: "numeric", month: "short" });
+const tidSthlm = (ms) => new Date(ms).toLocaleTimeString("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit" });
+const datumSthlm = (ms) => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm", day: "numeric", month: "short", year: "numeric" });
+const css = (name) => getComputedStyle($(".viz-root")).getPropertyValue(name).trim();
+
+// ---------------------------------------------------------------- dom helpers
+function h(tag, attrs, parent, text) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function s(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+// ---------------------------------------------------------------- tooltip
+const TIP = $("#tip");
+function visaTip(ev, rader) {
+  TIP.textContent = "";
+  for (const r of rader) {
+    const rad = h("div", { class: "row" }, TIP);
+    if (r.key) h("span", { class: "key", style: "background:" + r.key }, rad);
+    h("span", { class: r.strong ? "tv" : "tl" }, rad, r.text);
+  }
+  TIP.style.display = "block";
+  const box = TIP.getBoundingClientRect();
+  let x, y;
+  if (ev && ev.clientX != null && ev.type !== "focus") { x = ev.clientX + 14; y = ev.clientY + 14; }
+  else { const r = ev.target.getBoundingClientRect(); x = r.right + 8; y = r.top; }
+  if (x + box.width > innerWidth - 8) x = Math.max(8, x - box.width - 28);
+  if (y + box.height > innerHeight - 8) y = Math.max(8, innerHeight - box.height - 8);
+  TIP.style.left = x + "px"; TIP.style.top = y + "px";
+}
+const gomTip = () => { TIP.style.display = "none"; };
+
+// ---------------------------------------------------------------- scales
+function niceTicks(min, max, count) {
+  if (!isFinite(min) || !isFinite(max)) { min = 0; max = 1; }
+  if (min === max) { const d = Math.abs(min) * 0.05 || 1; min -= d; max += d; }
+  const raw = (max - min) / (count || 5);
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const e = raw / mag;
+  const step = (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1) * mag;
+  const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step;
+  const ticks = [];
+  for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.abs(v) < step / 1e6 ? 0 : +v.toPrecision(12));
+  return { lo, hi, ticks };
+}
+const lin = (d0, d1, r0, r1) => (v) => d1 === d0 ? (r0 + r1) / 2 : r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+const textBredd = (t) => String(t).length * 6.6;
+
+function tabellVy(host, kolumner, rader) {
+  const d = h("details", { class: "tabular" }, host);
+  h("summary", {}, d, "Visa som tabell");
+  const w = h("div", { class: "tablewrap" }, d);
+  byggTabell(w, kolumner, rader, false);
+}
+
+// ---------------------------------------------------------------- line chart (one series)
+// o: { points: [[x, y]], xTyp: "tid" | "ms", height, yFmt, xFmt, tipX, area, farg, noll, refs: [{y, text}], marks: [{x, text}], tabell }
+function linjediagram(host, o) {
+  host.textContent = "";
+  const pts = o.points;
+  if (!pts.length) { h("div", { class: "sub" }, host, "Inga data i urvalet."); return; }
+  if (pts.length < 2) { h("div", { class: "sub" }, host, "För få datapunkter för en graf."); return; }
+  const W = Math.max(280, host.clientWidth), H = o.height || 240;
+  let ymin = Math.min(...pts.map(p => p[1])), ymax = Math.max(...pts.map(p => p[1]));
+  for (const r of o.refs || []) { ymin = Math.min(ymin, r.y); ymax = Math.max(ymax, r.y); }
+  if (o.noll) { ymin = Math.min(0, ymin); ymax = Math.max(0, ymax); }
+  const yt = niceTicks(ymin, ymax, 5);
+  const yFmt = o.yFmt || axelFmt(yt.ticks);
+  const ml = Math.max(...yt.ticks.map(t => textBredd(yFmt(t)))) + 10;
+  const endTxt = (o.tipY || fmtVarde)(pts[pts.length - 1][1]);
+  const m = { t: 14, r: Math.max(16, textBredd(endTxt) + 14), b: 24, l: ml };
+  const xmin = pts[0][0], xmax = pts[pts.length - 1][0];
+  const X = lin(xmin, xmax, m.l, W - m.r), Y = lin(yt.lo, yt.hi, H - m.b, m.t);
+  const farg = o.farg || css("--series-1");
+  const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.etikett || "Linjediagram" }, host);
+
+  for (const t of yt.ticks) {
+    const y = Y(t);
+    s("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: t === 0 ? css("--axis") : css("--grid"), "stroke-width": 1 }, svg);
+    s("text", { x: m.l - 8, y: y + 4, "text-anchor": "end" }, svg, yFmt(t));
+  }
+  // x-axel: 4–6 etiketter
+  const n = Math.max(2, Math.min(6, Math.floor((W - m.l - m.r) / 90)));
+  for (let i = 0; i < n; i++) {
+    const xv = xmin + (xmax - xmin) * i / (n - 1);
+    s("text", { x: X(xv), y: H - 6, "text-anchor": i === 0 ? "start" : i === n - 1 ? "end" : "middle" }, svg, o.xFmt(xv));
+  }
+  for (const mk of o.marks || []) {
+    if (mk.x < xmin || mk.x > xmax) continue;
+    s("line", { x1: X(mk.x), x2: X(mk.x), y1: m.t, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1 }, svg);
+    s("text", { x: X(mk.x) + 4, y: H - m.b - 5 }, svg, mk.text);
+  }
+  for (const r of o.refs || []) {
+    s("line", { x1: m.l, x2: W - m.r, y1: Y(r.y), y2: Y(r.y), stroke: css("--text-secondary"), "stroke-width": 1, "stroke-opacity": 0.6 }, svg);
+    s("text", { x: m.l + 4, y: Y(r.y) - 4 }, svg, r.text);
+  }
+  const d = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("");
+  if (o.area) {
+    const bas = Y(Math.max(yt.lo, Math.min(0, yt.hi)));
+    s("path", { d: d + `L${X(xmax).toFixed(1)},${bas}L${X(xmin).toFixed(1)},${bas}Z`, fill: farg, "fill-opacity": 0.1 }, svg);
+  }
+  s("path", { d, fill: "none", stroke: farg, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  const sist = pts[pts.length - 1];
+  s("circle", { cx: X(sist[0]), cy: Y(sist[1]), r: 4, fill: farg, stroke: css("--surface-1"), "stroke-width": 2 }, svg);
+  s("text", { x: X(sist[0]) + 8, y: Y(sist[1]) + 4, class: "endlbl" }, svg, endTxt);
+
+  // Hårkors och tooltip
+  const kors = s("line", { y1: m.t, y2: H - m.b, stroke: css("--axis"), "stroke-width": 1, visibility: "hidden" }, svg);
+  const prick = s("circle", { r: 4, fill: farg, stroke: css("--surface-1"), "stroke-width": 2, visibility: "hidden" }, svg);
+  const yta = s("rect", { x: m.l, y: 0, width: W - m.l - m.r, height: H, fill: "transparent", tabindex: 0, "aria-label": "Flytta med piltangenterna för att läsa värden" }, svg);
+  const px = pts.map(p => X(p[0]));
+  let akt = pts.length - 1;
+  const visa = (i, ev) => {
+    akt = i; const p = pts[i];
+    kors.setAttribute("x1", px[i]); kors.setAttribute("x2", px[i]); kors.setAttribute("visibility", "visible");
+    prick.setAttribute("cx", px[i]); prick.setAttribute("cy", Y(p[1])); prick.setAttribute("visibility", "visible");
+    visaTip(ev, [{ text: (o.tipY || fmtSigned)(p[1]), strong: true, key: farg }, { text: (o.tipX || o.xFmt)(p[0], i) }]);
+  };
+  const narmast = (x) => {
+    let lo = 0, hi = px.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (px[mid] < x) lo = mid; else hi = mid; }
+    return Math.abs(px[lo] - x) <= Math.abs(px[hi] - x) ? lo : hi;
+  };
+  yta.addEventListener("pointermove", (ev) => {
+    const r = svg.getBoundingClientRect();
+    visa(narmast((ev.clientX - r.left) * W / r.width), ev);
+  });
+  const dolj = () => { kors.setAttribute("visibility", "hidden"); prick.setAttribute("visibility", "hidden"); gomTip(); };
+  yta.addEventListener("pointerleave", dolj);
+  yta.addEventListener("blur", dolj);
+  yta.addEventListener("focus", (ev) => visa(akt, ev));
+  yta.addEventListener("keydown", (ev) => {
+    if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") {
+      ev.preventDefault();
+      visa(Math.max(0, Math.min(pts.length - 1, akt + (ev.key === "ArrowRight" ? 1 : -1))), { target: yta, type: "focus" });
+    }
+  });
+  if (o.tabell) tabellVy(host, o.tabell.kolumner, o.tabell.rader);
+}
+
+// ---------------------------------------------------------------- bar chart
+function stapelvag(x0, y0, x1, y1, w, liggande) {
+  // Rundad (4px) datakant, rak mot baslinjen.
+  if (liggande) {
+    const len = Math.abs(x1 - x0); if (len < 0.5) return "";
+    const r = Math.min(4, w / 2, len), sg = Math.sign(x1 - x0) || 1;
+    return `M${x0},${y0}L${x1 - sg * r},${y0}Q${x1},${y0} ${x1},${y0 + r}L${x1},${y0 + w - r}Q${x1},${y0 + w} ${x1 - sg * r},${y0 + w}L${x0},${y0 + w}Z`;
+  }
+  const len = Math.abs(y1 - y0); if (len < 0.5) return "";
+  const r = Math.min(4, w / 2, len), sg = Math.sign(y1 - y0) || 1;
+  return `M${x0},${y0}L${x0},${y1 - sg * r}Q${x0},${y1} ${x0 + r},${y1}L${x0 + w - r},${y1}Q${x0 + w},${y1} ${x0 + w},${y1 - sg * r}L${x0 + w},${y0}Z`;
+}
+
+// o: { items: [{label, value, tip: [text]}], liggande, fmt, etiketter, height, farg(item), glest }
+function stapeldiagram(host, o) {
+  host.textContent = "";
+  const items = o.items;
+  if (!items.length) { h("div", { class: "sub" }, host, "Inga data i urvalet."); return; }
+  const W = Math.max(280, host.clientWidth);
+  let vmin = Math.min(0, ...items.map(i => i.value)), vmax = Math.max(0, ...items.map(i => i.value));
+  if (o.etiketter && !o.liggande) { const luft = (vmax - vmin) * 0.12; if (vmin < 0) vmin -= luft; if (vmax > 0) vmax += luft; }
+  const t = niceTicks(vmin, vmax, o.liggande ? 4 : 5);
+  const fmt = o.fmt || axelFmt(t.ticks);
+  const vfmt = o.vardeFmt || fmtVarde;
+  const farg = (it) => o.farg ? o.farg(it) : (it.value >= 0 ? css("--pos") : css("--neg"));
+  const svg = s("svg", { width: W, role: "img", "aria-label": o.etikett || "Stapeldiagram" }, null);
+  let H;
+  const staplar = [];
+
+  if (o.liggande) {
+    const band = 28, bar = Math.min(18, band - 6);
+    const ml = Math.min(170, Math.max(...items.map(i => textBredd(i.label))) + 12);
+    const vardeBredd = o.etiketter ? Math.max(...items.map(i => textBredd(vfmt(i.value)))) + 10 : 12;
+    const m = { t: 4, r: vardeBredd, b: 22, l: ml + (vmin < 0 ? vardeBredd : 0) };
+    H = m.t + band * items.length + m.b;
+    const X = lin(t.lo, t.hi, m.l, W - m.r);
+    for (const tk of t.ticks) {
+      s("line", { x1: X(tk), x2: X(tk), y1: m.t, y2: H - m.b, stroke: tk === 0 ? css("--axis") : css("--grid"), "stroke-width": 1 }, svg);
+      s("text", { x: X(tk), y: H - 6, "text-anchor": "middle" }, svg, fmt(tk));
+    }
+    items.forEach((it, i) => {
+      const y = m.t + i * band + (band - bar) / 2;
+      const lbl = s("text", { x: 0, y: y + bar / 2 + 4 }, svg, it.label.length > 24 ? it.label.slice(0, 23) + "…" : it.label);
+      s("title", {}, lbl, it.label);
+      const x0 = X(0), x1 = X(it.value);
+      staplar.push({ it, el: s("path", { d: stapelvag(x0, y, x1, y, bar, true), fill: farg(it) }, svg), hit: [m.l, m.t + i * band, W - m.r - m.l, band] });
+      if (o.etiketter) s("text", { x: it.value >= 0 ? x1 + 6 : x1 - 6, y: y + bar / 2 + 4, "text-anchor": it.value >= 0 ? "start" : "end", class: "endlbl" }, svg, vfmt(it.value));
+    });
+  } else {
+    H = o.height || 220;
+    const ml = Math.max(...t.ticks.map(tk => textBredd(fmt(tk)))) + 10;
+    const m = { t: o.etiketter ? 18 : 10, r: 8, b: 24, l: ml };
+    const Y = lin(t.lo, t.hi, H - m.b, m.t);
+    const band = (W - m.l - m.r) / items.length;
+    const bar = Math.max(1, Math.min(24, band - 2));
+    for (const tk of t.ticks) {
+      s("line", { x1: m.l, x2: W - m.r, y1: Y(tk), y2: Y(tk), stroke: tk === 0 ? css("--axis") : css("--grid"), "stroke-width": 1 }, svg);
+      s("text", { x: m.l - 8, y: Y(tk) + 4, "text-anchor": "end" }, svg, fmt(tk));
+    }
+    const steg = Math.max(1, Math.ceil(items.length / Math.max(1, Math.floor((W - m.l - m.r) / 56))));
+    items.forEach((it, i) => {
+      const x = m.l + i * band + (band - bar) / 2;
+      const y0 = Y(0), y1 = Y(it.value);
+      staplar.push({ it, el: s("path", { d: stapelvag(x, y0, x, y1, bar, false), fill: farg(it) }, svg), hit: [m.l + i * band, m.t, band, H - m.t - m.b] });
+      if (i % steg === 0) s("text", { x: x + bar / 2, y: H - 6, "text-anchor": "middle" }, svg, it.label);
+      if (o.etiketter && it.value !== 0) s("text", { x: x + bar / 2, y: it.value >= 0 ? y1 - 5 : y1 + 13, "text-anchor": "middle", class: "endlbl" }, svg, vfmt(it.value));
+    });
+  }
+  svg.setAttribute("height", H);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  for (const st of staplar) {
+    const [x, y, w, hh] = st.hit;
+    const r = s("rect", { x, y, width: w, height: hh, fill: "transparent", tabindex: 0, "aria-label": st.it.label + ": " + (o.tipFmt || fmtSigned)(st.it.value) }, svg);
+    const visa = (ev) => {
+      st.el.setAttribute("opacity", "0.75");
+      visaTip(ev, [{ text: (o.tipFmt || fmtSigned)(st.it.value), strong: true, key: farg(st.it) }, { text: st.it.label }, ...(st.it.tip || []).map(t => ({ text: t }))]);
+    };
+    const dolj = () => { st.el.removeAttribute("opacity"); gomTip(); };
+    r.addEventListener("pointermove", visa); r.addEventListener("focus", visa);
+    r.addEventListener("pointerleave", dolj); r.addEventListener("blur", dolj);
+  }
+  host.appendChild(svg);
+  if (o.tabell !== false) tabellVy(host, [{ key: "label", label: o.kategori || "Kategori" }, { key: "value", label: o.vardeNamn || "Resultat", num: true, fmt: o.tipFmt || fmtSigned }, ...(o.extraKolumner || [])], items);
+}
+
+// ---------------------------------------------------------------- tables
+function byggTabell(host, kolumner, rader, sorterbar = true, startSort = null) {
+  host.textContent = "";
+  if (!rader.length) { h("div", { class: "sub" }, host, "Inga rader i urvalet."); return; }
+  const tab = h("table", {}, host);
+  const head = h("tr", {}, h("thead", {}, tab));
+  const body = h("tbody", {}, tab);
+  let sort = startSort || { key: null, dir: 1 };
+  const rita = () => {
+    body.textContent = "";
+    let r = rader.slice();
+    if (sort.key) r.sort((a, b) => {
+      const x = a[sort.key], y = b[sort.key];
+      if (x == null) return 1; if (y == null) return -1;
+      return (x > y ? 1 : x < y ? -1 : 0) * sort.dir;
+    });
+    for (const rad of r) {
+      const tr = h("tr", {}, body);
+      for (const k of kolumner) {
+        const v = rad[k.key];
+        const td = h("td", { class: k.num ? "num" : null }, tr, k.fmt ? k.fmt(v, rad) : (v == null ? "–" : String(v)));
+        if (k.ton && typeof v === "number" && v !== 0) td.classList.add(v > 0 ? "pos-t" : "neg-t");
+      }
+    }
+  };
+  for (const k of kolumner) {
+    const th = h("th", { class: (k.num ? "num " : "") + (sorterbar ? "sortable" : ""), scope: "col" }, head, k.label);
+    if (sorterbar) {
+      th.tabIndex = 0;
+      const klick = () => {
+        sort = { key: k.key, dir: sort.key === k.key ? -sort.dir : (k.num ? -1 : 1) };
+        for (const x of head.children) x.removeAttribute("aria-sort");
+        th.setAttribute("aria-sort", sort.dir > 0 ? "ascending" : "descending");
+        rita();
+      };
+      th.addEventListener("click", klick);
+      th.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); klick(); } });
+    }
+  }
+  rita();
+}
+
+// ---------------------------------------------------------------- statistics
+function statistik(lista) {
+  const n = lista.length;
+  const netto = lista.map(a => a.netto);
+  const vinster = netto.filter(x => x > 0), forluster = netto.filter(x => x < 0);
+  const sum = (a) => a.reduce((s, x) => s + x, 0);
+  const snittV = vinster.length ? sum(vinster) / vinster.length : null;
+  const snittF = forluster.length ? sum(forluster) / forluster.length : null;
+  const medel = n ? sum(netto) / n : null;
+  let ki = null;
+  if (n >= 2) {
+    const v = netto.reduce((s, x) => s + (x - medel) ** 2, 0) / (n - 1);
+    const mg = 1.96 * Math.sqrt(v / n);
+    ki = [medel - mg, medel + mg];
+  }
+  let kum = 0, topp = 0, dd = 0, serie = 0, langsta = 0;
+  for (const x of netto) {
+    kum += x; topp = Math.max(topp, kum); dd = Math.max(dd, topp - kum);
+    serie = x < 0 ? serie + 1 : 0; langsta = Math.max(langsta, serie);
+  }
+  const kvot = snittV && snittF ? snittV / -snittF : null;
+  return {
+    n, vinnare: vinster.length, netto: sum(netto), brutto: sum(lista.map(a => a.brutto)), avgifter: sum(lista.map(a => a.avgift)),
+    traff: n ? vinster.length / n : null, snittV, snittF, kvot, brytpunkt: kvot ? 1 / (1 + kvot) : null,
+    pf: vinster.length && forluster.length ? sum(vinster) / -sum(forluster) : null,
+    medel, ki, maxDD: dd, langsta,
+  };
+}
+
+// ---------------------------------------------------------------- filters
+const filter = { urval: "alla", period: 0, symbol: "", sida: "" };
+function urval() {
+  if (!IB) return [];
+  let l = IB.avslut;
+  if (filter.urval === "dag") l = l.filter(a => a.dag);
+  if (filter.urval === "lang") l = l.filter(a => !a.dag);
+  if (filter.symbol) l = l.filter(a => a.symbol === filter.symbol);
+  if (filter.sida) l = l.filter(a => a.sida === filter.sida);
+  if (filter.period > 0 && IB.avslut.length) {
+    const sista = parseTid(IB.avslut[IB.avslut.length - 1].ut);
+    const grans = new Date(sista); grans.setDate(grans.getDate() - filter.period);
+    l = l.filter(a => parseTid(a.ut) >= grans);
+  }
+  return l;
+}
+
+// ---------------------------------------------------------------- tab: Översikt
+const VECKODAGAR = ["Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag", "Söndag"];
+const INNEHAV = ["Under 5 min", "5–30 min", "30 min – 2 tim", "Över 2 tim, samma dag", "Över natten eller längre", "Okänd"];
+
+function grupp(lista, nyckel, ordning) {
+  const g = new Map();
+  for (const a of lista) { const k = nyckel(a); if (k == null) continue; if (!g.has(k)) g.set(k, []); g.get(k).push(a); }
+  const nycklar = ordning ? ordning.filter(k => g.has(k)) : [...g.keys()];
+  return nycklar.map(k => {
+    const st = statistik(g.get(k));
+    return { label: String(k), value: st.netto, n: st.n, traff: st.traff,
+             tip: [st.n + (st.n === 1 ? " affär" : " affärer") + ", " + fmtPct(st.traff) + " vinnare", "Snitt " + fmtSigned(st.medel) + " per affär"] };
+  });
+}
+const extraKol = [{ key: "n", label: "Antal", num: true }, { key: "traff", label: "Vinnare", num: true, fmt: (v) => fmtPct(v) }];
+
+function tile(host, lbl, val, det, ton) {
+  const c = h("div", { class: "card tile" }, host);
+  h("div", { class: "lbl" }, c, lbl);
+  const v = h("div", { class: "val" }, c, val);
+  if (ton) v.classList.add(ton);
+  if (det) h("div", { class: "det" }, c, det);
+}
+
+function ritaOversikt() {
+  const l = urval();
+  const st = statistik(l);
+  $("#hero-val").textContent = l.length ? fmtSigned(st.netto) : "–";
+  $("#hero-val").className = "big " + (st.netto > 0 ? "pos-t" : st.netto < 0 ? "neg-t" : "");
+  $("#hero-sub").textContent = l.length
+    ? `${st.n} avslutade affärer · brutto ${fmtSigned(st.brutto)} · courtage ${fmtKr(st.avgifter)}`
+    : "Inga avslutade affärer i urvalet.";
+  const tiles = $("#tiles"); tiles.textContent = "";
+  tile(tiles, "Träffsäkerhet", fmtPct(st.traff), st.brytpunkt != null ? "Nollresultat kräver " + fmtPct(st.brytpunkt) : null);
+  tile(tiles, "Vinst/förlust-kvot", st.kvot == null ? "–" : nf2.format(st.kvot), "Snittvinst " + fmtKr(st.snittV) + " / snittförlust " + fmtKr(st.snittF == null ? null : -st.snittF));
+  tile(tiles, "Profitfaktor", st.pf == null ? "–" : nf2.format(st.pf), "Summa vinster / summa förluster");
+  tile(tiles, "Snitt per affär", fmtSigned(st.medel), st.ki ? "95 % intervall " + fmtSigned(st.ki[0]) + " till " + fmtSigned(st.ki[1]) : null,
+       st.medel > 0 ? "pos-t" : st.medel < 0 ? "neg-t" : null);
+  tile(tiles, "Courtage", fmtKr(st.avgifter), st.brutto > 0 ? fmtPct(st.avgifter / st.brutto) + " av bruttovinsten" : null);
+  tile(tiles, "Största nedgång", fmtKr(st.maxDD), "Längsta förlustserie " + st.langsta + " affärer");
+  if (st.ki) {
+    const slump = st.ki[0] < 0 && st.ki[1] > 0;
+    tile(tiles, "Skilt från slumpen?", slump ? "Nej" : "Ja", slump
+      ? "Intervallet för snitt per affär innehåller noll"
+      : (st.medel > 0 ? "Snittet är positivt även i intervallets nedre del" : "Snittet är negativt även i intervallets övre del"));
+  }
+
+  // Ackumulerat och drawdown, per affär
+  let kum = 0, topp = 0;
+  const kurva = [], dd = [];
+  l.forEach((a, i) => { kum += a.netto; topp = Math.max(topp, kum); kurva.push([i + 1, kum]); dd.push([i + 1, kum - topp]); });
+  const xFmtAffar = (x) => "Affär " + Math.round(x);
+  const tipAffar = (x, i) => { const a = l[i]; return `Affär ${i + 1}: ${a.symbol}, ${a.ut.replace("T", " ").slice(0, 16)}`; };
+  const startpunkt = kurva.length ? [[0, 0]] : [];
+  linjediagram($("#c-kurva"), { points: startpunkt.concat(kurva), xFmt: xFmtAffar, tipX: (x, i) => i === 0 ? "Start" : tipAffar(x, i - 1), noll: true, area: false, etikett: "Ackumulerat resultat per affär" });
+  linjediagram($("#c-dd"), { points: startpunkt.concat(dd), xFmt: xFmtAffar, tipX: (x, i) => i === 0 ? "Start" : tipAffar(x, i - 1), noll: true, area: true, farg: css("--neg"), etikett: "Nedgång från högsta punkten" });
+
+  // Per dag
+  const dagar = grupp(l, a => a.ut.slice(0, 10));
+  dagar.forEach(d => { d.tip.unshift(VECKODAGAR[(new Date(d.label).getDay() + 6) % 7]); });
+  stapeldiagram($("#c-dag"), { items: dagar.map(d => ({ ...d, label: d.label.slice(5) , full: d.label})), etiketter: dagar.length <= 12, kategori: "Dag", extraKolumner: extraKol, etikett: "Resultat per dag" });
+
+  // Histogram
+  if (l.length) {
+    const v = l.map(a => a.netto);
+    const t = niceTicks(Math.min(...v), Math.max(...v), Math.min(12, Math.max(4, Math.round(Math.sqrt(v.length) * 1.5))));
+    const steg = t.ticks.length > 1 ? t.ticks[1] - t.ticks[0] : 1;
+    const binFmt = axelFmt(t.ticks);
+    const bins = [];
+    for (let lo = t.lo; lo < t.hi - steg / 2; lo += steg) bins.push({ lo, hi: lo + steg, n: 0 });
+    for (const x of v) { const b = bins.find((b, i) => x >= b.lo && (x < b.hi || i === bins.length - 1)); if (b) b.n++; }
+    stapeldiagram($("#c-hist"), {
+      items: bins.map(b => ({ label: binFmt(b.lo), value: b.n, mitt: (b.lo + b.hi) / 2, tip: ["Resultat " + fmtVarde(b.lo) + " till " + fmtVarde(b.hi) + " " + VALUTA] })),
+      fmt: (x) => nf0.format(x), vardeFmt: (x) => nf0.format(x), tipFmt: (x) => x + (x === 1 ? " affär" : " affärer"), farg: (it) => it.mitt >= 0 ? css("--pos") : css("--neg"),
+      kategori: "Från", vardeNamn: "Antal affärer", etikett: "Fördelning av resultat per affär",
+    });
+  } else stapeldiagram($("#c-hist"), { items: [] });
+
+  const medIn = l.filter(a => a.in);
+  stapeldiagram($("#c-timme"), { items: grupp(medIn, a => a.in.slice(11, 13), Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"))).map(g => ({ ...g, label: g.label + ":00" })), etiketter: true, kategori: "Timme", extraKolumner: extraKol, etikett: "Resultat per klockslag" });
+  stapeldiagram($("#c-veckodag"), { items: grupp(medIn, a => VECKODAGAR[(parseTid(a.in).getDay() + 6) % 7], VECKODAGAR), etiketter: true, kategori: "Veckodag", extraKolumner: extraKol, etikett: "Resultat per veckodag" });
+  stapeldiagram($("#c-innehav"), { items: grupp(l, a => a.klass, INNEHAV), liggande: true, etiketter: true, kategori: "Innehavstid", extraKolumner: extraKol, etikett: "Resultat per innehavstid" });
+  const instr = grupp(l, a => a.symbol).sort((a, b) => Math.abs(b.value) - Math.abs(a.value)).slice(0, 15).sort((a, b) => b.value - a.value);
+  stapeldiagram($("#c-instrument"), { items: instr, liggande: true, etiketter: true, kategori: "Instrument", extraKolumner: extraKol, etikett: "Resultat per instrument" });
+}
+
+// ---------------------------------------------------------------- tab: Affärer
+const tidFmt = (v) => v ? v.replace("T", " ").slice(0, 16) : "Före perioden";
+const minFmt = (v) => v == null ? "–" : v < 60 ? nf0.format(v) + " min" : v < 1440 ? nf1.format(v / 60) + " tim" : nf1.format(v / 1440) + " dagar";
+const AVSLUT_KOL = [
+  { key: "ut", label: "Stängd", fmt: tidFmt }, { key: "in", label: "Öppnad", fmt: tidFmt },
+  { key: "symbol", label: "Instrument" }, { key: "sida", label: "Sida" },
+  { key: "antal", label: "Antal", num: true, fmt: (v) => v == null ? "–" : nf0.format(v) },
+  { key: "minuter", label: "Innehavstid", num: true, fmt: minFmt },
+  { key: "brutto", label: "Brutto", num: true, fmt: fmtSigned, ton: true },
+  { key: "avgift", label: "Courtage", num: true, fmt: fmtKr },
+  { key: "netto", label: "Netto", num: true, fmt: fmtSigned, ton: true },
+];
+function ritaAffarer() {
+  const l = urval();
+  $("#affarer-sub").textContent = `${l.length} affärer i urvalet. Klicka på en kolumnrubrik för att sortera.`;
+  byggTabell($("#t-avslut"), AVSLUT_KOL, l.slice().reverse());
+  const fore = IB ? IB.fore_perioden.filter(a => !filter.symbol || a.symbol === filter.symbol) : [];
+  $("#card-fore").hidden = !fore.length;
+  byggTabell($("#t-fore"), AVSLUT_KOL.filter(k => k.key !== "in" && k.key !== "minuter"), fore);
+  const ex = IB ? IB.exekveringar.filter(e => !filter.symbol || e.symbol === filter.symbol).slice().reverse() : [];
+  byggTabell($("#t-exek"), [
+    { key: "tid", label: "Tid", fmt: tidFmt }, { key: "symbol", label: "Instrument" }, { key: "riktning", label: "Köp/sälj" },
+    { key: "antal", label: "Antal", num: true, fmt: (v) => nf0.format(v) }, { key: "pris", label: "Pris", num: true, fmt: fmtPris },
+    { key: "valuta", label: "Valuta" }, { key: "avgift", label: "Courtage", num: true, fmt: fmtKr },
+    { key: "oppna_stang", label: "Öppnar/stänger", fmt: (v) => ({ O: "Öppnar", C: "Stänger", "C;O": "Vänder" })[v] || "–" },
+  ], ex);
+}
+
+// ---------------------------------------------------------------- tab: Bevakning
+function ritaBevakning() {
+  const grid = $("#bev-grid"); grid.textContent = "";
+  const lista = DATA.bevakning || [];
+  $("#bev-sub").textContent = lista.length
+    ? `Kurser från Yahoo Finance, hämtade ${DATA.byggd} när sidan byggdes. Fördröjda; kontrollera alltid i handelsplattformen. Klockslag i svensk tid.`
+    : "Ingen bevakningslista eller inga kurser hämtade. Bygg sidan utan --utan-kurser och med investeringsteam/privat/bevakningslista.md.";
+  const senare = [];
+  for (const b of lista) {
+    const c = h("div", { class: "card" }, grid);
+    const head = h("div", { class: "watch-head" }, c);
+    const vanster = h("div", {}, head);
+    h("h2", {}, vanster, b.ticker);
+    h("div", { class: "sub" }, vanster, [b.namn, b.borsen].filter(Boolean).join(" · "));
+    if (b.fel) { h("p", { class: "sub" }, c, "Kunde inte hämta: " + b.fel); continue; }
+    const hoger = h("div", { style: "text-align:right" }, head);
+    h("div", { class: "px" }, hoger, fmtPris(b.stangning) + " " + (b.valuta || ""));
+    if (b.dag_pct != null) {
+      const dagT = h("div", {}, hoger, fmtPctTal(b.dag_pct) + " senaste dagen");
+      if (b.dag_pct) dagT.className = b.dag_pct > 0 ? "pos-t" : "neg-t";
+    }
+    const kv = h("div", { class: "kv" }, c);
+    const par = (k, v) => { const sp = h("span", {}, kv, k + " "); h("b", {}, sp, v); };
+    if (b.utokad != null) par("Före/efter ordinarie handel", fmtPris(b.utokad) + " (" + fmtPctTal(b.utokad_pct) + ")");
+    par("Från 52v-högsta", fmtPctTal(b.fran_hogsta_pct));
+    par("Relativ volym", b.rel_volym == null ? "–" : nf1.format(b.rel_volym) + "x");
+    par("Typisk dagsrörelse", b.spann == null ? "–" : nf1.format(b.spann) + " %");
+    if (b.anteckning) h("div", { class: "mini" }, c, b.anteckning);
+
+    const intra = (b.intradag || []).map(p => [p[0] * 1000, p[1]]);
+    h("div", { class: "mini" }, c, "Senaste handelsdagen, 5 min" + (intra.length ? " (" + datumSthlm(intra[intra.length - 1][0]) + ")" : ""));
+    const ci = h("div", { class: "chart" }, c);
+    const marks = [];
+    if (b.ordinarie_start) marks.push({ x: b.ordinarie_start * 1000, text: "Öppning" });
+    if (b.ordinarie_slut && intra.length && b.ordinarie_slut * 1000 < intra[intra.length - 1][0]) marks.push({ x: b.ordinarie_slut * 1000, text: "Stängning" });
+    senare.push(() => intra.length < 2 ? h("div", { class: "sub" }, ci, "Ingen handel i datan för senaste dagen.") : linjediagram(ci, { points: intra, xFmt: tidSthlm, tipX: (x) => tidSthlm(x), yFmt: fmtAxelPris, tipY: fmtPris, height: 170, marks,
+                       refs: b.foreg ? [{ y: b.foreg, text: "Föreg. stängning " + fmtPris(b.foreg) }] : [], etikett: b.ticker + " senaste dagen" }));
+    const dag = (b.dagar || []).map(p => [p[0] * 1000, p[1]]);
+    h("div", { class: "mini" }, c, "Ett år, dagliga stängningskurser");
+    const cd = h("div", { class: "chart" }, c);
+    senare.push(() => linjediagram(cd, { points: dag, xFmt: (x) => new Date(x).toLocaleDateString("sv-SE", { month: "short", year: "2-digit" }), tipX: datumSthlm, yFmt: fmtAxelPris, tipY: fmtPris, height: 170,
+                       refs: b.hogsta52 ? [{ y: b.hogsta52, text: "52v-högsta " + fmtPris(b.hogsta52) }] : [], etikett: b.ticker + " ett år",
+                       tabell: { kolumner: [{ key: "d", label: "Datum" }, { key: "c", label: "Stängning", num: true, fmt: fmtPris }], rader: dag.slice().reverse().map(p => ({ d: datumSthlm(p[0]), c: p[1] })) } }));
+  }
+  for (const f of senare) f();
+}
+
+// ---------------------------------------------------------------- tab: Innehav
+function ritaInnehav() {
+  const hero = $("#innehav-hero"); hero.textContent = "";
+  if (!IB) { h("div", { class: "msg" }, hero, "Ingen IBKR-rapport inläst."); return; }
+  const main = h("div", { class: "card main" }, hero);
+  h("div", { class: "sub" }, main, "Kontovärde" + (IB.nav_datum ? " " + IB.nav_datum : ""));
+  h("div", { class: "big" }, main, fmtKr(IB.nav));
+  h("div", { class: "sub" }, main, "Kassa " + fmtKr(IB.kassa));
+  const pos = IB.positioner.filter(p => p.varde != null).sort((a, b) => b.varde - a.varde);
+  $("#innehav-sub").textContent = pos.length ? `${pos.length} positioner, i ${VALUTA}` : "Inga öppna positioner i rapporten.";
+  stapeldiagram($("#c-positioner"), { items: pos.map(p => ({ label: p.symbol, value: p.varde, tip: [p.beskrivning, p.andel != null ? nf1.format(p.andel) + " % av kontot" : ""].filter(Boolean) })),
+                                      liggande: true, etiketter: true, tipFmt: fmtKr, farg: () => css("--series-1"), kategori: "Position", vardeNamn: "Värde", etikett: "Positioner efter värde" });
+  stapeldiagram($("#c-orealiserat"), { items: pos.filter(p => p.orealiserat != null).sort((a, b) => b.orealiserat - a.orealiserat).map(p => ({ label: p.symbol, value: p.orealiserat, tip: [p.beskrivning] })),
+                                       liggande: true, etiketter: true, kategori: "Position", vardeNamn: "Orealiserat", etikett: "Orealiserat resultat per position" });
+  byggTabell($("#t-positioner"), [
+    { key: "symbol", label: "Instrument" }, { key: "beskrivning", label: "Namn" }, { key: "typ", label: "Typ" },
+    { key: "antal", label: "Antal", num: true, fmt: (v) => v == null ? "–" : nf0.format(v) },
+    { key: "kurs", label: "Kurs", num: true, fmt: fmtPris }, { key: "valuta", label: "Valuta" },
+    { key: "varde", label: "Värde (" + VALUTA + ")", num: true, fmt: fmtKr },
+    { key: "orealiserat", label: "Orealiserat", num: true, fmt: fmtSigned, ton: true },
+    { key: "andel", label: "Andel", num: true, fmt: (v) => v == null ? "–" : nf1.format(v) + " %" },
+  ], IB.positioner);
+}
+
+// ---------------------------------------------------------------- setup
+let aktivFlik = "oversikt";
+const RITA = { oversikt: ritaOversikt, affarer: ritaAffarer, bevakning: ritaBevakning, innehav: ritaInnehav };
+function rita() { gomTip(); RITA[aktivFlik](); }
+
+function init() {
+  const meta = [];
+  if (IB) meta.push(`Konto ${IB.konto}`, `Period ${IB.fran} – ${IB.till}`, `Rapport ${IB.kalla}`);
+  meta.push(`Byggd ${DATA.byggd || "–"}`);
+  $("#meta").textContent = meta.join(" · ");
+  document.querySelectorAll(".valuta").forEach(e => { e.textContent = VALUTA; });
+  const md = $("#meddelanden");
+  const alla = (DATA.meddelanden || []).slice();
+  if (!IB) alla.unshift("Ingen IBKR-rapport hittades. Kör python3 investeringsteam/ibkr/ibkr_flex.py hamta och bygg sedan om sidan.");
+  for (const t of alla) h("div", { class: "msg" }, md, t);
+
+  const symboler = IB ? [...new Set(IB.avslut.map(a => a.symbol).concat(IB.exekveringar.map(e => e.symbol)))].sort() : [];
+  for (const sy of symboler) h("option", { value: sy }, $("#f-symbol"), sy);
+
+  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => {
+    aktivFlik = b.dataset.tab;
+    document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+    document.querySelectorAll("section[role=tabpanel]").forEach(sec => { sec.hidden = sec.id !== "tab-" + aktivFlik; });
+    $("#filters").hidden = !(aktivFlik === "oversikt" || aktivFlik === "affarer");
+    rita();
+  }));
+  document.querySelectorAll("#f-urval button").forEach(b => b.addEventListener("click", () => {
+    filter.urval = b.dataset.v;
+    document.querySelectorAll("#f-urval button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    rita();
+  }));
+  $("#f-period").addEventListener("change", (e) => { filter.period = +e.target.value; rita(); });
+  $("#f-symbol").addEventListener("change", (e) => { filter.symbol = e.target.value; rita(); });
+  $("#f-sida").addEventListener("change", (e) => { filter.sida = e.target.value; rita(); });
+  $("#theme").addEventListener("click", () => {
+    const morkNu = css("color-scheme") === "dark";
+    document.documentElement.setAttribute("data-theme", morkNu ? "light" : "dark");
+    rita();
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rita);
+  let timer; addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(rita, 150); });
+  // Utan affärer men med bevakningslista: börja på Bevakning.
+  if ((!IB || !IB.avslut.length) && (DATA.bevakning || []).length) document.querySelector('nav.tabs button[data-tab="bevakning"]').click();
+  else rita();
+}
+init();
+</script>
+</body>
+</html>

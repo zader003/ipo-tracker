@@ -92,6 +92,7 @@ Om du ändå vill använda teamet i molnet: kör `hamta` lokalt och klistra in i
 ```
 python3 -m unittest discover -s investeringsteam/ibkr
 python3 -m unittest discover -s investeringsteam/handel
+python3 -m unittest discover -s investeringsteam/dashboard
 ```
 
 Testerna använder en påhittad exempelrapport (`exempel_flex.xml`) och en simulerad IBKR-server; inget nätverk eller token behövs.

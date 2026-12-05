@@ -57,6 +57,8 @@ Säg tydligt när urvalet är för litet för säkra slutsatser.
 
 Fråga om utvärderingen ska sparas som `investeringsteam/privat/beslutslogg/ÅÅÅÅ-MM-DD-handelsutvardering.md`. Om investeraren antar några av reglerna: erbjud att lägga till dem under rubriken "Daytrading" i `investeringsteam/privat/profil.md`, så att `/handelsdag` kan påminna om dem.
 
+Erbjud också att bygga översiktssidan med grafer över affärerna: `python3 investeringsteam/dashboard/bygg_dashboard.py --oppna` (skriver `investeringsteam/privat/dashboard.html`).
+
 ## Aldrig
 
 - Påstå aldrig att en strategi fungerar utifrån ett litet urval.

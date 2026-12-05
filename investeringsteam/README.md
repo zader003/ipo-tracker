@@ -17,6 +17,12 @@ Det är **beslutsstöd, inte investeringsrådgivning**. Teamet lägger inga orde
 /handelsdag                Förberedelse inför börsöppning: bevakningslista, kalender, dina regler
 ```
 
+Grafer över allt finns på en översiktssida som du bygger lokalt (se [Översiktssidan](#översiktssidan) nedan):
+
+```
+python3 investeringsteam/dashboard/bygg_dashboard.py --oppna
+```
+
 Första gången: kopiera mallarna och fyll i, så slipper teamet gissa. Har du konto hos Interactive Brokers kan innehaven hämtas automatiskt, se [ibkr/README.md](ibkr/README.md).
 
 ```
@@ -46,6 +52,26 @@ Två kommandon är byggda för den som daytradar. Inget av dem ger köp- eller s
 
 - **`/handelsutvardering`** kör `investeringsteam/ibkr/handelsstatistik.py` på dina IBKR-affärer och låter handelsanalytikern tolka resultatet: träffsäkerhet, vinst/förlust-kvot, avgifternas andel, resultat per tid på dagen, innehavstid, lång/kort och instrument, med konfidensintervall så att du ser om resultatet går att skilja från slumpen. Du får högst fem regler som datan stöder.
 - **`/handelsdag`** kör `investeringsteam/handel/bevakning.py` för din bevakningslista (kurs i förhandeln, gap, relativ volym, typisk dagsrörelse, rubriker), tar fram dagens makrobesked och bolagsrapporter med svenska klockslag och påminner om dina egna regler. Skapa listan från `investeringsteam/mallar/bevakningslista.md`.
+
+## Översiktssidan
+
+`investeringsteam/dashboard/bygg_dashboard.py` bygger `investeringsteam/privat/dashboard.html`, en enda fil som du öppnar i webbläsaren. Den har fyra flikar:
+
+- **Översikt:** resultat efter courtage, träffsäkerhet, vinst/förlust-kvot, profitfaktor, snitt per affär med 95 % intervall och om resultatet går att skilja från slumpen. Grafer över ackumulerat resultat, nedgång från toppen, resultat per dag, fördelning per affär samt resultat per klockslag, veckodag, innehavstid och instrument.
+- **Affärer:** alla avslutade affärer och exekveringar i sorterbara tabeller.
+- **Bevakning:** för varje ticker i bevakningslistan en graf över senaste handelsdagen (5 minuter, med för- och efterhandel) och ett år bakåt, plus gap, relativ volym och avstånd till 52-veckorshögsta.
+- **Innehav:** kontovärde, kassa och positioner med orealiserat resultat.
+
+Filtren (dagsaffärer eller längre, period, instrument, lång eller kort) gäller alla grafer och tabeller samtidigt. Sidan har ljust och mörkt läge.
+
+```
+python3 investeringsteam/dashboard/bygg_dashboard.py                # senaste IBKR-rapporten + kurser
+python3 investeringsteam/dashboard/bygg_dashboard.py --oppna        # öppna i webbläsaren efteråt
+python3 investeringsteam/dashboard/bygg_dashboard.py --utan-kurser  # bara IBKR-data, ingen kurshämtning
+python3 investeringsteam/dashboard/bygg_dashboard.py rapport.xml    # en viss Flex-rapport
+```
+
+Sidan är en ögonblicksbild: bygg om den för färska data (t.ex. efter `ibkr_flex.py hamta`). Den hämtar ingenting själv när den öppnas och anropar inga externa adresser, så dina affärer stannar på datorn. Kurserna kommer från Yahoo Finance och är fördröjda. Sidan visar historik och läge, inga köp- eller säljsignaler.
 
 ## Hur ett ärende går till
 
