@@ -68,6 +68,16 @@ Med `/investeringsrad` frågar ordföranden om innehaven ska uppdateras när fil
 
 Skriptet använder bara Pythons standardbibliotek; inget behöver installeras. IBKR tillåter högst 1 anrop per sekund och 10 per minut per token, och skriptet håller sig inom det.
 
+## Statistik över dina affärer
+
+```
+python3 investeringsteam/ibkr/handelsstatistik.py
+```
+
+Läser den senast hämtade rapporten (eller en XML-fil du anger), matchar köp och sälj per instrument enligt först in, först ut och skriver `investeringsteam/privat/handelsstatistik.md`: träffsäkerhet, vinst/förlust-kvot, profitfaktor, avgifter, största nedgång, längsta förlustserie och ett konfidensintervall för resultatet per affär, uppdelat på dagsaffärer och längre affärer, lång/kort, innehavstid, tid på dagen, veckodag och instrument. Används av `/handelsutvardering`.
+
+Krav på Flex Query: avsnittet **Trades** med Options **Execution** och fältet **Date/Time**, och en lång period (gärna de senaste 365 dagarna). Positioner som öppnades före perioden kan inte matchas; deras avslut redovisas separat med IBKR:s eget resultat. Välj därför helst en period som börjar när du inte hade några öppna positioner.
+
 ## Lokalt eller i molnet
 
 **Kör lokalt.** Det rekommenderas:
@@ -81,6 +91,7 @@ Om du ändå vill använda teamet i molnet: kör `hamta` lokalt och klistra in i
 
 ```
 python3 -m unittest discover -s investeringsteam/ibkr
+python3 -m unittest discover -s investeringsteam/handel
 ```
 
 Testerna använder en påhittad exempelrapport (`exempel_flex.xml`) och en simulerad IBKR-server; inget nätverk eller token behövs.

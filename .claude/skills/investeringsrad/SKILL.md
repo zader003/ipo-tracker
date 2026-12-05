@@ -29,6 +29,8 @@ Multi-agent-arbete kostar mycket mer än en vanlig fråga. Välj bara de roller 
 | Makro- eller marknadsläget | makrostrateg | Nej |
 | Kontoform, skatt eller ägande | skatteradgivare | Nej, om ingen köp- eller säljrekommendation ges |
 | Snabb faktafråga | Ingen. Svara själv med källor. | Nej |
+| Utvärdera egna affärer eller daytrading | Följ i stället `/handelsutvardering` (handelsanalytiker) | Nej |
+| Inför handelsdagen | Följ i stället `/handelsdag` | Nej |
 
 Lägg till skatteradgivare när ett beslut innebär försäljning med vinst eller förlust, flytt mellan kontoformer eller onoterade innehav.
 
@@ -114,5 +116,6 @@ Om investeraren ber om en **uppföljning** av ett tidigare beslut: läs beslutsl
 ## Aldrig
 
 - Lägg aldrig order. IBKR-kopplingen är läs-only (Flex Web Service) och ska förbli det: sätt aldrig upp en koppling som kan handla eller flytta pengar (t.ex. TWS API eller Client Portal Web API med orderrättigheter).
+- Ge aldrig köp- eller säljsignaler inom handelsdagen. Teamets analyser tar minuter och bygger på fördröjda data.
 - Påstå aldrig att teamet slår marknaden. Det finns inget belägg för att agentteam ger bättre avkastning; värdet ligger i bredare och mer disciplinerad analys.
 - Skriv aldrig personliga uppgifter (belopp, innehav, profil) i filer utanför `investeringsteam/privat/`, i commit-meddelanden eller till externa tjänster.
