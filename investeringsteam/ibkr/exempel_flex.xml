@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PÅHITTAD exempelrapport för tester. Kontonummer, innehav och belopp är fiktiva. -->
+<FlexQueryResponse queryName="Investeringsteamet" type="AF">
+  <FlexStatements count="1">
+    <FlexStatement accountId="U0000000" fromDate="20261101" toDate="20261204" period="LastMonth" whenGenerated="20261205;081500">
+      <AccountInformation accountId="U0000000" currency="USD" name="Exempel Exempelsson" accountType="Individual" />
+      <EquitySummaryInBase>
+        <EquitySummaryByReportDateInBase accountId="U0000000" currency="USD" reportDate="20261203" cash="2000" stock="18000" total="20000" />
+        <EquitySummaryByReportDateInBase accountId="U0000000" currency="USD" reportDate="20261204" cash="2500" stock="22500" total="25000" />
+      </EquitySummaryInBase>
+      <CashReport>
+        <CashReportCurrency accountId="U0000000" currency="BASE_SUMMARY" startingCash="2000" endingCash="2500" />
+        <CashReportCurrency accountId="U0000000" currency="USD" startingCash="1500" endingCash="1950" />
+        <CashReportCurrency accountId="U0000000" currency="EUR" startingCash="500" endingCash="500" />
+      </CashReport>
+      <OpenPositions>
+        <OpenPosition accountId="U0000000" currency="USD" fxRateToBase="1" assetCategory="STK" symbol="EXMPL" description="EXEMPEL CORP" isin="US0000000001" position="100" markPrice="150" positionValue="15000" costBasisMoney="12000" fifoPnlUnrealized="3000" percentOfNAV="60" levelOfDetail="SUMMARY" />
+        <OpenPosition accountId="U0000000" currency="USD" fxRateToBase="1" assetCategory="STK" symbol="EXMPL" description="EXEMPEL CORP" isin="US0000000001" position="40" markPrice="150" positionValue="6000" costBasisMoney="4400" fifoPnlUnrealized="1600" levelOfDetail="LOT" />
+        <OpenPosition accountId="U0000000" currency="EUR" fxRateToBase="1.1" assetCategory="STK" symbol="FIKT" description="FIKTIV AG" isin="DE0000000002" position="50.5" markPrice="135" positionValue="6817.5" costBasisMoney="7000" fifoPnlUnrealized="-182.5" percentOfNAV="30" levelOfDetail="SUMMARY" />
+      </OpenPositions>
+      <ConversionRates>
+        <ConversionRate reportDate="20261203" fromCurrency="SEK" toCurrency="USD" rate="0.09" />
+        <ConversionRate reportDate="20261204" fromCurrency="SEK" toCurrency="USD" rate="0.1" />
+        <ConversionRate reportDate="20261204" fromCurrency="EUR" toCurrency="USD" rate="1.1" />
+      </ConversionRates>
+      <Trades>
+        <Trade accountId="U0000000" currency="USD" assetCategory="STK" symbol="EXMPL" description="EXEMPEL CORP" isin="US0000000001" tradeDate="20261120" buySell="BUY" quantity="20" tradePrice="140" ibCommission="-1" fifoPnlRealized="0" levelOfDetail="EXECUTION" />
+        <Trade accountId="U0000000" currency="USD" assetCategory="STK" symbol="EXMPL" description="EXEMPEL CORP" isin="US0000000001" tradeDate="20261120" buySell="BUY" quantity="20" tradePrice="140" ibCommission="-1" fifoPnlRealized="0" levelOfDetail="ORDER" />
+        <Trade accountId="U0000000" currency="EUR" assetCategory="STK" symbol="FIKT" description="FIKTIV AG" isin="DE0000000002" tradeDate="20261128" buySell="SELL" quantity="-10" tradePrice="138" ibCommission="-3" fifoPnlRealized="80" levelOfDetail="EXECUTION" />
+      </Trades>
+    </FlexStatement>
+  </FlexStatements>
+</FlexQueryResponse>
