@@ -11,7 +11,8 @@ Läs `investeringsteam/gemensamma-regler.md` innan du börjar. Samma regler om k
 
 ## Steg 1. Förstå frågan och investeraren
 
-1. Läs `investeringsteam/privat/profil.md` och `investeringsteam/privat/innehav.md` om de finns.
+1. Läs `investeringsteam/privat/profil.md` och alla `investeringsteam/privat/innehav*.md` om de finns.
+   - **IBKR:** om `investeringsteam/privat/ibkr.env` finns och `innehav-ibkr.md` saknas eller är äldre än sju dagar (se raden "Skapad automatiskt"), fråga investeraren om innehaven ska uppdateras och kör i så fall `python3 investeringsteam/ibkr/ibkr_flex.py hamta`. Om hämtningen misslyckas: redovisa felmeddelandet och fortsätt med den data som finns, med datum angivet. Visa aldrig innehållet i `ibkr.env`.
 2. Om profilen saknas: ställ högst tre korta frågor som behövs för just den här frågan (vanligen tidshorisont, ungefärligt belopp och hur stor nedgång investeraren tål), eller gå vidare med uttalade antaganden om frågan är enkel. Erbjud att spara svaren i `investeringsteam/privat/profil.md` utifrån mallen i `investeringsteam/mallar/`. Den katalogen ignoreras av git eftersom repot är publikt; lägg aldrig personliga uppgifter någon annanstans.
 3. Formulera om frågan till en neutral beslutsfråga. "Ska jag köpa X?" blir "Är X en bra investering för den här investeraren nu, till dagens pris och i den här storleken, jämfört med alternativen?"
 
@@ -112,6 +113,6 @@ Om investeraren ber om en **uppföljning** av ett tidigare beslut: läs beslutsl
 
 ## Aldrig
 
-- Lägg aldrig order och koppla aldrig in mäklarkonton.
+- Lägg aldrig order. IBKR-kopplingen är läs-only (Flex Web Service) och ska förbli det: sätt aldrig upp en koppling som kan handla eller flytta pengar (t.ex. TWS API eller Client Portal Web API med orderrättigheter).
 - Påstå aldrig att teamet slår marknaden. Det finns inget belägg för att agentteam ger bättre avkastning; värdet ligger i bredare och mer disciplinerad analys.
 - Skriv aldrig personliga uppgifter (belopp, innehav, profil) i filer utanför `investeringsteam/privat/`, i commit-meddelanden eller till externa tjänster.

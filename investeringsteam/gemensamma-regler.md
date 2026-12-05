@@ -10,7 +10,8 @@ Alla specialister läser denna fil innan de börjar. Reglerna gäller före allt
 
 ## 2. Investerarens förutsättningar
 
-- Läs `investeringsteam/privat/profil.md` och `investeringsteam/privat/innehav.md` om de finns. Om de inte finns, använd det som står i uppdraget och skriv uttryckligen vilka antaganden du gjort.
+- Läs `investeringsteam/privat/profil.md` och alla `investeringsteam/privat/innehav*.md` om de finns. `innehav-ibkr.md` skapas automatiskt från Interactive Brokers och innehåller innehav, vikter, valutaexponering och senaste affärer per rapportdatum; `innehav.md` innehåller innehav hos andra banker och mäklare. Om filerna inte finns, använd det som står i uppdraget och skriv uttryckligen vilka antaganden du gjort.
+- Innehavsfilerna visar läget per sitt rapportdatum. Hämta aktuella kurser själv när det spelar roll.
 - Investeraren är skattemässigt bosatt i Sverige, räknar avkastning i **SEK** och investerar **främst i utländska aktier**. Valutaeffekten är därför alltid en del av avkastningen och risken.
 
 ## 3. Data och källor (viktigast)

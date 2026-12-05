@@ -14,7 +14,7 @@ Det är **beslutsstöd, inte investeringsrådgivning**. Teamet lägger inga orde
 /investeringsrad Följ upp mitt beslut om <bolag> från i våras.
 ```
 
-Första gången: kopiera mallarna och fyll i, så slipper teamet gissa.
+Första gången: kopiera mallarna och fyll i, så slipper teamet gissa. Har du konto hos Interactive Brokers kan innehaven hämtas automatiskt, se [ibkr/README.md](ibkr/README.md).
 
 ```
 mkdir -p investeringsteam/privat/beslutslogg
@@ -51,11 +51,11 @@ Gemensamma regler för alla roller (källkrav, aktualitet, rapportformat): `inve
 - **Inte alla specialister varje gång:** multi-agent-arbete drar många gånger fler tokens än en vanlig fråga och lönar sig bara för breda frågor som kan delas upp.
 - **Källa på varje siffra och aldrig siffror ur minnet:** det vanligaste felet hos språkmodeller i finans är inaktuella eller påhittade siffror.
 - **Oberoende rapporter och en kritiker på en annan modell:** minskar risken att alla agenter gör samma misstag. Uppdragen skrivs neutralt, eftersom ordförandens formulering annars läcker in i specialisternas analys.
-- **Människan beslutar:** inget verktyg i teamet kan lägga order.
+- **Människan beslutar:** inget verktyg i teamet kan lägga order. IBKR-kopplingen använder Flex Web Service, som bara kan läsa rapporter.
 
 ## Integritet
 
-Repot är **publikt**. Allt personligt (profil, innehav, beslutslogg) ligger i `investeringsteam/privat/`, som ignoreras av git. Lägg aldrig sådana uppgifter någon annanstans i repot.
+Repot är **publikt**. Allt personligt (profil, innehav, beslutslogg, IBKR-token och IBKR-rapporter) ligger i `investeringsteam/privat/`, som ignoreras av git. Lägg aldrig sådana uppgifter någon annanstans i repot.
 
 Molnsessioner i Claude Code startar från en ny kopia av repot, så filerna i `privat/` finns inte kvar mellan sessioner där. Alternativ: kör teamet lokalt, klistra in profilen i början av sessionen, eller flytta teamet till ett privat repo.
 
