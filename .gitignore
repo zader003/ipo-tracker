@@ -23,3 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 .env
+
+# Investeringsteamet: personliga uppgifter (profil, innehav, beslutslogg) får aldrig committas – repot är publikt
+investeringsteam/privat/
