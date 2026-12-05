@@ -1,40 +1,78 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { supabase } from './supabaseClient';
+import { EVENT_TYPE_LABELS, issueTypeLabel } from '../lib/classify.js';
+import { MARKET_REFERENCE, statusFromDates } from '../lib/metrics.js';
+
+const TYPE_FILTERS = [
+  ['alla', 'Alla'],
+  ['foretradesemission', 'Företrädesemissioner'],
+  ['riktad_emission', 'Riktade'],
+  ['unitemission', 'Units'],
+  ['ipo', 'Noteringar'],
+  ['teckningsoptioner', 'Optioner'],
+];
+
+const STATUS_LABELS = {
+  active: ['Teckning pågår', 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'],
+  upcoming: ['Kommande', 'bg-amber-500/10 text-amber-400 border-amber-500/20'],
+  closed: ['Avslutad', 'bg-slate-500/10 text-slate-400 border-slate-500/20'],
+};
+
+const numberFormat = new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 2 });
+const fmt = (value) => (value == null ? null : numberFormat.format(value));
+const fmtMoney = (value, currency = 'SEK') => {
+  if (value == null) return null;
+  if (Math.abs(value) >= 1e6) return `${fmt(value / 1e6)} M${currency}`;
+  return `${fmt(value)} ${currency}`;
+};
+const fmtPercent = (value) => (value == null ? null : `${fmt(value)} %`);
+const fmtDate = (value) => (value ? new Date(value).toLocaleDateString('sv-SE') : null);
+const joinParts = (...parts) => parts.filter(Boolean).join(' · ') || null;
 
 function Skeleton({ className = '' }) {
   return <div className={`animate-pulse bg-slate-800 rounded-lg ${className}`} />;
 }
 
-function StatCard({ label, value, valueClass = 'text-white' }) {
+function StatCard({ label, value, hint }) {
   return (
     <div className="bg-slate-950 p-4 rounded-xl border border-slate-800/60 flex flex-col gap-1">
       <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">{label}</p>
-      {value
-        ? <p className={`text-lg font-black mt-0.5 ${valueClass}`}>{value}</p>
-        : <Skeleton className="h-6 w-24 mt-0.5" />}
+      <p className={`text-lg font-black mt-0.5 ${value ? 'text-white' : 'text-slate-600'}`}>{value ?? 'Uppgift saknas'}</p>
+      {hint && <p className="text-[10px] text-slate-500">{hint}</p>}
     </div>
   );
 }
 
-function SentimentBar({ score }) {
-  const s = score ?? 5;
-  const color = s >= 8 ? 'bg-emerald-500' : s >= 5 ? 'bg-indigo-500' : 'bg-rose-500';
+function FactRow({ label, value, quote }) {
+  if (!value) return null;
+  return (
+    <div className="py-2.5 border-b border-slate-800/70 last:border-b-0">
+      <div className="flex justify-between gap-4 text-sm">
+        <span className="text-slate-400">{label}</span>
+        <span className="text-slate-100 font-semibold text-right">{value}</span>
+      </div>
+      {quote && <p className="text-[11px] text-slate-500 mt-1 italic">Källa: ”{quote}”</p>}
+    </div>
+  );
+}
+
+function Section({ title, children }) {
   return (
     <section className="bg-slate-950 p-5 rounded-xl border border-slate-800">
-      <div className="flex items-center justify-between mb-2">
-        <h3 className="font-bold text-sm uppercase tracking-wider text-slate-400">🔥 Teckningsgrad-Orakel</h3>
-        <span className="text-sm font-black text-indigo-400">{s}/10 i tryck</span>
-      </div>
-      <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden">
-        <div className={`${color} h-full rounded-full transition-all duration-700`} style={{ width: `${s * 10}%` }} />
-      </div>
+      <h3 className="font-bold text-sm uppercase tracking-wider text-slate-400 mb-2">{title}</h3>
+      {children}
     </section>
   );
 }
 
+function sortKey(emission) {
+  return emission.published_at ?? emission.created_at ?? '';
+}
+
 export default function IPODashboard() {
   const [emissions, setEmissions] = useState([]);
-  const [selected, setSelected] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const [filter, setFilter] = useState('alla');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -43,11 +81,13 @@ export default function IPODashboard() {
       try {
         const { data, error: dbError } = await supabase
           .from('emissions')
-          .select('*, companies (*), ai_analyses (*), emission_guarantors (*, guarantors(*))')
-          .order('created_at', { ascending: false });
+          .select('*, companies (*)')
+          .order('created_at', { ascending: false })
+          .limit(300);
         if (dbError) throw dbError;
-        setEmissions(data ?? []);
-        if (data && data.length > 0) setSelected(data[0]);
+        const sorted = [...(data ?? [])].sort((a, b) => String(sortKey(b)).localeCompare(String(sortKey(a))));
+        setEmissions(sorted);
+        if (sorted.length > 0) setSelectedId(sorted[0].id);
       } catch (err) {
         setError(err.message ?? 'Okänt databasfel');
       } finally {
@@ -57,11 +97,17 @@ export default function IPODashboard() {
     loadData();
   }, []);
 
+  const visible = useMemo(
+    () => emissions.filter((e) => filter === 'alla' || e.issue_type === filter),
+    [emissions, filter],
+  );
+  const selected = emissions.find((e) => e.id === selectedId) ?? visible[0] ?? null;
+
   if (loading) return (
     <div className="min-h-screen bg-slate-900 flex flex-col md:flex-row">
-      <aside className="w-full md:w-72 bg-slate-950 border-r border-slate-800 p-4 space-y-2">
+      <aside className="w-full md:w-80 bg-slate-950 border-r border-slate-800 p-4 space-y-2">
         <Skeleton className="h-8 w-40 mb-6" />
-        {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-xl" />)}
+        {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-xl" />)}
       </aside>
       <div className="flex-1 p-6 space-y-4">
         <Skeleton className="h-20 w-full rounded-xl" />
@@ -74,9 +120,8 @@ export default function IPODashboard() {
   if (error) return (
     <div className="min-h-screen bg-slate-900 flex items-center justify-center p-10">
       <div className="bg-rose-950/40 border border-rose-800 rounded-2xl p-8 max-w-md text-center">
-        <p className="text-4xl mb-3">⚠️</p>
-        <h2 className="text-lg font-bold text-rose-300 mb-2">Databasanslutning misslyckades</h2>
-        <p className="text-sm text-slate-400 mb-4">{error}</p>
+        <h2 className="text-lg font-bold text-rose-300 mb-2">Databasanslutningen misslyckades</h2>
+        <p className="text-sm text-slate-400">{error}</p>
       </div>
     </div>
   );
@@ -84,209 +129,167 @@ export default function IPODashboard() {
   if (emissions.length === 0) return (
     <div className="min-h-screen bg-slate-900 flex items-center justify-center p-10">
       <div className="bg-slate-950 border border-slate-800 rounded-2xl p-10 max-w-md text-center">
-        <p className="text-5xl mb-4">📭</p>
-        <h2 className="text-xl font-black text-white mb-2">Databasen är tom</h2>
-        <p className="text-sm text-slate-400 mb-6">Kör analysskriptet för att lägga till en emission:</p>
-        <code className="block bg-slate-800 text-indigo-300 text-sm p-3 rounded-xl">node scripts/analyze.mjs</code>
+        <h2 className="text-xl font-black text-white mb-2">Inga emissioner ännu</h2>
+        <p className="text-sm text-slate-400 mb-4">Insamlingen körs varje morgon. Ett enskilt pressmeddelande kan läsas in manuellt:</p>
+        <code className="block bg-slate-800 text-indigo-300 text-xs p-3 rounded-xl">node scripts/analyze.mjs &lt;länk&gt; --spara</code>
       </div>
     </div>
   );
 
   const comp = selected?.companies;
-  const ai = selected?.ai_analyses;
-  const guarantors = selected?.emission_guarantors ?? [];
+  const t = selected?.terms ?? {};
+  const q = t.evidence ?? {};
+  const m = selected?.metrics ?? {};
+  const currency = selected?.currency || t.currency || 'SEK';
+  // Status räknas när sidan visas, eftersom den sparade statusen blir inaktuell när datumen passeras.
+  const status = STATUS_LABELS[statusFromDates({
+    subscription_start: t.subscription_start ?? selected?.subscription_start,
+    subscription_end: t.subscription_end ?? selected?.subscription_end,
+    event_type: selected?.event_type,
+  })];
+  const checks = selected?.checks ?? [];
+  const hasFacts = Boolean(selected?.terms);
+  const costReference = MARKET_REFERENCE.issueCostMedianPercent;
+
+  const timeline = [
+    ['Avstämningsdag', t.record_date],
+    ['Handel med teckningsrätter', joinParts(t.rights_trading_start, t.rights_trading_end) && `${t.rights_trading_start ?? '?'} – ${t.rights_trading_end ?? '?'}`],
+    ['Teckningsperiod', (t.subscription_start || t.subscription_end || selected?.subscription_start) && `${t.subscription_start ?? selected?.subscription_start ?? '?'} – ${t.subscription_end ?? selected?.subscription_end ?? '?'}`],
+    ['Utfall offentliggörs', t.outcome_date],
+    ['Första handelsdag', t.first_trading_day ?? selected?.trading_start],
+    ['Lock-up till', t.lock_up_end],
+  ].filter(([, value]) => value);
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 font-sans antialiased flex flex-col md:flex-row">
-      <aside className="w-full md:w-72 bg-slate-950 border-b md:border-b-0 md:border-r border-slate-800 p-4 shrink-0">
-        <div className="mb-6">
+      <aside className="w-full md:w-80 bg-slate-950 border-b md:border-b-0 md:border-r border-slate-800 p-4 shrink-0 md:h-screen md:sticky md:top-0 flex flex-col">
+        <div className="mb-4">
           <h2 className="text-xl font-black text-indigo-400 tracking-wider">IPO-AKUTEN</h2>
-          <p className="text-[10px] text-slate-500 uppercase font-bold">100% AI-Beslutsstöd</p>
+          <p className="text-[10px] text-slate-500 uppercase font-bold">Faktakort om svenska emissioner</p>
         </div>
-        <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Aktuella Analyser</h3>
-        <div className="space-y-1">
-          {emissions.map((e) => (
-            <button key={e.id} onClick={() => setSelected(e)}
-              className={`w-full text-left p-3 rounded-xl text-sm font-semibold transition flex flex-col gap-0.5 ${selected?.id === e.id ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/20' : 'text-slate-400 hover:bg-slate-900'}`}>
-              <span>{e.companies?.name ?? '—'}</span>
-              <span className={`text-[10px] ${selected?.id === e.id ? 'text-indigo-200' : 'text-slate-500'}`}>{e.type}</span>
+        <div className="flex flex-wrap gap-1.5 mb-3">
+          {TYPE_FILTERS.map(([value, label]) => (
+            <button key={value} onClick={() => setFilter(value)}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${filter === value ? 'bg-indigo-600 border-indigo-500 text-white' : 'border-slate-800 text-slate-400 hover:bg-slate-900'}`}>
+              {label}
             </button>
           ))}
         </div>
+        <div className="space-y-1 overflow-y-auto pr-1">
+          {visible.map((e) => (
+            <button key={e.id} onClick={() => setSelectedId(e.id)}
+              className={`w-full text-left p-3 rounded-xl text-sm transition flex flex-col gap-0.5 ${selected?.id === e.id ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-900'}`}>
+              <span className="font-semibold">{e.companies?.name ?? '—'}</span>
+              <span className={`text-[11px] ${selected?.id === e.id ? 'text-indigo-200' : 'text-slate-500'}`}>
+                {joinParts(issueTypeLabel(e.issue_type ?? e.type), EVENT_TYPE_LABELS[e.event_type], fmtDate(e.published_at ?? e.created_at))}
+              </span>
+            </button>
+          ))}
+          {visible.length === 0 && <p className="text-xs text-slate-500 p-3">Inga poster av den här typen.</p>}
+        </div>
       </aside>
 
-      <div className="flex-1 flex flex-col overflow-y-auto">
-        <header className="bg-slate-950/50 backdrop-blur-md border-b border-slate-800 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sticky top-0 z-10">
+      <div className="flex-1 flex flex-col">
+        <header className="bg-slate-950/50 backdrop-blur-md border-b border-slate-800 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase tracking-wider">{selected?.type}</span>
-              <span className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wider border ${selected?.status === 'active' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : selected?.status === 'upcoming' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' : 'bg-slate-500/10 text-slate-400 border-slate-500/20'}`}>
-                {selected?.status === 'active' ? 'ÖPPEN' : selected?.status === 'upcoming' ? 'KOMMANDE' : 'STÄNGD'}
-              </span>
+              <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase tracking-wider">{issueTypeLabel(selected?.issue_type ?? selected?.type)}</span>
+              {EVENT_TYPE_LABELS[selected?.event_type] && (
+                <span className="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-500/10 text-slate-300 border border-slate-500/20 uppercase tracking-wider">{EVENT_TYPE_LABELS[selected.event_type]}</span>
+              )}
+              {status && <span className={`px-2 py-0.5 text-[10px] font-bold rounded uppercase tracking-wider border ${status[1]}`}>{status[0]}</span>}
             </div>
-            <h1 className="text-3xl font-extrabold text-white mt-1">{comp?.name}{' '}<span className="text-slate-500 font-medium text-xl">({comp?.ticker ?? 'N/A'})</span></h1>
-            <p className="text-xs text-slate-400 uppercase font-bold mt-0.5">{comp?.sector}</p>
+            <h1 className="text-3xl font-extrabold text-white mt-1">{comp?.name ?? t.company_name ?? '—'}</h1>
+            {selected?.title && <p className="text-sm text-slate-400 mt-1 max-w-3xl">{selected.title}</p>}
+            <p className="text-[11px] text-slate-500 mt-1">
+              {joinParts(selected?.published_at && `Publicerat ${fmtDate(selected.published_at)}`, t.marketplace, selected?.source && `via ${selected.source === 'cision' ? 'Cision' : 'MFN'}`)}
+            </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {selected?.avanza_url && <a href={selected.avanza_url} target="_blank" rel="noreferrer" className="px-4 py-2 text-xs font-bold bg-emerald-600 text-white rounded-lg hover:bg-emerald-500 transition shadow-lg shadow-emerald-600/10">Teckna på Avanza</a>}
-            {selected?.nordnet_url && <a href={selected.nordnet_url} target="_blank" rel="noreferrer" className="px-4 py-2 text-xs font-bold bg-cyan-600 text-white rounded-lg hover:bg-cyan-500 transition shadow-lg shadow-cyan-600/10">Teckna på Nordnet</a>}
-            {selected?.source_url && <a href={selected.source_url} target="_blank" rel="noreferrer" className="px-4 py-2 text-xs font-medium bg-slate-800 text-slate-300 rounded-lg hover:bg-slate-700 transition border border-slate-700">Originalprospekt</a>}
-          </div>
+          {selected?.source_url && (
+            <a href={selected.source_url} target="_blank" rel="noreferrer" className="px-4 py-2 text-xs font-medium bg-slate-800 text-slate-200 rounded-lg hover:bg-slate-700 transition border border-slate-700 self-start lg:self-auto">
+              Läs pressmeddelandet
+            </a>
+          )}
         </header>
 
         <main className="p-6 max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
-
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <StatCard label="Volym" value={selected?.amount_msek ? `${selected.amount_msek} MSEK` : null} />
-              <StatCard label="Teckningskurs" value={selected?.subscription_price ? `${selected.subscription_price} SEK` : null} />
-              <StatCard label="Emissionskostnad" value={ai?.emission_cost_percent != null ? `${ai.emission_cost_percent}%` : null} valueClass="text-amber-400" />
-              <StatCard label="Sista Dag" value={selected?.subscription_end ?? 'Info saknas'} valueClass="text-indigo-400" />
+              <StatCard label="Belopp (högst)" value={fmtMoney(t.gross_proceeds_max, currency) ?? (selected?.amount_msek != null ? `${fmt(selected.amount_msek)} MSEK` : null)} />
+              <StatCard label="Teckningskurs" value={t.subscription_price != null || selected?.subscription_price != null ? `${fmt(t.subscription_price ?? selected.subscription_price)} ${currency}` : null} />
+              <StatCard label="Utspädning (högst)" value={fmtPercent(m.dilution_percent)} />
+              <StatCard label="Säkerställt" value={fmtPercent(m.secured_percent)} hint={m.secured_percent != null ? 'Åtaganden och garantier' : null} />
             </div>
 
-            <SentimentBar score={ai?.sentiment_score} />
-
-            <section className="bg-slate-950 p-5 rounded-xl border border-slate-800">
-              <h3 className="font-bold text-sm uppercase tracking-wider text-slate-400 mb-2">💡 AI-Analys i korthet</h3>
-              {ai?.short_summary ? <p className="text-sm text-slate-300 leading-relaxed">{ai.short_summary}</p> : <Skeleton className="h-16 w-full" />}
-            </section>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {ai?.valuation_analysis && (
-                <section className="bg-slate-950 p-5 rounded-xl border border-slate-800">
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-emerald-400 mb-1">📊 Slaktmarginal (Värdering)</h4>
-                  <p className="text-lg font-black text-white">{ai.valuation_analysis.discount_percent}% rabatt/premie</p>
-                  <p className="text-[11px] text-slate-400 mt-1.5 leading-relaxed">{ai.valuation_analysis.explanation}</p>
-                </section>
-              )}
-              {ai?.dilution_calculation && (
-                <section className="bg-slate-950 p-5 rounded-xl border border-slate-800">
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-amber-500 mb-1">🚨 Småsparskyddet (Utspädning)</h4>
-                  <p className="text-lg font-black text-white">{ai.dilution_calculation.dilution_percent}% max utspädning</p>
-                  <p className="text-[11px] text-slate-400 mt-1.5 leading-relaxed">{ai.dilution_calculation.impact_text}</p>
-                </section>
-              )}
-            </div>
-
-            <section className="bg-slate-950 p-5 rounded-xl border border-slate-800">
-              <h3 className="font-bold text-sm uppercase tracking-wider text-slate-400 mb-3">💰 Vart går pengarna?</h3>
-              {ai?.capital_allocation?.length > 0 ? (
-                <div className="space-y-3">
-                  {ai.capital_allocation.map((item, idx) => (
-                    <div key={idx}>
-                      <div className="flex justify-between text-xs font-medium mb-1">
-                        <span className="text-slate-300">{item.syfte}</span>
-                        <span className="text-indigo-400 font-bold">{item.procent}%</span>
-                      </div>
-                      <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
-                        <div className="bg-indigo-500 h-full transition-all duration-700" style={{ width: `${item.procent}%` }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : <Skeleton className="h-24 w-full" />}
-            </section>
-
-            {ai?.options_calculation?.has_options && (
-              <section className="bg-indigo-950/40 border border-indigo-900/60 p-5 rounded-xl">
-                <h3 className="font-bold text-sm uppercase tracking-wider text-indigo-400 mb-1">🎁 Dolda Värden (Teckningsoptioner)</h3>
-                <p className="text-2xl font-black text-white">{ai.options_calculation.value_sek} SEK <span className="text-xs font-normal text-indigo-300">teoretiskt värde per TO</span></p>
-                <p className="text-xs text-indigo-200/80 leading-relaxed mt-1.5">{ai.options_calculation.explanation}</p>
-              </section>
+            {!hasFacts && (
+              <p className="text-xs text-slate-500 bg-slate-950 border border-slate-800 rounded-xl p-4">
+                Den här posten lades in före faktakorten och saknar utlästa villkor. Se pressmeddelandet.
+              </p>
             )}
 
-            {ai?.lock_up_analysis && (
-              <section className="bg-slate-950 p-5 rounded-xl border border-slate-800">
-                <h3 className="font-bold text-sm uppercase tracking-wider text-slate-400 mb-2">🔒 Lock-up & Ägaranalys</h3>
-                <div className="grid grid-cols-2 gap-3 mb-3">
-                  {ai.lock_up_percentage != null && (
-                    <div className="bg-slate-900 rounded-lg p-3">
-                      <p className="text-[10px] text-slate-500 uppercase font-bold">Låst kapital</p>
-                      <p className="text-base font-black text-amber-400">{ai.lock_up_percentage}%</p>
-                    </div>
-                  )}
-                  {ai.lock_up_expiry_date && (
-                    <div className="bg-slate-900 rounded-lg p-3">
-                      <p className="text-[10px] text-slate-500 uppercase font-bold">Låst till</p>
-                      <p className="text-base font-black text-white">{ai.lock_up_expiry_date}</p>
-                    </div>
-                  )}
-                </div>
-                <p className="text-[11px] text-slate-400 leading-relaxed">{ai.lock_up_analysis}</p>
-                {ai.owner_exit_risk && (
-                  <div className={`mt-3 p-3 rounded-lg border text-xs ${ai.owner_exit_risk.sponsor_backed ? 'bg-rose-950/40 border-rose-900/60 text-rose-300' : 'bg-emerald-950/30 border-emerald-900/40 text-emerald-300'}`}>
-                    {ai.owner_exit_risk.sponsor_backed ? '⚠️ PE-exit risk: ' : '✅ '}{ai.owner_exit_risk.description}
-                  </div>
+            {hasFacts && (
+              <Section title="Villkor">
+                <FactRow label="Teckningskurs" value={t.subscription_price != null ? `${fmt(t.subscription_price)} ${currency}` : null} quote={q.subscription_price} />
+                <FactRow label="Villkor" value={t.ratio_text} />
+                <FactRow label="Aktier före emissionen" value={fmt(t.shares_before)} quote={q.shares_before} />
+                <FactRow label="Nya aktier (högst)" value={fmt(t.new_shares_max)} quote={q.new_shares_max} />
+                <FactRow label="Belopp före kostnader (högst)" value={fmtMoney(t.gross_proceeds_max, currency)} quote={q.gross_proceeds_max} />
+                <FactRow label="Tecknat belopp" value={fmtMoney(t.gross_proceeds_outcome, currency)} quote={q.gross_proceeds_outcome} />
+                <FactRow label="Teckningsgrad" value={fmtPercent(t.subscription_rate_percent)} quote={q.subscription_rate_percent} />
+                <FactRow label="Teckningsförbindelser" value={joinParts(fmtMoney(t.commitments_amount, currency), fmtPercent(m.commitments_percent))} quote={q.commitments_amount} />
+                <FactRow label="Garantiåtaganden" value={joinParts(fmtMoney(t.guarantee_amount, currency), fmtPercent(m.guarantee_percent))} quote={q.guarantee_amount} />
+                <FactRow
+                  label="Garantiersättning"
+                  value={joinParts(fmtPercent(t.guarantee_fee_percent), { kontant: 'kontant', aktier: 'i aktier', kontant_eller_aktier: 'kontant eller i aktier' }[t.guarantee_fee_form], m.guarantee_fee_amount != null && `cirka ${fmtMoney(m.guarantee_fee_amount, currency)}`)}
+                  quote={q.guarantee_fee_percent}
+                />
+                <FactRow label="Emissionskostnader" value={joinParts(fmtMoney(t.issue_costs, currency), fmtPercent(m.issue_cost_percent) && `${fmtPercent(m.issue_cost_percent)} av beloppet`)} quote={q.issue_costs} />
+                {m.issue_cost_percent != null && (
+                  <p className="text-[11px] text-slate-500 pt-2">
+                    Som jämförelse: {costReference.label.toLowerCase()} var {fmt(costReference.value)} % enligt{' '}
+                    <a href={costReference.url} target="_blank" rel="noreferrer" className="underline hover:text-slate-300">{costReference.source}</a>.
+                  </p>
                 )}
-              </section>
+                <FactRow label="Lock-up" value={t.lock_up_text} />
+                <FactRow label="Användning av likviden" value={t.use_of_proceeds} />
+                <FactRow label="Rådgivare" value={t.advisers?.length ? t.advisers.map((a) => (a.role ? `${a.name} (${a.role})` : a.name)).join(', ') : null} />
+              </Section>
             )}
 
-            <section className="bg-slate-950 p-5 rounded-xl border border-slate-800">
-              <h3 className="font-bold text-sm uppercase tracking-wider text-slate-400 mb-3">📅 Tidslinje</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-l-2 border-slate-800 pl-4 text-xs">
-                <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold">Teckningsperiod</p>
-                  <p className="text-slate-300 mt-0.5">{selected?.subscription_start} – {selected?.subscription_end}</p>
+            {timeline.length > 0 && (
+              <Section title="Tidslinje">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
+                  {timeline.map(([label, value]) => <FactRow key={label} label={label} value={value} />)}
                 </div>
-                <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold">Handelsstart</p>
-                  <p className="text-slate-300 mt-0.5">{selected?.trading_start ?? 'Ej fastställt'}</p>
-                </div>
-                <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold">BTA-Omvandling</p>
-                  <p className="text-slate-400 mt-0.5 leading-relaxed">{selected?.bta_conversion_info}</p>
-                </div>
-              </div>
-            </section>
-
+              </Section>
+            )}
           </div>
 
           <div className="lg:col-span-1 space-y-6">
-            <section className="bg-rose-950/30 border border-rose-900/60 p-5 rounded-xl">
-              <h3 className="font-bold text-sm uppercase tracking-wider text-rose-400 mb-3">⚠️ Röda Flaggor ({ai?.red_flags?.length ?? 0})</h3>
-              {ai?.red_flags?.length > 0 ? (
-                <div className="space-y-3">
-                  {ai.red_flags.map((flag, idx) => {
-                    const colonIdx = flag.indexOf(':');
-                    const title = colonIdx > -1 ? flag.slice(0, colonIdx) : flag;
-                    const desc = colonIdx > -1 ? flag.slice(colonIdx + 1).trim() : null;
-                    return (
-                      <div key={idx} className="bg-slate-950 p-3 rounded-xl border border-rose-950">
-                        <h4 className="text-xs font-bold text-rose-300">{title}</h4>
-                        {desc && <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">{desc}</p>}
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : <p className="text-xs text-slate-500 italic">Inga flaggor identifierade.</p>}
-            </section>
-
-            {ai?.sector_thermometer && (
-              <section className="bg-slate-950 p-5 rounded-xl border border-slate-800">
-                <h3 className="font-bold text-sm uppercase tracking-wider text-slate-400 mb-3">🌡️ Sektor-Termometer</h3>
-                <div className="flex items-baseline gap-2 mb-2">
-                  <span className="text-xl font-black text-white">{ai.sector_thermometer.trend}</span>
-                  <span className="text-xs text-slate-500">{ai.sector_thermometer.score}/10</span>
-                </div>
-                <p className="text-[11px] text-slate-400 leading-relaxed">{ai.sector_thermometer.description}</p>
-              </section>
+            {selected?.summary && (
+              <Section title="Sammanfattning">
+                <p className="text-sm text-slate-300 leading-relaxed">{selected.summary}</p>
+                <p className="text-[10px] text-slate-500 mt-3">
+                  AI-genererad ur pressmeddelandet{selected.ai_model ? ` (${selected.ai_model}, ${fmtDate(selected.ai_generated_at)})` : ''}. Kontrollera mot källan.
+                </p>
+              </Section>
             )}
 
-            <section className="bg-slate-950 p-5 rounded-xl border border-slate-800">
-              <h3 className="font-bold text-sm uppercase tracking-wider text-slate-400 mb-3">🛡️ Garanter & Dump-risk</h3>
-              {guarantors.length === 0 ? <p className="text-xs text-slate-500 italic">Inga externa garanter registrerade.</p> : (
-                <div className="space-y-3">
-                  {guarantors.map((g, idx) => (
-                    <div key={idx} className="p-3 bg-slate-900 border border-slate-800 rounded-xl">
-                      <div className="flex justify-between items-baseline">
-                        <h4 className="text-xs font-bold text-white">{g.guarantors?.name}</h4>
-                        <span className={`text-[10px] font-bold ${(g.guarantors?.average_day_one_return ?? 0) < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>Dag 1: {g.guarantors?.average_day_one_return ?? 0}%</span>
-                      </div>
-                      {g.guarantors?.warning_text && <p className="text-[10px] text-amber-400 font-medium mt-2 pt-2 border-t border-slate-800">⚠️ {g.guarantors.warning_text}</p>}
-                    </div>
+            {checks.length > 0 && (
+              <Section title="Kontroll av siffrorna">
+                <ul className="space-y-2">
+                  {checks.map((check, idx) => (
+                    <li key={idx} className={`text-xs leading-relaxed ${check.level === 'varning' ? 'text-amber-300' : check.level === 'ok' ? 'text-emerald-300' : 'text-slate-400'}`}>
+                      {check.message}
+                    </li>
                   ))}
-                </div>
-              )}
+                </ul>
+              </Section>
+            )}
+
+            <section className="p-5 rounded-xl border border-slate-800 text-[11px] text-slate-500 leading-relaxed space-y-2">
+              <p>Uppgifterna läses ut automatiskt ur bolagens pressmeddelanden och kan innehålla fel. Kontrollera alltid mot pressmeddelandet och prospektet eller informationsdokumentet.</p>
+              <p>Sidan innehåller fakta, inte rekommendationer om att teckna eller avstå.</p>
             </section>
           </div>
         </main>

@@ -1,29 +1,21 @@
-export const config = { runtime: 'edge' };
+import { collectCandidates } from '../lib/pipeline.js';
 
-export default async function handler(req) {
-  const headers = { 'Content-Type': 'application/json' };
-
+// Visar vilka pressmeddelanden insamlingen hittar just nu, utan AI-anrop och utan att spara något.
+export default async function handler(req, res) {
+  const secret = process.env.CRON_SECRET;
+  if (secret && req.headers.authorization !== `Bearer ${secret}`) {
+    return res.status(401).json({ error: 'Obehörig' });
+  }
   try {
-    const mfnRes = await fetch('https://www.mfn.se/all/s/nordic', {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; IPO-Akuten/1.0)' }
+    const { candidates, stats, errors } = await collectCandidates();
+    return res.status(200).json({
+      ...stats,
+      errors,
+      candidates: candidates.slice(0, 50).map(({ source, company, title, publishedAt, issueType, eventType, url }) => ({
+        source, company, title, publishedAt, issueType, eventType, url,
+      })),
     });
-    const mfnHtml = await mfnRes.text();
-
-    const cisionRes = await fetch('https://news.cision.com/se', {
-      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; IPO-Akuten/1.0)' }
-    });
-    const cisionHtml = await cisionRes.text();
-
-    return new Response(JSON.stringify({
-      mfn_status: mfnRes.status,
-      mfn_length: mfnHtml.length,
-      mfn_sample: mfnHtml.substring(0, 800),
-      cision_status: cisionRes.status,
-      cision_length: cisionHtml.length,
-      cision_sample: cisionHtml.substring(0, 800),
-    }), { status: 200, headers });
-
-  } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), { status: 500, headers });
+  } catch (error) {
+    return res.status(500).json({ error: String(error.message ?? error) });
   }
 }
