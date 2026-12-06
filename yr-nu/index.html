@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yr i bollen</title>
 <meta name="description" content="yr.nu – ta tag i huvudet och snurra tills du blir yr i bollen.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* VOICE occasion: a toy and a playful one-page site for the Swedish word "yr"
    IDEA a fairground spinning ride: sunburst canvas, striped tee, a ball-head you spin yourself
@@ -15,6 +13,11 @@
    COLOUR sunflower yellow ground, hot pink head and band, sea cyan tee and meter; night is deep plum
    TYPE Shrikhand for the fairground lettering + Nunito for text
    LAYOUT laptop: stage left, title + meter + scale right; phone: title, stage, controls */
+/* Typsnitten ligger på sidans egen server, så inga besökare skickas till Google. Licens: SIL OFL 1.1, se fonts/. */
+@font-face{font-family:Shrikhand;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/shrikhand-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Shrikhand;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/shrikhand-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Nunito;font-style:normal;font-weight:200 1000;font-display:swap;src:url(fonts/nunito-latin-wght-normal.woff2) format('woff2-variations'),url(fonts/nunito-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Nunito;font-style:normal;font-weight:200 1000;font-display:swap;src:url(fonts/nunito-latin-ext-wght-normal.woff2) format('woff2-variations'),url(fonts/nunito-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{color-scheme:light dark;
 --bg:light-dark(#ffd23f,#1c1030);
 --ink:light-dark(#1d1222,#fff1cc);
@@ -117,6 +120,12 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .mode{margin:18px 0 0;font-size:15px}
 .top details{margin-top:12px;max-width:52em;font-size:15px}
 .top summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.priv h3{font:800 17px/1.3 Nunito,system-ui,sans-serif;margin:16px 0 2px}
+.priv p{margin:0 0 8px}
+.priv .hint{margin-top:8px}
+.linkbtn{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkbtn:hover{transform:none}
+footer a{font-weight:800;text-underline-offset:3px}
 dialog{border:3px solid var(--ink);border-radius:26px;background:var(--bg);color:var(--ink);padding:24px;width:min(460px,calc(100vw - 32px))}
 dialog::backdrop{background:rgb(29 18 34/.55)}
 dialog h2{font-size:30px}
@@ -289,11 +298,24 @@ footer .logo{font-size:26px;margin-right:0}
       <div class="board"><h3>Alla tider</h3><ol id="bAll"></ol><p class="empty" id="eAll">Listan är tom. Bli först!</p></div>
     </div>
     <p class="mode" id="mode">Hämtar topplistan …</p>
-    <details>
-      <summary>Så hanteras topplistan</summary>
-      <p>Topplistan sparar bara det förnamn du skriver, hur många varv du snurrade och vilket datum. Det behövs för att visa listan. Varje lista behåller de 200 bästa namnen, och dagens lista raderas efter tre dagar. IP-adresser sparas inte. För att stoppa spam räknas inskick per minut med en anonym nyckel som försvinner efter en minut.</p>
-      <p>I din egen webbläsare sparas ditt bästa resultat, det namn du senast skrev, om du valt lugnt läge och en nyckel som låter dig ta bort ditt eget namn. Inget av det lämnar din enhet utom när du sparar ett resultat.</p>
-      <p>Vill du få bort ett namn? Tryck på Ta bort på din egen rad, eller på Anmäl så tar vi bort det.</p>
+    <details id="integritet">
+      <summary>Om sidan och dina uppgifter</summary>
+      <div class="priv">
+        <h3>Vem står bakom</h3>
+        <!-- FYLL I: byt "en privatperson" mot ditt namn och lägg till en e-postadress, t.ex. "Kontakt: namn@exempel.se". -->
+        <p>yr.nu är en hobbysajt utan reklam som drivs av <span id="agare">en privatperson</span>. <span id="kontakt">Vill du få något borttaget eller har frågor, tryck på Anmäl vid namnet i topplistan.</span></p>
+        <h3>Vad som sparas och varför</h3>
+        <p>När du sparar ett resultat sparas det förnamn du skriver, hur många varv du snurrade och vilket datum. Det behövs för att visa topplistan. Den rättsliga grunden är sidans berättigade intresse av att visa en topplista (artikel 6.1 f i dataskyddsförordningen). Skriv bara ditt förnamn, aldrig efternamn eller någon annans namn. Kränkande eller olagliga namn tas bort.</p>
+        <p>Servern ser din IP-adress när du skickar ett resultat, men den sparas inte. För att stoppa spam görs den om till en anonym nyckel som raderas efter en minut.</p>
+        <h3>Var och hur länge</h3>
+        <p>Sidan körs hos Vercel och topplistan lagras hos Upstash, med databasen i EU (Frankfurt). Båda är amerikanska bolag som behandlar uppgifterna för sidans räkning enligt sina databehandlingsavtal. Varje lista sparar högst 200 namn. Dagens lista raderas efter tre dagar, och ett namn på Alla tider raderas tolv månader efter sitt senaste rekord.</p>
+        <h3>I din webbläsare</h3>
+        <p>Här sparas ditt bästa resultat, det namn du senast skrev, dina hattar, om du valt lugnt läge och en nyckel som låter dig ta bort ditt eget namn. Det används bara till sådant du själv gör på sidan och skickas inte någonstans utom när du sparar ett resultat. Sidan har ingen statistik, ingen reklam och inga spårningskakor, och typsnitten ligger på sidans egen server.</p>
+        <h3>Dina rättigheter</h3>
+        <p>Du har rätt att få veta vad som sparas om dig, få fel rättat, få uppgifter raderade och invända mot behandlingen. Enklast är att trycka Ta bort på din egen rad eller Anmäl vid ett namn. Du kan också klaga hos Integritetsskyddsmyndigheten, imy.se.</p>
+        <div class="btns"><button id="wipe" type="button">Radera mina uppgifter</button></div>
+        <p class="hint" id="wipeMsg" aria-live="polite">Tar bort allt som sparats i den här webbläsaren och de namn i topplistan som du har sparat härifrån.</p>
+      </div>
     </details>
   </div>
 </section>
@@ -343,7 +365,7 @@ footer .logo{font-size:26px;margin-right:0}
     <p id="dHat" class="msg" style="margin-top:6px"></p>
     <label for="namn">Ditt förnamn</label>
     <input id="namn" name="namn" maxlength="15" autocomplete="given-name" autocapitalize="words" spellcheck="false" required>
-    <p class="hint">Bara förnamn, 2–15 bokstäver. Ett bindestreck går bra.</p>
+    <p class="hint">Topplistan är offentlig. Skriv bara ditt förnamn, inte efternamn: 2–15 bokstäver, ett bindestreck går bra. <button class="linkbtn" id="dPriv" type="button">Om dina uppgifter</button></p>
     <p class="msg" id="dMsg" aria-live="polite"></p>
     <div class="dbtns">
       <button class="go" id="dSave" type="submit">Spara i topplistan</button>
@@ -359,7 +381,7 @@ footer .logo{font-size:26px;margin-right:0}
   <div class="wrap">
     <span class="logo">yr.nu</span>
     <span>Ingen väderprognos här, bara yrsel.</span>
-    <span>Topplistan sparar bara förnamn, antal varv och datum.</span>
+    <span>Topplistan sparar bara förnamn, antal varv och datum. <a href="#integritet">Om sidan och dina uppgifter</a></span>
     <span>© 2026 yr.nu</span>
   </div>
 </footer>
@@ -574,6 +596,7 @@ function showChal(c,doneTxt){
   $('#chalGo').textContent=doneTxt?'Kör igen':'Anta utmaningen';
 }
 function readHash(){
+  if(location.hash==="#integritet"){openPriv();return}
   const m=/^#utmaning-(\d{1,3})(?:-([A-Za-z0-9]{1,90}))?$/.exec(location.hash);
   if(!m)return;
   const v=+m[1]/10;if(!(v>0&&v<=72.2))return;
@@ -682,6 +705,25 @@ $('#topplistan').addEventListener('click',async e=>{
 });
 loadBoards();
 
+
+// ---------- Integritet ----------
+function openPriv(){const d=$('#integritet');d.open=true;d.scrollIntoView({behavior:quiet?'auto':'smooth',block:'start'})}
+$('#dPriv').addEventListener('click',()=>{dlg.close();openPriv()});
+let wipeArmed=0;
+$('#wipe').addEventListener('click',async()=>{
+  const btn=$('#wipe'),msg=$('#wipeMsg');
+  if(!wipeArmed){wipeArmed=setTimeout(()=>{wipeArmed=0;btn.textContent='Radera mina uppgifter'},5000);btn.textContent='Tryck igen för att radera';return}
+  clearTimeout(wipeArmed);wipeArmed=0;btn.disabled=true;msg.textContent='Raderar …';
+  let fail=0;
+  if(online)for(const [key,nyckel] of Object.entries(myKeys)){
+    try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'ta-bort',namn:key,nyckel})});if(!r.ok&&r.status!==403)fail++}catch(e){fail++}
+  }
+  vel=0;d=0;myKeys={};rec=0;recEl.textContent=fmt(0);namn.value='';lastName='';hats={har:[],pa:null};wear(null);setQuiet(RM.matches);
+  ['yr-basta','yr-namn','yr-hattar','yr-nycklar','yr-lista','yr-lugnt','yr-rekord'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  await loadBoards();
+  btn.disabled=false;btn.textContent='Radera mina uppgifter';
+  msg.textContent=fail?'Det som fanns i webbläsaren är raderat, men alla namn i topplistan gick inte att nå. Tryck Anmäl vid dem så tas de bort.':'Klart. Allt som sparats här är raderat, och dina namn är borttagna ur topplistan.';
+});
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
   if(drag){if(now-drag.time>60)vel*=Math.exp(-dt*8)}

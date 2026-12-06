@@ -1,0 +1,39 @@
+# yr.nu – dataskydd
+
+Det här dokumentet är för ägaren av yr.nu. Det innehåller en enkel förteckning över behandlingen (som artikel 30 i dataskyddsförordningen beskriver) och en lista över det som ägaren själv behöver göra. Det är ingen juridisk rådgivning.
+
+## Förteckning över behandlingen
+
+| | |
+|---|---|
+| **Personuppgiftsansvarig** | Ägaren av yr.nu (fyll i namn och e-post) |
+| **Behandling** | Offentlig topplista i spelet *Yr i bollen* |
+| **Ändamål** | Visa vilka som snurrat flest varv på 10 sekunder, idag och för alla tider |
+| **Rättslig grund** | Berättigat intresse, artikel 6.1 f. Intresset är att visa en topplista i ett gratis spel. Det väger lätt för spelaren eftersom bara ett självvalt förnamn visas, och spelaren väljer själv att spara. |
+| **Registrerade** | Besökare som väljer att spara ett resultat, även barn och unga |
+| **Uppgifter i topplistan** | Förnamn (1 ord, 2–15 bokstäver), antal varv, datum för rekordet. En hashad nyckel som låter spelaren ta bort sitt eget namn. Anmälda namn. |
+| **Tillfälliga uppgifter** | IP-adressen görs om till en hash med hemlig nyckel och datum och används som räknare mot spam. Räknaren raderas efter 60 sekunder. IP-adressen sparas aldrig. |
+| **I spelarens webbläsare** | Bästa runda, senast skrivna namn, hattar, lugnt läge, nycklar för att ta bort eget namn, lokal topplista. Lämnar inte enheten utom när ett resultat sparas. Undantaget i LEK 9 kap. 28 § gäller, eftersom det behövs för funktioner spelaren själv använder. |
+| **Mottagare** | Alla som besöker sidan ser topplistan. Personuppgiftsbiträden: Vercel (drift av sidan och funktionen) och Upstash (databas, region Frankfurt). |
+| **Överföring till tredje land** | Vercel och Upstash är amerikanska bolag. Skyddas genom deras databehandlingsavtal (standardavtalsklausuler och, om bolaget är certifierat, EU–USA Data Privacy Framework). Kontrollera certifieringen på dataprivacyframework.gov. |
+| **Lagringstid** | Dagslistor raderas efter 3 dygn. Varje lista behåller högst 200 namn. Ett namn på Alla tider raderas 12 månader efter sitt senaste rekord. Namn som inte längre finns på någon lista raderas vid den dagliga städningen. |
+| **Säkerhet** | HTTPS. Databasen nås bara från serverfunktionen med en hemlig nyckel. Rundor signeras, resultat och namn kontrolleras på servern, inskick begränsas per minut och timme. Namn visas som ren text på sidan. |
+| **Spelarens rättigheter** | Knappen *Ta bort* på den egna raden, *Anmäl* vid andra namn, *Radera mina uppgifter* för allt i webbläsaren och egna namn i listan. Förfrågningar besvaras inom en månad. Eftersom listan bara har förnamn behöver ingen identitet kontrolleras; det är bättre att ta bort ett namn för mycket. |
+
+Senast uppdaterad: 6 december 2026.
+
+## Att göra för ägaren
+
+- [ ] **Namn och kontakt på sidan.** Sök efter `FYLL I` i `index.html` och skriv in ditt namn och en e-postadress i avsnittet *Om sidan och dina uppgifter*.
+- [ ] **Region.** Välj Frankfurt (eu-central-1) när Upstash-databasen skapas. Ställ gärna in Vercel-funktionen på en EU-region också (Settings → Functions).
+- [ ] **Databehandlingsavtal.** Vercels och Upstashs avtal ingår i deras villkor. Läs igenom dem och spara en kopia eller länk tillsammans med det här dokumentet.
+- [ ] **Data Privacy Framework.** Sök upp Vercel och Upstash på dataprivacyframework.gov och notera om de är certifierade.
+- [ ] **Loggar.** Vercel sparar egna loggar över anrop. Lägg inte till egen loggning av IP-adresser, och använd inte Vercels betalda loggtjänster som sparar länge.
+- [ ] **Titta på anmälningar** någon gång i veckan, och oftare om sidan sprids. Ta bort uppenbart kränkande eller olagliga namn direkt (BBS-lagen 5 §). Kommandona finns i `README.md`.
+- [ ] **Om något läcker.** En läcka av förnamn och antal varv innebär sannolikt låg risk och behöver troligen inte anmälas till IMY. Skriv ändå ner vad som hände och vad du gjorde (artikel 33.5).
+- [ ] **Om sidan blir kommersiell** med reklam eller statistik: då behövs samtycke till kakor enligt PTS regler, och reglerna i EU:s DSA för värdtjänster gäller. Gå igenom det här dokumentet igen.
+
+## Det här behövs inte
+
+- **Cookie-banner.** Sidan har ingen statistik, ingen reklam och inga spårningskakor, och typsnitten ligger på den egna servern.
+- **Samtycke eller ålderskontroll.** Den rättsliga grunden är berättigat intresse, inte samtycke, så 13-årsgränsen i artikel 8 gäller inte. Barnens intressen väger tungt, och därför tillåts bara förnamn, inget spåras och allt går lätt att ta bort.

@@ -8,6 +8,8 @@
 //   TOPPLISTA_ADMIN   lång slumpad sträng för ägarens borttagning och anmälningar
 //
 // Sparas: förnamn, antal varv och datum. Inga IP-adresser sparas.
+// En gång per dygn raderas namn vars rekord på Alla tider är äldre än ett år,
+// och namn som inte längre finns på någon lista.
 
 export const config = { runtime: 'edge' };
 
@@ -18,6 +20,7 @@ const BEHALL = 200;           // så många namn sparas per lista
 const VISA = 10;
 const PER_MINUT = 6;          // inskick per anonym nyckel och minut
 const PER_TIMME = 3000;       // inskick totalt per timme
+const SPARA_DAGAR = 365;      // ett namn på Alla tider raderas ett år efter sitt senaste rekord
 
 const K = {
   alla: 'yr:alla',
@@ -29,6 +32,7 @@ const K = {
   runda: (id) => 'yr:runda:' + id,
   takt: (h) => 'yr:takt:' + h,
   timme: (h) => 'yr:timme:' + h,
+  stadat: (d) => 'yr:stadat:' + d,
 };
 
 // Ord som inte får ingå i ett namn. Jämförs utan accenter och bindestreck.
@@ -87,6 +91,7 @@ function lika(a, b) {
 const datum = (ms = Date.now()) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(new Date(ms));
 
 const arBokstav = (c) => /\p{L}/u.test(c) && /\p{Script=Latin}/u.test(c);
+export { stada };
 export function kollaNamn(raw) {
   const n = String(raw ?? '').normalize('NFC').trim();
   if (n.length < 2 || n.length > 15) return { fel: 'Skriv ett förnamn med 2–15 bokstäver.' };
@@ -186,6 +191,7 @@ async function spara(req, body) {
   );
   const r = await redis(cmds);
   const [rankAlla, rankDag, bastaDag] = r.slice(-3);
+  await stada().catch((e) => console.error('städning', e));
 
   return json({
     ok: true,
@@ -197,6 +203,32 @@ async function spara(req, body) {
     bastaIdag: bastaDag === null ? null : Number(bastaDag) / 100,
     nyckel,
   });
+}
+
+// Körs högst en gång per dygn, i samband med att någon sparar ett resultat.
+async function stada() {
+  const idag = datum();
+  const [forst] = await redis([['SET', K.stadat(idag), '1', 'EX', String(2 * 86400), 'NX']]);
+  if (forst !== 'OK') return 0;
+  const grans = datum(Date.now() - SPARA_DAGAR * 86400000);
+  const igar = datum(Date.now() - 86400000);
+  const [datumAlla, namnKeys] = await redis([['HGETALL', K.datum], ['HKEYS', K.namn]]);
+  const gamla = new Set();
+  for (let i = 0; i < (datumAlla || []).length; i += 2) if (datumAlla[i + 1] < grans) gamla.add(datumAlla[i]);
+  const keys = [...new Set([...(namnKeys || []), ...gamla])];
+  if (!keys.length) return 0;
+  const finns = await redis(keys.flatMap((k) => [['ZSCORE', K.alla, k], ['ZSCORE', K.dag(idag), k], ['ZSCORE', K.dag(igar), k]]));
+  const cmds = [];
+  let raderade = 0;
+  keys.forEach((k, i) => {
+    const iAlla = finns[i * 3] !== null && !gamla.has(k);
+    const iDag = finns[i * 3 + 1] !== null || finns[i * 3 + 2] !== null;
+    if (gamla.has(k)) cmds.push(['ZREM', K.alla, k], ['HDEL', K.datum, k]);
+    // Namnet behövs så länge det står på någon lista; annars tas allt om det bort
+    if (!iAlla && !iDag) { cmds.push(['HDEL', K.namn, k], ['HDEL', K.datum, k], ['HDEL', K.agare, k]); raderade++; }
+  });
+  if (cmds.length) await redis(cmds);
+  return raderade;
 }
 
 async function taBortNamn(key) {

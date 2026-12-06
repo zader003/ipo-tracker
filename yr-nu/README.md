@@ -4,6 +4,8 @@ En lekfull sida där man snurrar ett huvud tills man blir yr i bollen. Har en re
 
 - `index.html` – hela sidan. Fungerar på egen hand; utan server visas en topplista som bara finns på den egna enheten.
 - `api/topplista.js` – Vercel-funktion som sparar topplistan i Upstash Redis.
+- `fonts/` – typsnitten Shrikhand och Nunito (SIL Open Font License). De ligger här så att inga besökare skickas till Google.
+- `GDPR.md` – förteckning över vad som behandlas och vad ägaren behöver göra.
 
 Fler funktioner:
 
@@ -53,4 +55,4 @@ Den som verkligen vill fuska kan fortfarande skicka in ett påhittat resultat un
 
 ## Vad som sparas
 
-Förnamn, antal varv och datum. Varje lista behåller de 200 bästa namnen, och dagslistor raderas efter tre dagar. Inga IP-adresser sparas. I spelarens webbläsare sparas bästa runda, senaste namnet, lugnt läge och en nyckel som låter spelaren ta bort sitt eget namn.
+Förnamn, antal varv och datum. Varje lista behåller de 200 bästa namnen, dagslistor raderas efter tre dagar och namn på Alla tider raderas tolv månader efter sitt senaste rekord. Städningen körs högst en gång per dygn, när någon sparar ett resultat. Inga IP-adresser sparas. I spelarens webbläsare sparas bästa runda, senaste namnet, hattar, lugnt läge och en nyckel som låter spelaren ta bort sitt eget namn. Knappen *Radera mina uppgifter* tömmer allt det och tar bort spelarens egna namn ur topplistan. Se `GDPR.md` för resten, och fyll i ditt namn och din kontaktadress där det står `FYLL I` i `index.html`.
