@@ -5,6 +5,11 @@ En lekfull sida där man snurrar ett huvud tills man blir yr i bollen. Har en re
 - `index.html` – hela sidan. Fungerar på egen hand; utan server visas en topplista som bara finns på den egna enheten.
 - `api/topplista.js` – Vercel-funktion som sparar topplistan i Upstash Redis.
 
+Fler funktioner:
+
+- **Utmaningslänk.** Efter en runda skapar knappen *Utmana en kompis* en länk som `https://yr.nu/#utmaning-166-G100f6ran` (16,6 varv, namnet Göran). Den som öppnar länken får en utmaning högst upp och ser efter rundan om hen vann. Länken behöver ingen server.
+- **Hattar.** Sex hattar låses upp av bedrifter (Mössan vid 40 % yrsel, Kepsen efter första rundan, Propellern vid 80 % yrsel, Partyhatten vid 30 varv, Kronan vid 50 varv och Cylindern när man slår en kompis utmaning). De sparas bara i spelarens webbläsare.
+
 ## Lägga ut sidan på yr.nu
 
 1. **Nytt projekt i Vercel.** Add New → Project → importera repot `zader003/ipo-tracker`. Sätt *Root Directory* till `yr-nu` och *Framework Preset* till *Other*. Deploya.

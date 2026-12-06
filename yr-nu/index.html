@@ -39,7 +39,7 @@ nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:18px
 .logo{font-size:30px;text-decoration:none;margin-right:auto}
 nav a:not(.logo){font-weight:800;text-decoration:none;padding:10px 2px;border-bottom:3px solid transparent}
 nav a:not(.logo):hover,nav a:not(.logo):focus-visible{border-color:var(--hot)}
-.hero{display:grid;gap:clamp(20px,3vw,44px);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"stage title" "stage ctrl" "scale scale";align-items:start;padding-top:20px}
+.hero{display:grid;gap:clamp(20px,3vw,44px);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"chal chal" "stage title" "stage ctrl" "scale scale";align-items:start;padding-top:20px}
 .ttl{grid-area:title}
 .ctrl{grid-area:ctrl}
 #stage{grid-area:stage;align-self:stretch;position:relative;min-height:clamp(380px,60vh,560px);border-radius:28px;overflow:hidden;border:3px solid var(--ink);touch-action:none;cursor:grab;outline:none}
@@ -75,6 +75,22 @@ button:focus-visible{outline:4px solid var(--hot);outline-offset:3px}
 .round{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:16px}
 .round p{margin:0;flex:1 1 14em;font-size:15px;color:var(--soft)}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+#chal{grid-area:chal;background:var(--band);border:3px solid var(--ink);border-radius:22px;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+#chal h2{font-size:clamp(26px,3vw,34px)}
+#chal p{margin:4px 0 0}
+#chal .txt{flex:1 1 18em}
+#chal .bt{display:flex;flex-wrap:wrap;gap:10px}
+.hats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.hat{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.hat svg{width:100%;height:110px;display:block}
+.hat.lockd svg{opacity:.3;filter:grayscale(1)}
+.hat h3{font-size:24px}
+.hat p{margin:0;flex:1;font-size:15px;color:var(--soft)}
+.hat button{align-self:flex-start;margin-top:6px}
+.hat.on{background:var(--bg);box-shadow:inset 0 0 0 3px var(--hot)}
+.tag{font-weight:800;font-size:15px;min-height:44px;display:flex;align-items:center}
+#toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);border-radius:20px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);font-weight:800}
+#toast button{min-height:44px;border-color:var(--bg);background:var(--hot);color:#1d1222}
 #levels{grid-area:scale;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 #levels li{padding:12px 14px;border-radius:18px;border:3px solid color-mix(in srgb,var(--ink) 25%,transparent);font-size:15px;line-height:1.45}
 #levels li strong{display:block;font-size:17px}
@@ -132,7 +148,7 @@ dialog input:focus-visible{outline:4px solid var(--hot);outline-offset:2px}
 footer{background:var(--ink);color:var(--bg);border-top:2px solid color-mix(in srgb,var(--bg) 25%,transparent);font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
 footer .logo{font-size:26px;margin-right:0}
-@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "stage" "ctrl" "scale"}#levels{grid-template-columns:minmax(0,1fr)}#levels li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 10px;padding:8px 12px}#levels li b{padding-top:2px}#stage{min-height:clamp(340px,58vh,520px)}.dict,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.boards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"chal" "title" "stage" "ctrl" "scale"}#levels{grid-template-columns:minmax(0,1fr)}#levels li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 10px;padding:8px 12px}#levels li b{padding-top:2px}#stage{min-height:clamp(340px,58vh,520px)}.dict,.cards,.hats{grid-template-columns:repeat(2,minmax(0,1fr))}.boards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.board{padding:14px}.board li{grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px}.board .rk,.board .nm{grid-row:1/3}.board .mini{grid-column:3;grid-row:2;justify-self:end}.dict,.cards{grid-template-columns:minmax(0,1fr)}nav{gap:4px 16px}nav a:not(.logo){font-size:15px}.lead{font-size:17px}}
 </style>
 </head>
@@ -141,14 +157,18 @@ footer .logo{font-size:26px;margin-right:0}
   <nav class="wrap" aria-label="Huvudmeny">
     <a class="logo" href="#snurra">yr.nu</a>
     <a href="#topplistan">Topplistan</a>
+    <a href="#hattar">Hattar</a>
     <a href="#ordet">Ordet</a>
-    <a href="#saker">Mer yrsel</a>
   </nav>
 </header>
 
 <main>
 <section class="band" id="snurra" style="padding-top:8px">
   <div class="wrap hero">
+    <div id="chal" hidden>
+      <div class="txt"><h2 id="chalH">Du har blivit utmanad!</h2><p id="chalP"></p></div>
+      <div class="bt"><button class="go" id="chalGo" type="button">Anta utmaningen</button><button id="chalNo" type="button">Nej tack</button></div>
+    </div>
     <div class="ttl">
       <h1 id="h1" aria-label="Yr i bollen">Yr i bollen</h1>
       <p class="lead">Ta tag i huvudet och snurra. Ju fortare det går, desto yrare blir det. Släpp, så hämtar det sig långsamt.</p>
@@ -164,6 +184,45 @@ footer .logo{font-size:26px;margin-right:0}
           <pattern id="tee" width="40" height="44" patternUnits="userSpaceOnUse"><rect width="40" height="44" fill="var(--sea)"/><rect y="22" width="40" height="22" fill="var(--seaL)"/></pattern>
           <clipPath id="hc"><circle cx="300" cy="300" r="140"/></clipPath>
           <path id="star" d=""/>
+          <clipPath id="coneClip"><path d="M232 196 L300 36 L368 196 Z"/></clipPath>
+          <g id="hat-mossa">
+            <path d="M182 214 C176 96 424 96 418 214 Z" fill="#16a9bd" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M232 132 C228 160 230 190 234 212 M300 122 L300 212 M368 132 C372 160 370 190 366 212" fill="none" stroke="#0d7f8f" stroke-width="5" stroke-linecap="round"/>
+            <path d="M168 200 Q300 168 432 200 L432 238 Q300 206 168 238 Z" fill="#86dde8" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <circle cx="300" cy="104" r="24" fill="#ff4f8b" stroke="var(--ink)" stroke-width="6"/>
+          </g>
+          <g id="hat-keps">
+            <path d="M196 206 C190 112 410 112 404 206 Z" fill="#ffc21f" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M300 124 L300 204" stroke="#c98f00" stroke-width="5" stroke-linecap="round"/>
+            <path d="M372 192 Q470 176 512 212 Q448 228 372 214 Z" fill="#ffc21f" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <circle cx="300" cy="120" r="10" fill="#16a9bd" stroke="var(--ink)" stroke-width="4"/>
+          </g>
+          <g id="hat-propeller">
+            <path d="M186 214 C180 104 420 104 414 214 Z" fill="#16a9bd" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M262 214 C258 124 342 124 338 214 Z" fill="#ffd23f" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+            <rect x="294" y="92" width="12" height="40" rx="4" fill="var(--ink)"/>
+            <g id="blades"><ellipse cx="260" cy="92" rx="42" ry="11" fill="#ff4f8b" stroke="var(--ink)" stroke-width="4"/><ellipse cx="340" cy="92" rx="42" ry="11" fill="#ff4f8b" stroke="var(--ink)" stroke-width="4"/></g>
+            <circle cx="300" cy="92" r="9" fill="#ffd23f" stroke="var(--ink)" stroke-width="4"/>
+          </g>
+          <g id="hat-party">
+            <path d="M232 196 L300 36 L368 196 Z" fill="#16a9bd"/>
+            <g clip-path="url(#coneClip)" fill="#ffd23f"><rect x="180" y="150" width="240" height="22" transform="rotate(-18 300 160)"/><rect x="180" y="98" width="240" height="22" transform="rotate(-18 300 108)"/><rect x="180" y="46" width="240" height="22" transform="rotate(-18 300 56)"/></g>
+            <path d="M232 196 L300 36 L368 196 Z" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M224 190 Q300 212 376 190 L376 204 Q300 226 224 204 Z" fill="#ff4f8b" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="300" cy="36" r="16" fill="#ff4f8b" stroke="var(--ink)" stroke-width="5"/>
+          </g>
+          <g id="hat-krona">
+            <path d="M212 196 L204 104 L254 144 L300 84 L346 144 L396 104 L388 196 Z" fill="#ffc21f" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M210 172 L390 172 L388 196 L212 196 Z" fill="#e8a400" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+            <circle cx="300" cy="184" r="9" fill="#ff4f8b" stroke="var(--ink)" stroke-width="4"/><circle cx="250" cy="184" r="7" fill="#16a9bd" stroke="var(--ink)" stroke-width="4"/><circle cx="350" cy="184" r="7" fill="#16a9bd" stroke="var(--ink)" stroke-width="4"/>
+            <circle cx="204" cy="104" r="9" fill="#fff3a0" stroke="var(--ink)" stroke-width="4"/><circle cx="300" cy="84" r="10" fill="#fff3a0" stroke="var(--ink)" stroke-width="4"/><circle cx="396" cy="104" r="9" fill="#fff3a0" stroke="var(--ink)" stroke-width="4"/>
+          </g>
+          <g id="hat-cylinder">
+            <path d="M228 178 L236 62 L364 62 L372 178 Z" fill="#2a1f3d" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M231 148 L369 148 L371 172 L229 172 Z" fill="#ff4f8b" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+            <ellipse cx="300" cy="182" rx="124" ry="20" fill="#2a1f3d" stroke="var(--ink)" stroke-width="6"/>
+            <ellipse cx="300" cy="62" rx="64" ry="10" fill="#45365f" stroke="var(--ink)" stroke-width="5"/>
+          </g>
         </defs>
         <g id="sway">
           <path d="M140 1400 L140 575 C140 480 210 432 300 432 C390 432 460 480 460 575 L460 1400 Z" fill="url(#tee)" stroke="var(--ink)" stroke-width="6"/>
@@ -173,7 +232,7 @@ footer .logo{font-size:26px;margin-right:0}
           <circle cx="282" cy="282" r="134" fill="var(--head)" clip-path="url(#hc)"/>
           <ellipse cx="236" cy="214" rx="46" ry="26" fill="var(--headL)" opacity=".75" transform="rotate(-35 236 214)"/>
           <g id="head">
-            <path d="M300 162 C284 118 342 104 334 138 C328 160 298 152 308 132" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>
+            <path id="curl" d="M300 162 C284 118 342 104 334 138 C328 160 298 152 308 132" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>
             <ellipse cx="222" cy="334" rx="24" ry="14" fill="var(--headD)" opacity=".55"/>
             <ellipse cx="378" cy="334" rx="24" ry="14" fill="var(--headD)" opacity=".55"/>
             <circle cx="245" cy="278" r="34" fill="#fff" stroke="var(--ink)" stroke-width="5"/>
@@ -189,6 +248,7 @@ footer .logo{font-size:26px;margin-right:0}
             <path d="M296 302 Q300 318 308 312" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
             <path id="tongue" d="M286 372 Q300 410 314 372 Z" fill="#ff8a7a" stroke="var(--ink)" stroke-width="4" style="display:none"/>
             <path id="mouth" d="" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <use id="hat" href="#hat-mossa" style="display:none"/>
           </g>
           <g id="stars"></g>
         </g>
@@ -238,6 +298,14 @@ footer .logo{font-size:26px;margin-right:0}
   </div>
 </section>
 
+<section class="band" id="hattar">
+  <div class="wrap">
+    <h2 style="font-size:clamp(34px,4.4vw,52px)">Hattarna</h2>
+    <p class="intro" style="margin:12px 0 24px;max-width:44em">Varje hatt låses upp av en bedrift. Den senaste hatten åker på direkt, och du kan byta när du vill. <strong id="hatCount">0 av 6</strong> upplåsta.</p>
+    <div class="hats" id="hats"></div>
+  </div>
+</section>
+
 <section class="band word" id="ordet">
   <div class="wrap">
     <h2>Ett litet ord som snurrar</h2>
@@ -265,11 +333,14 @@ footer .logo{font-size:26px;margin-right:0}
 </section>
 </main>
 
+<div id="toast" role="status" hidden><span id="toastT"></span><button id="toastBtn" type="button">Visa hattarna</button></div>
+
 <dialog id="dlg" aria-labelledby="dTitle">
   <form id="form" method="dialog" novalidate>
     <h2 id="dTitle">Rundan är slut!</h2>
     <div class="res" id="dRes">0,0 varv</div>
     <p id="dLvl" style="margin:0"></p>
+    <p id="dHat" class="msg" style="margin-top:6px"></p>
     <label for="namn">Ditt förnamn</label>
     <input id="namn" name="namn" maxlength="15" autocomplete="given-name" autocapitalize="words" spellcheck="false" required>
     <p class="hint">Bara förnamn, 2–15 bokstäver. Ett bindestreck går bra.</p>
@@ -277,7 +348,7 @@ footer .logo{font-size:26px;margin-right:0}
     <div class="dbtns">
       <button class="go" id="dSave" type="submit">Spara i topplistan</button>
       <button id="dAgain" type="button">Ny runda</button>
-      <button id="dShare" type="button">Dela</button>
+      <button id="dShare" type="button">Utmana en kompis</button>
       <button id="dClose" type="button">Stäng</button>
     </div>
     <input id="dCopy" readonly hidden aria-label="Text att kopiera" style="margin-top:12px">
@@ -425,11 +496,11 @@ function startRound(){
   if(dlg.open)dlg.close();
   $('#snurra').scrollIntoView({behavior:quiet?'auto':'smooth',block:'start'});
   vel=0;calm=0;
-  round={phase:'cd',t0:performance.now(),rev:0,token:null};
+  round={phase:'cd',t0:performance.now(),rev:0,token:null,mot:chal?{...chal}:null,nya:[]};
   const r=round;
   if(online)r.tokenP=fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'start'})}).then(x=>x.ok?x.json():null).then(j=>j&&j.token).catch(()=>null);
   lock(true);hud.hidden=false;countEl.hidden=false;countEl.textContent='3';
-  hudT.textContent='10,0 s';hudV.textContent='0,0 varv';
+  hudT.textContent='10,0 s';hudV.textContent=round.mot?`0,0 av ${fmt(round.mot.varv)} varv`:'0,0 varv';
   live.textContent='Rekordrundan startar. Dra runt huvudet så fort du kan i 10 sekunder.';
   stage.focus({preventScroll:true});
 }
@@ -440,7 +511,17 @@ function finish(){
   if(v>rec){rec=v;recEl.textContent=fmt(rec);store.set('yr-basta',rec)}
   live.textContent=`Rundan är slut: ${fmt(v)} varv.`;
   $('#dRes').textContent=fmt(v)+' varv';
-  $('#dLvl').textContent=v>=rec&&v>0?'Ditt bästa hittills!':`Ditt bästa är ${fmt(rec)} varv.`;
+  let lvlTxt=v>=rec&&v>0?'Ditt bästa hittills!':`Ditt bästa är ${fmt(rec)} varv.`;
+  if(v>0)unlock('keps',round.nya);
+  if(v>=30)unlock('party',round.nya);
+  if(v>=50)unlock('krona',round.nya);
+  const m=round.mot;
+  if(m){const who=m.namn||'Din kompis',diff=Math.round((v-m.varv)*10)/10;
+    if(diff>0){lvlTxt=`Du slog ${m.namn||'din kompis'} med ${fmt(diff)} varv! `+lvlTxt;unlock('cylinder',round.nya);showChal(m,`Du slog ${who} med ${fmt(diff)} varv. Utmana tillbaka med knappen Utmana en kompis.`)}
+    else if(diff===0)lvlTxt='Oavgjort! '+lvlTxt;
+    else lvlTxt=`${who} vann med ${fmt(-diff)} varv. Försök igen! `+lvlTxt}
+  $('#dLvl').textContent=lvlTxt;
+  $('#dHat').textContent=round.nya.map(h=>`Ny hatt: ${h.namn}!`).join(' ')+(round.nya.length?` ${round.nya[round.nya.length-1].namn} sitter redan på.`:'');
   dMsg.textContent='';dCopy.hidden=true;$('#dSave').disabled=v<=0;$('#dSave').textContent='Spara i topplistan';
   if(v<=0)dMsg.textContent='Inga varv den här gången. Dra runt huvudet nästa runda!';
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
@@ -479,13 +560,75 @@ form.addEventListener('submit',async e=>{
   }catch(err){dMsg.textContent=err.message;btn.disabled=false}
 });
 
+// ---------- Utmaningslänk ----------
+// Hashen får bara innehålla bokstäver, siffror och bindestreck. Namn har inga siffror,
+// så 0 betyder bindestreck och 1 följt av fyra hexsiffror betyder en bokstav som å, ä eller ö.
+const encName=n=>[...n].map(c=>/[A-Za-z]/.test(c)?c:c==='-'?'0':'1'+c.codePointAt(0).toString(16).padStart(4,'0')).join('');
+const decName=x=>{let o='';for(let i=0;i<x.length;){const c=x[i];if(c==='0'){o+='-';i++}else if(c==='1'){o+=String.fromCodePoint(parseInt(x.slice(i+1,i+5),16)||63);i+=5}else{o+=c;i++}}return o};
+const BASE=/(^|\.)yr\.nu$/.test(location.hostname)?location.origin+'/':'https://yr.nu/';
+let chal=null;
+function showChal(c,doneTxt){
+  $('#chal').hidden=false;
+  $('#chalH').textContent=doneTxt?'Du vann!':(c.namn?`${c.namn} utmanar dig!`:'Du har blivit utmanad!');
+  $('#chalP').textContent=doneTxt||`${c.namn||'Din kompis'} snurrade ${fmt(c.varv)} varv på 10 sekunder. Kan du slå det?`;
+  $('#chalGo').textContent=doneTxt?'Kör igen':'Anta utmaningen';
+}
+function readHash(){
+  const m=/^#utmaning-(\d{1,3})(?:-([A-Za-z0-9]{1,90}))?$/.exec(location.hash);
+  if(!m)return;
+  const v=+m[1]/10;if(!(v>0&&v<=72.2))return;
+  let n=null;if(m[2]){const c=checkName(decName(m[2]));if(!c.fel)n=c.namn}
+  chal={namn:n,varv:v};showChal(chal);
+}
+$('#chalGo').addEventListener('click',startRound);
+$('#chalNo').addEventListener('click',()=>{chal=null;$('#chal').hidden=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}});
+addEventListener('hashchange',readHash);
+readHash();
 $('#dShare').addEventListener('click',async()=>{
-  const v=round?round.rev:0;
-  const text=`Jag snurrade ${fmt(v)} varv på 10 sekunder och blev helt yr i bollen. Slå det om du kan: yr.nu`;
-  try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(text);dMsg.textContent='Texten är kopierad. Klistra in den var du vill.';return}catch(e){}
-  dCopy.value=text;dCopy.hidden=false;dCopy.select();dMsg.textContent='Kopiera texten här under.';
+  const v=round?round.rev:0;if(!(v>0)){dMsg.textContent='Snurra minst ett varv först.';return}
+  const c=checkName(namn.value||store.get('yr-namn',''));
+  const who=c.fel?'':c.namn;
+  const url=`${BASE}#utmaning-${Math.round(v*10)}${who?'-'+encName(who):''}`;
+  const text=`${who||'Jag'} snurrade ${fmt(v)} varv på 10 sekunder och blev yr i bollen. Kan du slå det?`;
+  try{if(navigator.share){await navigator.share({title:'Yr i bollen',text,url});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+' '+url);dMsg.textContent='Länken är kopierad. Skicka den till en kompis!';return}catch(e){}
+  dCopy.value=text+' '+url;dCopy.hidden=false;dCopy.select();dMsg.textContent='Kopiera länken här under och skicka den.';
 });
+
+// ---------- Hattar ----------
+const HATS=[
+  {id:'mossa',namn:'Mössan',krav:'Bli yr i mössan, alltså minst 40 % yrsel.'},
+  {id:'keps',namn:'Kepsen',krav:'Kör din första rekordrunda.'},
+  {id:'propeller',namn:'Propellern',krav:'Bli helt yr, minst 80 % yrsel.'},
+  {id:'party',namn:'Partyhatten',krav:'Snurra 30 varv på en rekordrunda.'},
+  {id:'krona',namn:'Kronan',krav:'Snurra 50 varv på en rekordrunda.'},
+  {id:'cylinder',namn:'Cylindern',krav:'Slå en kompis som har utmanat dig.'}
+];
+const hatEl=$('#hat'),curl=$('#curl'),blades=$('#blades'),toast=$('#toast');
+let hats=store.get('yr-hattar',{har:[],pa:null});
+if(!Array.isArray(hats.har))hats={har:[],pa:null};
+let toastTm=0;
+function wear(id){
+  hats.pa=id&&hats.har.includes(id)?id:null;store.set('yr-hattar',hats);
+  if(hats.pa){hatEl.setAttribute('href','#hat-'+hats.pa);hatEl.style.display='';curl.style.display='none'}
+  else{hatEl.style.display='none';curl.style.display=''}
+  renderHats();
+}
+function unlock(id,queue){
+  if(hats.har.includes(id))return false;
+  const h=HATS.find(x=>x.id===id);hats.har.push(id);wear(id);
+  if(queue)queue.push(h);
+  else{$('#toastT').textContent=`Ny hatt: ${h.namn}!`;toast.hidden=false;clearTimeout(toastTm);toastTm=setTimeout(()=>{toast.hidden=true},6000)}
+  return true;
+}
+function renderHats(){
+  $('#hats').innerHTML=HATS.map(h=>{const has=hats.har.includes(h.id),on=hats.pa===h.id;
+    return `<div class="hat${has?'':' lockd'}${on?' on':''}"><svg viewBox="160 20 380 220" aria-hidden="true"><circle cx="300" cy="300" r="140" fill="var(--head)" stroke="var(--ink)" stroke-width="5"/><use href="#hat-${h.id}"/></svg><h3>${h.namn}</h3><p>${h.krav}</p>${has?`<button type="button" data-hat="${h.id}" aria-pressed="${on}">${on?'Ta av':'Ta på'}</button>`:'<span class="tag">Låst</span>'}</div>`}).join('');
+  $('#hatCount').textContent=`${hats.har.length} av ${HATS.length}`;
+}
+$('#hats').addEventListener('click',e=>{const b=e.target.closest('button[data-hat]');if(!b)return;wear(hats.pa===b.dataset.hat?null:b.dataset.hat)});
+$('#toastBtn').addEventListener('click',()=>{toast.hidden=true;$('#hattar').scrollIntoView({behavior:quiet?'auto':'smooth'})});
+wear(hats.pa);
 
 const nice=ds=>{const dt=new Date(ds+'T12:00:00');if(isNaN(dt))return '';const o={day:'numeric',month:'short'};if(dt.getFullYear()!==new Date().getFullYear())o.year='numeric';return dt.toLocaleDateString('sv-SE',o)};
 function row(e,i,withDate){
@@ -548,7 +691,7 @@ function frame(now){
     // Count what the player spins, never faster than the game's own speed cap
     const fd=drag?pend:Math.abs(vel*dt);round.rev+=Math.min(fd,MAXV*dt)/360;
     const left=Math.max(0,10-(now-round.t1)/1000);
-    hudT.textContent=fmt(left)+' s';hudV.textContent=fmt(round.rev)+' varv';
+    hudT.textContent=fmt(left)+' s';hudV.textContent=round.mot?`${fmt(round.rev)} av ${fmt(round.mot.varv)} varv`:fmt(round.rev)+' varv';
     if(left<=0)finish();
   }
   pend=0;
@@ -557,6 +700,9 @@ function frame(now){
   d+=(rps*22-(rps<.3?9:2)-(calm?18:0))*dt;d=Math.max(0,Math.min(100,d));
   if(calm&&d<1)calm=0;
   const k=d/100,still=quiet;
+  if(d>=40&&!hats.har.includes('mossa'))unlock('mossa',busy()?round.nya:null);
+  if(d>=80&&!hats.har.includes('propeller'))unlock('propeller',busy()?round.nya:null);
+  if(hats.pa==='propeller')blades.setAttribute('transform',still?'':`translate(300 0) scale(${Math.cos(t*14).toFixed(2)} 1) translate(-300 0)`);
   // Background turns slowly and never faster than 30 deg/s, so its stripes pass a point well under 3 times a second
   if(!still)bAng+=Math.max(-30,Math.min(30,6-vel*.08))*dt;
 
