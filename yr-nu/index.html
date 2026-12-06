@@ -18,6 +18,11 @@
 <meta property="og:image:alt" content="Ett rosa, yrt huvud med spiralögon framför en gul solfjäder och texten Yr i bollen.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Yr i bollen">
+<meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1030" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* VOICE occasion: a toy and a playful one-page site for the Swedish word "yr"
@@ -92,6 +97,23 @@ button:focus-visible{outline:4px solid var(--hot);outline-offset:3px}
 #hud span{background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 #count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2;font:400 clamp(90px,15vw,170px)/1 Shrikhand,Georgia,serif;color:var(--ink);text-shadow:0 5px 0 var(--bg)}
 [hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.modes{border:0;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.modes label{position:relative;display:block}
+.modes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.modes span{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:3px solid var(--ink);font-weight:800}
+.modes input:checked+span{background:var(--ink);color:var(--bg)}
+.modes input:focus-visible+span{outline:4px solid var(--hot);outline-offset:3px}
+.modes input:disabled+span{opacity:.45}
+.modes input:disabled{cursor:not-allowed}
+.bar{position:relative}
+#mark{position:absolute;top:-3px;bottom:-3px;width:8px;margin-left:-4px;background:var(--hot);border:2px solid var(--ink);border-radius:4px}
+#bandM{position:absolute;top:0;bottom:0;width:20%;background:color-mix(in srgb,var(--hot) 45%,transparent);border-inline:3px solid var(--ink)}
+.meter.out{box-shadow:0 0 0 5px var(--hot)}
+#count.small{font-size:clamp(40px,7vw,68px);text-align:center;padding:0 16px}
+#ghost{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:8px;z-index:2;pointer-events:none}
+#stage #ghost svg{position:static;inset:auto;width:72px;height:72px;flex:none;opacity:.55}
+#ghost span{background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .round{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:16px}
 .round p{margin:0;flex:1 1 14em;font-size:15px;color:var(--soft)}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
@@ -103,8 +125,25 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .hats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .hat{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px}
 .hat svg{width:100%;height:110px;display:block}
+.subh{font-size:clamp(26px,3vw,32px);margin:34px 0 14px}
+.subh small{font:800 16px Nunito,system-ui,sans-serif;color:var(--soft);margin-left:10px}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.badge{display:flex;gap:14px;align-items:center;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:12px 14px}
+.badge svg{width:64px;height:64px;flex:none}
+.badge h4{margin:0;font:800 17px/1.3 Nunito,system-ui,sans-serif}
+.badge p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.badge.lockd svg{opacity:.35;filter:grayscale(1)}
+.restore{margin-top:28px;max-width:46em}
+.restore summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.restore p{margin:6px 0 0}
+.restore input{font:700 16px Nunito,system-ui,sans-serif;width:100%;min-height:48px;padding:0 14px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);margin-top:10px}
+.restore input:focus-visible{outline:4px solid var(--hot);outline-offset:2px}
+.restore label{display:block;font-weight:800;margin:18px 0 0}
+.codeRow{display:flex;flex-wrap:wrap;gap:0 10px;align-items:end}
+.codeRow input{flex:1 1 14em}
+.codeRow button{margin-top:10px}
 .hat.lockd svg{opacity:.3;filter:grayscale(1)}
-.hat h3{font-size:24px}
+.hat h3{font-size:clamp(19px,5vw,24px);overflow-wrap:break-word}
 .hat p{margin:0;flex:1;font-size:15px;color:var(--soft)}
 .hat button{align-self:flex-start;margin-top:6px}
 .hat.on{background:var(--bg);box-shadow:inset 0 0 0 3px var(--hot)}
@@ -175,8 +214,8 @@ dialog input:focus-visible,dialog textarea:focus-visible{outline:4px solid var(-
 footer{background:var(--ink);color:var(--bg);border-top:2px solid color-mix(in srgb,var(--bg) 25%,transparent);font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
 footer .logo{font-size:26px;margin-right:0}
-@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"chal" "title" "stage" "ctrl" "scale"}#levels{grid-template-columns:minmax(0,1fr)}#levels li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 10px;padding:8px 12px}#levels li b{padding-top:2px}#stage{min-height:clamp(340px,58vh,520px)}.dict,.cards,.hats{grid-template-columns:repeat(2,minmax(0,1fr))}.boards{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.board{padding:14px}.board li{grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px}.board .rk,.board .nm{grid-row:1/3}.board .mini{grid-column:3;grid-row:2;justify-self:end}.dict,.cards{grid-template-columns:minmax(0,1fr)}nav{gap:4px 16px}nav a:not(.logo){font-size:15px}.lead{font-size:17px}}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"chal" "title" "stage" "ctrl" "scale"}#levels{grid-template-columns:minmax(0,1fr)}#levels li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 10px;padding:8px 12px}#levels li b{padding-top:2px}#stage{min-height:clamp(340px,58vh,520px)}.dict,.cards,.hats,.badges{grid-template-columns:repeat(2,minmax(0,1fr))}.boards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.board{padding:14px}.board li{grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px}.board .rk,.board .nm{grid-row:1/3}.board .mini{grid-column:3;grid-row:2;justify-self:end}.dict,.cards,.badges{grid-template-columns:minmax(0,1fr)}nav{gap:4px 16px}nav a:not(.logo){font-size:15px}.lead{font-size:17px}}
 </style>
 </head>
 <body>
@@ -184,7 +223,7 @@ footer .logo{font-size:26px;margin-right:0}
   <nav class="wrap" aria-label="Huvudmeny">
     <a class="logo" href="#snurra">yr.nu</a>
     <a href="#topplistan">Topplistan</a>
-    <a href="#hattar">Hattar</a>
+    <a href="#samling">Samlingen</a>
     <a href="#ordet">Ordet</a>
   </nav>
 </header>
@@ -209,6 +248,9 @@ footer .logo{font-size:26px;margin-right:0}
       <svg id="ch" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs>
           <pattern id="tee" width="40" height="44" patternUnits="userSpaceOnUse"><rect width="40" height="44" fill="var(--sea)"/><rect y="22" width="40" height="22" fill="var(--seaL)"/></pattern>
+          <pattern id="tee-rosa" width="40" height="44" patternUnits="userSpaceOnUse"><rect width="40" height="44" fill="#ff4f8b"/><rect y="22" width="40" height="22" fill="#ffb3cb"/></pattern>
+          <pattern id="tee-prick" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="48" height="48" fill="#16a9bd"/><circle cx="12" cy="12" r="7" fill="#ffd23f"/><circle cx="36" cy="36" r="7" fill="#ffd23f"/></pattern>
+          <pattern id="tee-rut" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="48" height="48" fill="#ffe27a"/><rect width="24" height="24" fill="#ff8fb1"/><rect x="24" y="24" width="24" height="24" fill="#ff8fb1"/></pattern>
           <clipPath id="hc"><circle cx="300" cy="300" r="140"/></clipPath>
           <path id="star" d=""/>
           <clipPath id="coneClip"><path d="M232 196 L300 36 L368 196 Z"/></clipPath>
@@ -250,9 +292,35 @@ footer .logo{font-size:26px;margin-right:0}
             <ellipse cx="300" cy="182" rx="124" ry="20" fill="#2a1f3d" stroke="var(--ink)" stroke-width="6"/>
             <ellipse cx="300" cy="62" rx="64" ry="10" fill="#45365f" stroke="var(--ink)" stroke-width="5"/>
           </g>
+          <g id="hat-kock">
+            <circle cx="244" cy="112" r="46" fill="#fff" stroke="var(--ink)" stroke-width="6"/>
+            <circle cx="356" cy="112" r="46" fill="#fff" stroke="var(--ink)" stroke-width="6"/>
+            <circle cx="300" cy="92" r="54" fill="#fff" stroke="var(--ink)" stroke-width="6"/>
+            <path d="M222 126 L378 126 L384 200 L216 200 Z" fill="#fff"/>
+            <path d="M222 128 L216 196 M378 128 L384 196" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+            <path d="M206 174 Q300 160 394 174 L394 210 Q300 196 206 210 Z" fill="#ece6f7" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+          </g>
+          <g id="hat-basker">
+            <path d="M300 128 L307 104" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>
+            <ellipse cx="292" cy="168" rx="138" ry="48" fill="#ff4f8b" stroke="var(--ink)" stroke-width="6" transform="rotate(-9 292 168)"/>
+            <path d="M180 194 Q300 212 408 178" fill="none" stroke="#c22a62" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <g id="hat-lucia"><rect x="213" y="112" width="18" height="78" rx="4" fill="#fff" stroke="var(--ink)" stroke-width="5"/><path d="M222 78 C235 94 233 108 222 108 C211 108 209 94 222 78 Z" fill="#ffc21f" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><rect x="252" y="100" width="18" height="90" rx="4" fill="#fff" stroke="var(--ink)" stroke-width="5"/><path d="M261 66 C274 82 272 96 261 96 C250 96 248 82 261 66 Z" fill="#ffc21f" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><rect x="291" y="92" width="18" height="98" rx="4" fill="#fff" stroke="var(--ink)" stroke-width="5"/><path d="M300 58 C313 74 311 88 300 88 C289 88 287 74 300 58 Z" fill="#ffc21f" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><rect x="330" y="100" width="18" height="90" rx="4" fill="#fff" stroke="var(--ink)" stroke-width="5"/><path d="M339 66 C352 82 350 96 339 96 C328 96 326 82 339 66 Z" fill="#ffc21f" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><rect x="369" y="112" width="18" height="78" rx="4" fill="#fff" stroke="var(--ink)" stroke-width="5"/><path d="M378 78 C391 94 389 108 378 108 C367 108 365 94 378 78 Z" fill="#ffc21f" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M180 190 Q300 160 420 190 L420 218 Q300 188 180 218 Z" fill="#2f9e5b" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><circle cx="214" cy="200" r="6" fill="#e8384f" stroke="var(--ink)" stroke-width="2.5"/><circle cx="276" cy="190" r="6" fill="#e8384f" stroke="var(--ink)" stroke-width="2.5"/><circle cx="332" cy="190" r="6" fill="#e8384f" stroke="var(--ink)" stroke-width="2.5"/><circle cx="390" cy="200" r="6" fill="#e8384f" stroke="var(--ink)" stroke-width="2.5"/></g>
+          <g id="hat-tomte">
+            <path d="M196 200 C196 120 260 70 340 62 C400 56 446 80 458 116 C420 102 392 112 394 150 L404 200 Z" fill="#e8384f" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <circle cx="458" cy="118" r="22" fill="#fff" stroke="var(--ink)" stroke-width="5"/>
+            <path d="M182 186 Q300 160 418 186 L418 222 Q300 196 182 222 Z" fill="#fff" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+          </g>
+          <g id="hat-semla">
+            <path d="M214 202 C214 150 386 150 386 202 Z" fill="#d48a45" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M206 160 C226 132 374 132 394 160 C380 176 220 176 206 160 Z" fill="#fffaf0" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M222 150 C228 92 372 92 378 150 C340 160 260 160 222 150 Z" fill="#e3a25e" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <g fill="#fff"><circle cx="262" cy="122" r="5"/><circle cx="300" cy="110" r="5"/><circle cx="338" cy="124" r="5"/><circle cx="284" cy="136" r="4"/><circle cx="320" cy="138" r="4"/><circle cx="300" cy="128" r="3"/></g>
+          </g>
+          <g id="hat-krans"><path d="M182 196 Q300 156 418 196" fill="none" stroke="#3f9a4a" stroke-width="18" stroke-linecap="round"/><circle cx="196" cy="187" r="14" fill="#ff4f8b" stroke="var(--ink)" stroke-width="3"/><circle cx="196" cy="187" r="5" fill="#e8a400"/><circle cx="229" cy="179" r="14" fill="#ffd23f" stroke="var(--ink)" stroke-width="3"/><circle cx="229" cy="179" r="5" fill="#e8a400"/><circle cx="265" cy="174" r="14" fill="#86dde8" stroke="var(--ink)" stroke-width="3"/><circle cx="265" cy="174" r="5" fill="#e8a400"/><circle cx="300" cy="172" r="14" fill="#fff" stroke="var(--ink)" stroke-width="3"/><circle cx="300" cy="172" r="5" fill="#e8a400"/><circle cx="335" cy="174" r="14" fill="#b98cf0" stroke="var(--ink)" stroke-width="3"/><circle cx="335" cy="174" r="5" fill="#e8a400"/><circle cx="371" cy="179" r="14" fill="#ff4f8b" stroke="var(--ink)" stroke-width="3"/><circle cx="371" cy="179" r="5" fill="#e8a400"/><circle cx="404" cy="187" r="14" fill="#ffd23f" stroke="var(--ink)" stroke-width="3"/><circle cx="404" cy="187" r="5" fill="#e8a400"/></g>
         </defs>
         <g id="sway">
-          <path d="M140 1400 L140 575 C140 480 210 432 300 432 C390 432 460 480 460 575 L460 1400 Z" fill="url(#tee)" stroke="var(--ink)" stroke-width="6"/>
+          <path id="body" d="M140 1400 L140 575 C140 480 210 432 300 432 C390 432 460 480 460 575 L460 1400 Z" fill="url(#tee)" stroke="var(--ink)" stroke-width="6"/>
           <path d="M140 575 C140 520 160 488 196 466 L196 1400 L140 1400 Z" fill="#000" opacity=".12"/>
           <ellipse cx="305" cy="446" rx="112" ry="20" fill="#000" opacity=".2"/>
           <g id="hb">
@@ -285,18 +353,25 @@ footer .logo{font-size:26px;margin-right:0}
       </svg>
       <div id="hud" hidden><span id="hudT">10,0 s</span><span id="hudV">0,0 varv</span></div>
       <div id="count" hidden aria-hidden="true">3</div>
+      <div id="ghost" hidden><svg viewBox="-62 -62 124 124" aria-hidden="true"><g id="gHead"><circle r="52" fill="var(--head)" stroke="var(--ink)" stroke-width="5"/><circle cx="-18" cy="-10" r="13" fill="#fff" stroke="var(--ink)" stroke-width="3.5"/><circle cx="18" cy="-10" r="13" fill="#fff" stroke="var(--ink)" stroke-width="3.5"/><circle cx="-18" cy="-9" r="5.5" fill="#1d1222"/><circle cx="18" cy="-9" r="5.5" fill="#1d1222"/><path d="M-15 20 Q0 32 15 20" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/></g></svg><span id="ghostV">Spöket</span></div>
     </div>
 
     <div class="ctrl">
-      <div class="meter" role="group" aria-label="Yrselmätare">
+      <div class="meter" id="meter" role="group" aria-label="Yrselmätare">
         <div class="mtop"><span class="big" id="pct">0 %</span><span id="lvl">Klar i knoppen</span></div>
-        <div class="bar"><i id="fill"></i></div>
+        <div class="bar"><i id="fill"></i><b id="bandM" hidden></b><b id="mark" hidden></b></div>
         <p id="lvld">Allt står still. Tråkigt, men tryggt.</p>
         <div class="stats"><span>Fart <b id="rps">0,0</b> varv/s</span><span>Bästa runda <b id="rec">0,0</b> varv</span></div>
       </div>
+      <fieldset class="modes">
+        <legend class="sr">Spelläge</legend>
+        <label><input type="radio" name="lage" value="rekord" checked><span>Rekord</span></label>
+        <label><input type="radio" name="lage" value="pricka"><span>Pricka</span></label>
+        <label><input type="radio" name="lage" value="lagom"><span>Lagom yr</span></label>
+      </fieldset>
       <div class="round">
         <button class="go" id="go" type="button">Starta rekordrunda</button>
-        <p>Flest varv på 10 sekunder. Bara det du drar räknas.</p>
+        <p id="modeTxt">Flest varv på 10 sekunder. Bara det du drar räknas.</p>
       </div>
       <p id="live" class="hint" aria-live="polite"></p>
       <div class="btns">
@@ -307,6 +382,7 @@ footer .logo{font-size:26px;margin-right:0}
       <div class="btns opts" role="group" aria-label="Inställningar">
         <button class="tg" id="snd" type="button" aria-pressed="false">Ljud</button>
         <button class="tg" id="vib" type="button" aria-pressed="false" hidden>Vibration</button>
+        <button class="tg" id="ghostBtn" type="button" aria-pressed="true" hidden>Spöke</button>
         <button class="tg" id="quiet" type="button" aria-pressed="false">Lugnt läge</button>
       </div>
     </div>
@@ -335,7 +411,7 @@ footer .logo{font-size:26px;margin-right:0}
         <h3>Var och hur länge</h3>
         <p>Sidan körs hos Vercel och topplistan lagras hos Upstash, med databasen i EU (Frankfurt). Båda är amerikanska bolag som behandlar uppgifterna för sidans räkning enligt sina databehandlingsavtal. Varje lista sparar högst 200 namn. Dagens lista raderas efter tre dagar, och ett namn på Alla tider raderas tolv månader efter sitt senaste rekord.</p>
         <h3>I din webbläsare</h3>
-        <p>Här sparas ditt bästa resultat, det namn du senast skrev, dina hattar, om du valt lugnt läge, ljud och vibration och en nyckel som låter dig ta bort ditt eget namn. Det används bara till sådant du själv gör på sidan och skickas inte någonstans utom när du sparar ett resultat. Sidan har ingen statistik, ingen reklam och inga spårningskakor, och typsnitten ligger på sidans egen server.</p>
+        <p>Här sparas dina bästa resultat i varje läge, en inspelning av hur huvudet rörde sig i din bästa rekordrunda (spöket), det namn du senast skrev, din samling, hur många dagar och varv du har snurrat, om du valt lugnt läge, ljud, vibration och spöke, och en nyckel som låter dig ta bort ditt eget namn. Det används bara till sådant du själv gör på sidan och skickas inte någonstans utom när du sparar ett resultat i topplistan. Webbläsaren kan också spara en kopia av själva sidan, så att den fungerar utan nät. Sidan har ingen statistik, ingen reklam och inga spårningskakor, och typsnitten ligger på sidans egen server.</p>
         <h3>Dina rättigheter</h3>
         <p>Du har rätt att få veta vad som sparas om dig, få fel rättat, få uppgifter raderade och invända mot behandlingen. Enklast är att trycka Ta bort på din egen rad eller Anmäl vid ett namn. Du kan också klaga hos Integritetsskyddsmyndigheten, imy.se.</p>
         <div class="btns"><button id="wipe" type="button">Radera mina uppgifter</button></div>
@@ -345,11 +421,25 @@ footer .logo{font-size:26px;margin-right:0}
   </div>
 </section>
 
-<section class="band" id="hattar">
+<section class="band" id="samling">
   <div class="wrap">
-    <h2 style="font-size:clamp(34px,4.4vw,52px)">Hattarna</h2>
-    <p class="intro" style="margin:12px 0 24px;max-width:44em">Varje hatt låses upp av en bedrift. Den senaste hatten åker på direkt, och du kan byta när du vill. <strong id="hatCount">0 av 6</strong> upplåsta.</p>
+    <h2 style="font-size:clamp(34px,4.4vw,52px)">Samlingen</h2>
+    <p class="intro" style="margin:12px 0 0;max-width:46em">Hattar, tröjor och märken låses upp genom att snurra, pricka och hålla lagom. Det du har låst upp kan aldrig försvinna. <strong id="colCount">0 av 25</strong> upplåsta. <span id="days"></span></p>
+    <h3 class="subh">Hattar <small id="hatCount"></small></h3>
     <div class="hats" id="hats"></div>
+    <h3 class="subh">Tröjor <small id="teeCount"></small></h3>
+    <div class="hats" id="tees"></div>
+    <h3 class="subh">Märken <small id="badgeCount"></small></h3>
+    <div class="badges" id="badges"></div>
+    <details class="restore">
+      <summary>Spara samlingen med en kod</summary>
+      <p>Webbläsaren kan ibland rensa det som sparats, särskilt på iPhone. Spara koden någonstans, så kan du få tillbaka samlingen senare eller i en annan webbläsare. Koden innehåller inget namn.</p>
+      <div class="btns"><button id="codeMake" type="button">Visa min kod</button></div>
+      <input id="codeOut" readonly hidden aria-label="Din kod">
+      <label for="codeIn">Har du en kod? Klistra in den här</label>
+      <div class="codeRow"><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="codeUse" type="button">Återställ</button></div>
+      <p class="hint" id="codeMsg" aria-live="polite"></p>
+    </details>
   </div>
 </section>
 
@@ -380,7 +470,7 @@ footer .logo{font-size:26px;margin-right:0}
 </section>
 </main>
 
-<div id="toast" role="status" hidden><span id="toastT"></span><button id="toastBtn" type="button">Visa hattarna</button></div>
+<div id="toast" role="status" hidden><span id="toastT"></span><button id="toastBtn" type="button">Visa samlingen</button></div>
 
 <dialog id="dlg" aria-labelledby="dTitle">
   <form id="form" method="dialog" novalidate>
@@ -389,9 +479,11 @@ footer .logo{font-size:26px;margin-right:0}
     <p id="dLvl" style="margin:0"></p>
     <p id="dHat" class="msg" style="margin-top:6px"></p>
     <p id="dPaus" class="msg" style="margin-top:6px" hidden>Dags att landa? Du har kört fem rundor i rad. Vila handen och ögonen en stund.</p>
+    <div id="dName">
     <label for="namn">Ditt förnamn</label>
     <input id="namn" name="namn" maxlength="15" autocomplete="given-name" autocapitalize="words" spellcheck="false" required>
     <p class="hint">Topplistan är offentlig. Skriv bara ditt förnamn, inte efternamn: 2–15 bokstäver, ett bindestreck går bra. <button class="linkbtn" id="dPriv" type="button">Om dina uppgifter</button></p>
+    </div>
     <p class="msg" id="dMsg" aria-live="polite"></p>
     <div class="dbtns">
       <button class="go" id="dSave" type="submit">Spara i topplistan</button>
@@ -496,7 +588,7 @@ const fx=(()=>{
   let sndPref=pref('yr-ljud'),vibPref=pref('yr-vib');
   const sndOn=()=>sndPref===null?!quiet:sndPref;
   const vibOn=()=>canVib&&(vibPref===null?!quiet:vibPref);
-  let ac=null,master,whG,whF,toneO,toneG,lfoG,lastUpd=0,lastTurn=0;
+  let ac=null,master,whG,whF,toneO,toneG,lfoG,lastUpd=0,lastTurn=0,lastBand=0;
   const live=()=>ac&&ac.state==='running'&&sndOn();
 
   function init(){
@@ -538,7 +630,8 @@ const fx=(()=>{
     o.connect(gn);gn.connect(master);o.start(t0);o.stop(t0+dur+.03);
   }
   const notes=(fs,step,dur,g)=>fs.forEach((f,i)=>blip(f,f,i===fs.length-1?dur*2:dur,'triangle',g,i*step));
-  function buzz(p){if(vibOn()&&!document.hidden)try{navigator.vibrate(p)}catch(e){}}
+  // Webbläsaren tillåter vibration först när spelaren har rört sidan
+  function buzz(p){const ua=navigator.userActivation;if(ua&&!ua.hasBeenActive)return;if(vibOn()&&!document.hidden)try{navigator.vibrate(p)}catch(e){}}
 
   function sync(){
     sndBtn.setAttribute('aria-pressed',sndOn()?'true':'false');
@@ -574,6 +667,8 @@ const fx=(()=>{
     count(){blip(440,440,.12,'square',.07);buzz(20)},
     go(){blip(880,880,.28,'square',.08);buzz(60)},
     tick(){blip(660,660,.08,'square',.05);buzz(12)},
+    hit(good){if(good)notes([784,988,1175],.07,.1,.2);else blip(392,262,.25,'triangle',.18);buzz(good?[20,30,20]:40)},
+    band(inne){const n=performance.now();if(n-lastBand<250)return;lastBand=n;blip(inne?880:330,inne?1100:280,.1,'sine',.1);buzz(inne?12:30)},
     end(best){if(best)notes([523,659,784,1047],.08,.12,.2);else blip(784,330,.4,'triangle',.2);buzz(80)}
   };
 })();
@@ -583,29 +678,39 @@ setQuiet(quiet);
 quietBtn.addEventListener('click',()=>setQuiet(!quiet));
 try{rec=parseFloat(localStorage.getItem('yr-basta'))||0}catch(e){}
 recEl.textContent=fmt(rec);
-let round=null,pend=0,spun=0,bounce=0,bt=9,streak=0,lastEnd=0;
+let round=null,pend=0,pendS=0,angU=0,spunM=0,spunW=0,bounce=0,bt=9,streak=0,lastEnd=0,taps=0,lastTap=0,stillT=0;
 const busy=()=>round&&round.phase!=='done';
 
 const centre=()=>{const p=ch.createSVGPoint();p.x=300;p.y=300;return p.matrixTransform(ch.getScreenCTM())};
 const angleAt=e=>{const c=centre();return Math.atan2(e.clientY-c.y,e.clientX-c.x)};
 
-stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);drag={a:angleAt(e),time:performance.now()};vel*=.5});
+stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);const n=performance.now();drag={a:angleAt(e),time:n,t0:n,mv:0};vel*=.5});
 stage.addEventListener('pointermove',e=>{
   if(!drag)return;
   const now=performance.now(),a=angleAt(e);
   let da=a-drag.a;if(da>Math.PI)da-=Math.PI*2;if(da<-Math.PI)da+=Math.PI*2;
   const deg=da*180/Math.PI,dt=Math.max(.008,(now-drag.time)/1000);
-  ang+=deg;pend+=Math.abs(deg);vel=clampV(vel*.55+(deg/dt)*.45);
+  ang+=deg;pend+=Math.abs(deg);pendS+=deg;drag.mv+=Math.abs(deg);vel=clampV(vel*.55+(deg/dt)*.45);
   drag.a=a;drag.time=now;
 });
-// Släpper man ett snabbt snurr studsar huvudet till
-const up=()=>{if(drag&&!quiet&&Math.abs(vel)>300){bounce=.03+Math.min(1,Math.abs(vel)/MAXV)*.07;bt=0}drag=null};
-stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+// Släpper man ett snabbt snurr studsar huvudet till. Ett kort tryck utan snurr är ett tryck:
+// i Pricka stoppar det mätaren, och tio i rad låser upp något hemligt.
+const up=()=>{
+  if(drag){const n=performance.now();if(n-drag.t0<300&&drag.mv<8)tap(n);
+    if(!quiet&&Math.abs(vel)>300){bounce=.03+Math.min(1,Math.abs(vel)/MAXV)*.07;bt=0}}
+  drag=null};
+function tap(n){
+  if(busy()){if(round.mode==='pricka')stopTarget();return}
+  taps=n-lastTap<1500?taps+1:1;lastTap=n;if(taps>=10)unlock('semla');
+}
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',()=>{drag=null});
 stage.addEventListener('keydown',e=>{
-  if(busy())return;
+  // In the record round only dragging counts; Pricka and Lagom yr can be played with the keyboard
+  const r=busy()?round:null;
+  if(r&&(r.mode==='rekord'||r.phase!=='run'))return;
   if(e.key==='ArrowRight'){vel=clampV(vel+180);e.preventDefault()}
   else if(e.key==='ArrowLeft'){vel=clampV(vel-180);e.preventDefault()}
-  else if(e.key===' '||e.key==='Enter'){kick(540);e.preventDefault()}
+  else if(e.key===' '||e.key==='Enter'){if(!r)kick(540);else if(r.mode==='pricka')stopTarget();e.preventDefault()}
 });
 
 function kick(v){if(busy())return;calm=0;vel=clampV(vel+(vel<0?-v:v))}
@@ -613,7 +718,9 @@ $('#spin').addEventListener('click',()=>kick(540));
 $('#back').addEventListener('click',()=>{if(busy())return;calm=0;vel=clampV(-(Math.abs(vel)+360)*Math.sign(vel||1))});
 $('#calm').addEventListener('click',()=>{if(busy())return;vel=0;calm=1});
 const toTop=()=>$('#snurra').scrollIntoView({behavior:quiet?'auto':'smooth'});
-$('#cards').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;toTop();setTimeout(()=>kick(+b.dataset.v),quiet?0:450)});
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;
+  const i=[...document.querySelectorAll('#cards button')].indexOf(b);if(i>=0&&!stat.kort.includes(i)){stat.kort.push(i);saveStat();checkStats()}
+  toTop();setTimeout(()=>kick(+b.dataset.v),quiet?0:450)});
 $('#again').addEventListener('click',()=>{toTop();setTimeout(()=>kick(720),quiet?0:450)});
 
 
@@ -641,57 +748,154 @@ function checkName(raw){
   return {namn:pretty,key:pretty.toLocaleLowerCase('sv')};
 }
 
-const lock=on=>{LOCK.forEach(id=>{$(id).disabled=on});document.querySelectorAll('#cards button').forEach(b=>{b.disabled=on})};
+const lock=on=>{LOCK.forEach(id=>{$(id).disabled=on});document.querySelectorAll('#cards button,input[name=lage]').forEach(b=>{b.disabled=on})};
 
-function startRound(){
+// ---------- Lägen ----------
+// Rekord räknar varv. Pricka och Lagom yr belönar kontroll: mätaren rör sig lugnare i dem,
+// och resultaten sparas bara i webbläsaren tills servern kan kontrollera dem.
+const meterEl=$('#meter'),markEl=$('#mark'),bandEl=$('#bandM'),modeTxt=$('#modeTxt');
+const ghostEl=$('#ghost'),gHead=$('#gHead'),ghostV=$('#ghostV'),ghostBtn=$('#ghostBtn');
+const STAT0={dagar:0,sista:'',med:0,mot:0,pricka:null,lagom:null};
+let stat={...STAT0,lagen:[],kort:[],...store.get('yr-stat',{})};
+if(!Array.isArray(stat.lagen))stat.lagen=[];
+if(!Array.isArray(stat.kort))stat.kort=[];
+const saveStat=()=>store.set('yr-stat',stat);
+let mode='rekord';
+const MODES={
+  rekord:{knapp:'Starta rekordrunda',txt:()=>'Flest varv på 10 sekunder. Bara det du drar räknas.'+(rec>0?` Ditt bästa: ${fmt(rec)} varv.`:'')},
+  pricka:{knapp:'Starta Pricka',txt:()=>'Stanna mätaren så nära målet som möjligt, tre gånger. Tryck Stopp, mellanslag eller lätt på huvudet.'+(stat.pricka!=null?` Ditt bästa: ${fmt(stat.pricka)} ifrån.`:'')},
+  lagom:{knapp:'Starta Lagom yr',txt:()=>'Håll yrseln inom bandet i 30 sekunder.'+(quiet?' I lugnt läge står bandet still.':' Bandet flyttar sig sakta.')+(stat.lagom!=null?` Ditt bästa: ${fmt(stat.lagom)} s.`:'')}
+};
+function showMode(){goBtn.textContent=MODES[mode].knapp;modeTxt.textContent=MODES[mode].txt()}
+document.querySelectorAll('input[name=lage]').forEach(x=>x.addEventListener('change',()=>{if(x.checked){mode=x.value;showMode()}}));
+quietBtn.addEventListener('click',showMode);
+// Ett nytt mål ligger minst 15 procentenheter från där mätaren står
+const pickTarget=cur=>{let m;do{m=25+Math.floor(Math.random()*61)}while(Math.abs(m-cur)<15);return m};
+// Bandet i Lagom yr flyttar sig högst omkring 7 procentenheter per sekund och står still i lugnt läge
+const bandAt=(r,s)=>quiet?50:Math.max(15,Math.min(85,50+22*Math.sin(Math.PI*2*s/30+r.phi)+5*Math.sin(Math.PI*2*s/11+r.psi)));
+const showMark=m=>{markEl.hidden=false;markEl.style.left=m+'%'};
+const showBand=c=>{bandEl.hidden=false;bandEl.style.left=(c-10)+'%'};
+
+// ---------- Spöket ----------
+// Den bästa rekordrundan sparas som huvudets vinkel 20 gånger i sekunden och spelas upp i nästa runda.
+let ghost=store.get('yr-spoke',null);
+if(!ghost||!Array.isArray(ghost.a)||!Array.isArray(ghost.r)||ghost.a.length!==ghost.r.length||!ghost.a.length)ghost=null;
+let ghostPref=store.get('yr-spoket',true)!==false;
+function syncGhost(){ghostBtn.hidden=!ghost;ghostBtn.setAttribute('aria-pressed',ghostPref?'true':'false')}
+ghostBtn.addEventListener('click',()=>{ghostPref=!ghostPref;store.set('yr-spoket',ghostPref);syncGhost()});
+syncGhost();
+
+function startRound(m){
   if(busy())return;
+  m=MODES[m]?m:mode;
+  if(m!==mode){mode=m;const x=document.querySelector(`input[name=lage][value="${m}"]`);if(x)x.checked=true;showMode()}
   if(dlg.open)dlg.close();
   $('#snurra').scrollIntoView({behavior:quiet?'auto':'smooth',block:'start'});
   vel=0;calm=0;
   if(performance.now()-lastEnd>180000)streak=0;
-  round={phase:'cd',t0:performance.now(),rev:0,token:null,mot:chal?{...chal}:null,nya:[]};
+  round={mode:m,phase:'cd',t0:performance.now(),nya:[]};
   const r=round;
-  if(online)r.tokenP=fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'start'})}).then(x=>x.ok?x.json():null).then(j=>j&&j.token).catch(()=>null);
-  lock(true);hud.hidden=false;countEl.hidden=false;countEl.textContent='3';
-  hudT.textContent='10,0 s';hudV.textContent=round.mot?`0,0 av ${fmt(round.mot.varv)} varv`:'0,0 varv';
-  live.textContent='Rekordrundan startar. Dra runt huvudet så fort du kan i 10 sekunder.';
+  if(m==='rekord'){
+    Object.assign(r,{rev:0,mot:chal?{...chal}:null,gs:[],gr:[],ghost:ghost&&ghostPref?ghost:null});
+    if(online)r.tokenP=fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'start'})}).then(x=>x.ok?x.json():null).then(j=>j&&j.token).catch(()=>null);
+    hudT.textContent='10,0 s';hudV.textContent=r.mot?`0,0 av ${fmt(r.mot.varv)} varv`:'0,0 varv';
+    live.textContent='Rekordrundan startar. Dra runt huvudet så fort du kan i 10 sekunder.';
+    if(r.ghost){ghostEl.hidden=false;ghostEl.querySelector('svg').style.display=quiet?'none':'';gHead.setAttribute('transform','');ghostV.textContent=`Spöket: ${fmt(r.ghost.v)} varv`}
+  }else if(m==='pricka'){
+    Object.assign(r,{mal:[pickTarget(d)],res:[],i:0,paus:0});
+    hudT.textContent='15,0 s';hudV.textContent=`Mål ${r.mal[0]} %`;showMark(r.mal[0]);
+    live.textContent=`Pricka startar. Första målet är ${r.mal[0]} procent. Snurra och stoppa så nära du kan.`;
+  }else{
+    Object.assign(r,{in:0,inne:null,phi:Math.random()*6.28,psi:Math.random()*6.28});
+    showBand(bandAt(r,0));
+    hudT.textContent='30,0 s';hudV.textContent='I bandet 0,0 s';
+    live.textContent='Lagom yr startar. Håll yrseln inom bandet i 30 sekunder.';
+  }
+  lock(true);hud.hidden=false;countEl.hidden=false;countEl.classList.remove('small');countEl.textContent='3';
   fx.count();
   stage.focus({preventScroll:true});
 }
-function finish(){
-  round.phase='done';round.rev=Math.floor(round.rev*10)/10;
-  lock(false);hud.hidden=true;countEl.hidden=true;
-  const v=round.rev;
+// Pricka: stoppa mätaren. Knappen, mellanslag, ett lätt tryck på huvudet eller slut på tiden.
+function stopTarget(auto){
+  const r=round;if(!r||r.mode!=='pricka'||r.phase!=='run'||r.paus)return;
+  const mal=r.mal[r.i],val=Math.round(d*10)/10,diff=Math.round(Math.abs(val-mal)*10)/10;
+  r.res.push({mal,val,diff});
+  if(Math.round(d)===13)unlock('lucia',r.nya);
+  if(diff<=.5)unlock('mitt',r.nya);
+  fx.hit(diff<=2);
+  countEl.classList.add('small');countEl.hidden=false;
+  countEl.textContent=diff<=.5?'Mitt i prick!':`${fmt(diff)} ifrån${diff<=2?'!':''}`;
+  live.textContent=`${auto?'Tiden tog slut. ':''}Målet var ${mal} procent och du stannade på ${fmt(val)}: ${fmt(diff)} ifrån.`;
+  r.paus=performance.now()+1400;
+}
+function endRound(best,res,txt){
+  const r=round;
+  r.phase='done';
+  lock(false);hud.hidden=true;countEl.hidden=true;countEl.classList.remove('small');
+  markEl.hidden=true;bandEl.hidden=true;meterEl.classList.remove('out');ghostEl.hidden=true;
   streak++;lastEnd=performance.now();
   $('#dPaus').hidden=streak%5!==0;
-  const best=v>rec;
-  if(v>rec){rec=v;recEl.textContent=fmt(rec);store.set('yr-basta',rec)}
-  live.textContent=`Rundan är slut: ${fmt(v)} varv.`;
-  $('#dRes').textContent=fmt(v)+' varv';
-  let lvlTxt=v>=rec&&v>0?'Ditt bästa hittills!':`Ditt bästa är ${fmt(rec)} varv.`;
-  if(v>0)unlock('keps',round.nya);
-  if(v>=30)unlock('party',round.nya);
-  if(v>=50)unlock('krona',round.nya);
-  const m=round.mot;
-  if(m){const who=m.namn||'Din kompis',diff=Math.round((v-m.varv)*10)/10;
-    if(diff>0){lvlTxt=`Du slog ${m.namn||'din kompis'} med ${fmt(diff)} varv! `+lvlTxt;unlock('cylinder',round.nya);showChal(m,`Du slog ${who} med ${fmt(diff)} varv. Utmana tillbaka med knappen Utmana en kompis.`)}
-    else if(diff===0)lvlTxt='Oavgjort! '+lvlTxt;
-    else lvlTxt=`${who} vann med ${fmt(-diff)} varv. Försök igen! `+lvlTxt}
-  $('#dLvl').textContent=lvlTxt;
-  if(round.nya.length)fx.hat();else fx.end(best);
-  $('#dHat').textContent=round.nya.map(h=>`Ny hatt: ${h.namn}!`).join(' ')+(round.nya.length?` ${round.nya[round.nya.length-1].namn} sitter redan på.`:'');
-  dMsg.textContent='';dCopy.hidden=true;$('#dSave').disabled=v<=0;$('#dSave').textContent='Spara i topplistan';
-  if(v<=0)dMsg.textContent='Inga varv den här gången. Dra runt huvudet nästa runda!';
+  if(!stat.lagen.includes(r.mode))stat.lagen.push(r.mode);
+  season(r.nya);checkStats(r.nya);saveStat();
+  showMode();
+  const rek=r.mode==='rekord';
+  $('#dName').hidden=!rek;$('#dSave').hidden=!rek;$('#dShare').hidden=!rek;
+  $('#dRes').textContent=res;$('#dLvl').textContent=txt;
+  if(r.nya.length)fx.hat();else fx.end(best);
+  const hat=r.nya.filter(x=>x.typ==='hatt').pop();
+  $('#dHat').textContent=r.nya.map(x=>x.txt).join(' ')+(hat?` ${hat.namn} sitter redan på.`:'');
+  dMsg.textContent='';dCopy.hidden=true;
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+}
+function finish(){
+  const r=round;
+  r.rev=Math.floor(r.rev*10)/10;
+  const v=r.rev,best=v>rec;
+  if(best){rec=v;recEl.textContent=fmt(rec);store.set('yr-basta',rec)}
+  live.textContent=`Rundan är slut: ${fmt(v)} varv.`;
+  let txt=v>=rec&&v>0?'Ditt bästa hittills!':`Ditt bästa är ${fmt(rec)} varv.`;
+  if(v>0)unlock('keps',r.nya);
+  if(v>=30)unlock('party',r.nya);
+  if(v>=50)unlock('krona',r.nya);
+  if(v>=24&&v<25)unlock('tomte',r.nya);
+  if(r.ghost&&v>r.ghost.v){txt='Du slog ditt spöke! '+txt;unlock('spoke',r.nya)}
+  // Ett nytt bästa blir nästa rundas spöke
+  if(best&&r.gs.length>20){ghost={v,a:r.gs,r:r.gr};store.set('yr-spoke',ghost);syncGhost()}
+  const m=r.mot;
+  if(m){const who=m.namn||'Din kompis',diff=Math.round((v-m.varv)*10)/10;
+    if(diff>0){txt=`Du slog ${m.namn||'din kompis'} med ${fmt(diff)} varv! `+txt;unlock('cylinder',r.nya);showChal(m,`Du slog ${who} med ${fmt(diff)} varv. Utmana tillbaka med knappen Utmana en kompis.`)}
+    else if(diff===0)txt='Oavgjort! '+txt;
+    else txt=`${who} vann med ${fmt(-diff)} varv. Försök igen! `+txt}
+  endRound(best,fmt(v)+' varv',txt);
+  $('#dSave').disabled=v<=0;$('#dSave').textContent='Spara i topplistan';
+  if(v<=0)dMsg.textContent='Inga varv den här gången. Dra runt huvudet nästa runda!';
   if(v>0&&!namn.value)namn.focus();
 }
-goBtn.addEventListener('click',startRound);
-$('#dAgain').addEventListener('click',()=>{dlg.close();startRound()});
+function finishPricka(){
+  const r=round,tot=Math.round(r.res.reduce((s,x)=>s+x.diff,0)*10)/10;
+  const best=stat.pricka==null||tot<stat.pricka;
+  if(best)stat.pricka=tot;
+  if(tot<6)unlock('prick',r.nya);
+  if(tot<3)unlock('kock',r.nya);
+  live.textContent=`Pricka är slut: ${fmt(tot)} ifrån sammanlagt.`;
+  endRound(best,`${fmt(tot)} ifrån`,r.res.map(x=>`${x.mal} → ${fmt(x.val)}`).join(' · ')+'. '+(best?'Ditt bästa hittills!':`Ditt bästa är ${fmt(stat.pricka)} ifrån.`));
+}
+function finishLagom(){
+  const r=round,s=Math.min(30,Math.round(r.in*10)/10);
+  const best=stat.lagom==null||s>stat.lagom;
+  if(best)stat.lagom=s;
+  if(s>=20)unlock('basker',r.nya);
+  if(s>=25)unlock('lagom',r.nya);
+  live.textContent=`Lagom yr är slut: ${fmt(s)} sekunder i bandet.`;
+  endRound(best,`${fmt(s)} s i bandet`,'av 30 sekunder. '+(best?'Ditt bästa hittills!':`Ditt bästa är ${fmt(stat.lagom)} s.`));
+}
+goBtn.addEventListener('click',()=>{if(busy()&&round.mode==='pricka'){stopTarget();return}startRound()});
+$('#dAgain').addEventListener('click',()=>{dlg.close();startRound(round?round.mode:mode)});
 $('#dClose').addEventListener('click',()=>dlg.close());
 
 form.addEventListener('submit',async e=>{
   e.preventDefault();
-  if(!round||round.phase!=='done'||round.saved)return;
+  if(!round||round.mode!=='rekord'||round.phase!=='done'||round.saved)return;
   const c=checkName(namn.value);
   if(c.fel){dMsg.textContent=c.fel;namn.focus();return}
   store.set('yr-namn',c.namn);lastName=c.key;
@@ -740,7 +944,7 @@ function readHash(){
   let n=null;if(m[2]){const c=checkName(decName(m[2]));if(!c.fel)n=c.namn}
   chal={namn:n,varv:v};showChal(chal);
 }
-$('#chalGo').addEventListener('click',startRound);
+$('#chalGo').addEventListener('click',()=>startRound('rekord'));
 $('#chalNo').addEventListener('click',()=>{chal=null;$('#chal').hidden=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}});
 addEventListener('hashchange',readHash);
 readHash();
@@ -757,40 +961,175 @@ $('#dShare').addEventListener('click',async()=>{
   dCopy.value=text+'\n'+url;dCopy.hidden=false;dCopy.select();dMsg.textContent='Kopiera länken här under och skicka den.';
 });
 
-// ---------- Hattar ----------
-const HATS=[
-  {id:'mossa',namn:'Mössan',krav:'Bli yr i mössan, alltså minst 40 % yrsel.'},
-  {id:'keps',namn:'Kepsen',krav:'Kör din första rekordrunda.'},
-  {id:'propeller',namn:'Propellern',krav:'Bli helt yr, minst 80 % yrsel.'},
-  {id:'party',namn:'Partyhatten',krav:'Snurra 30 varv på en rekordrunda.'},
-  {id:'krona',namn:'Kronan',krav:'Snurra 50 varv på en rekordrunda.'},
-  {id:'cylinder',namn:'Cylindern',krav:'Slå en kompis som har utmanat dig.'}
+// ---------- Samlingen ----------
+// Allt låses upp genom att spela och kan aldrig försvinna: inga nedräkningar och inga streaks som nollställs.
+// Ordningen i listan används av återställningskoden, så nya saker läggs alltid sist.
+const ITEMS=[
+  {id:'mossa',typ:'hatt',namn:'Mössan',krav:'Bli yr i mössan, alltså minst 40 % yrsel.'},
+  {id:'keps',typ:'hatt',namn:'Kepsen',krav:'Kör din första rekordrunda.'},
+  {id:'propeller',typ:'hatt',namn:'Propel\u00adlern',krav:'Bli helt yr, minst 80 % yrsel.'},
+  {id:'party',typ:'hatt',namn:'Party\u00adhatten',krav:'Snurra 30 varv på en rekordrunda.'},
+  {id:'krona',typ:'hatt',namn:'Kronan',krav:'Snurra 50 varv på en rekordrunda.'},
+  {id:'cylinder',typ:'hatt',namn:'Cylindern',krav:'Slå en kompis som har utmanat dig.'},
+  {id:'kock',typ:'hatt',namn:'Kock\u00admössan',krav:'Pricka: kom sammanlagt under 3 ifrån.'},
+  {id:'basker',typ:'hatt',namn:'Baskern',krav:'Lagom yr: håll dig i bandet minst 20 sekunder.'},
+  {id:'lucia',typ:'hatt',namn:'Lucia\u00adkronan',krav:'Snurra någon gång 1–13 december. Eller hitta det hemliga sättet.'},
+  {id:'tomte',typ:'hatt',namn:'Tomte\u00adluvan',krav:'Snurra någon gång 14 december–6 januari. Eller hitta det hemliga sättet.'},
+  {id:'semla',typ:'hatt',namn:'Semlan',krav:'Snurra någon gång i februari. Eller hitta det hemliga sättet.'},
+  {id:'krans',typ:'hatt',namn:'Midsommar\u00adkransen',krav:'Snurra någon gång i juni. Eller hitta det hemliga sättet.'},
+  {id:'rosa',typ:'troja',namn:'Rosa ränder',krav:'Snurra tre olika dagar.'},
+  {id:'prick',typ:'troja',namn:'Prickig',krav:'Pricka: kom sammanlagt under 6 ifrån.'},
+  {id:'rut',typ:'troja',namn:'Rutig',krav:'Snurra 500 varv sammanlagt.'},
+  {id:'mitt',typ:'marke',namn:'Mitt i prick',krav:'Stanna högst en halv procentenhet från ett mål i Pricka.'},
+  {id:'lagom',typ:'marke',namn:'Lagom är bäst',krav:'Lagom yr: minst 25 sekunder i bandet.'},
+  {id:'spoke',typ:'marke',namn:'Spökjägaren',krav:'Slå ditt eget spöke i en rekordrunda.'},
+  {id:'alla',typ:'marke',namn:'Allt-i-allo',krav:'Spela alla tre lägena.'},
+  {id:'bada',typ:'marke',namn:'Åt båda hållen',krav:'Snurra 100 varv medurs och 100 moturs.'},
+  {id:'tusen',typ:'marke',namn:'Tusen varv',krav:'Snurra 1 000 varv sammanlagt.'},
+  {id:'tio',typ:'marke',namn:'Tio dagar',krav:'Snurra tio olika dagar.'},
+  {id:'still',typ:'marke',namn:'Klar i knoppen',krav:'Låt huvudet stå helt stilla i 20 sekunder.',hemlig:1},
+  {id:'karusell',typ:'marke',namn:'Karusellen',krav:'Prova alla sex sakerna som gör en yr.',hemlig:1}
 ];
-const hatEl=$('#hat'),curl=$('#curl'),blades=$('#blades'),toast=$('#toast');
-let hats=store.get('yr-hattar',{har:[],pa:null});
-if(!Array.isArray(hats.har))hats={har:[],pa:null};
-let toastTm=0;
-function wear(id){
-  hats.pa=id&&hats.har.includes(id)?id:null;store.set('yr-hattar',hats);
+const TEES=[{id:'randig',namn:'Randig',krav:'Tröjan du börjar med.'},...ITEMS.filter(x=>x.typ==='troja')];
+const hatEl=$('#hat'),curl=$('#curl'),blades=$('#blades'),toast=$('#toast'),bodyEl=$('#body');
+let hats=store.get('yr-hattar',{har:[],pa:null,troja:null});
+if(!hats||!Array.isArray(hats.har))hats={har:[],pa:null,troja:null};
+const has=id=>id==='randig'||hats.har.includes(id);
+const saveHats=()=>store.set('yr-hattar',hats);
+function applyLook(){
+  if(hats.pa&&!has(hats.pa))hats.pa=null;
+  if(hats.troja&&!has(hats.troja))hats.troja=null;
   if(hats.pa){hatEl.setAttribute('href','#hat-'+hats.pa);hatEl.style.display='';curl.style.display='none'}
   else{hatEl.style.display='none';curl.style.display=''}
-  renderHats();
+  bodyEl.setAttribute('fill',`url(#tee${hats.troja?'-'+hats.troja:''})`);
 }
+const refocus=sel=>{const b=document.querySelector(sel);if(b)b.focus()};
+function wear(id){hats.pa=id&&has(id)?id:null;saveHats();applyLook();renderCol()}
+function wearTee(id){hats.troja=id&&id!=='randig'&&has(id)?id:null;saveHats();applyLook();renderCol()}
+let toastTm=0;const tq=[];
+function nextToast(){clearTimeout(toastTm);const m=tq.shift();if(!m){toast.hidden=true;return}$('#toastT').textContent=m;toast.hidden=false;toastTm=setTimeout(nextToast,tq.length?3000:6000)}
 function unlock(id,queue){
-  if(hats.har.includes(id))return false;
-  const h=HATS.find(x=>x.id===id);hats.har.push(id);wear(id);
-  if(queue)queue.push(h);
-  else{fx.hat();$('#toastT').textContent=`Ny hatt: ${h.namn}!`;toast.hidden=false;clearTimeout(toastTm);toastTm=setTimeout(()=>{toast.hidden=true},6000)}
+  if(has(id))return false;
+  const it=ITEMS.find(x=>x.id===id);if(!it)return false;
+  hats.har.push(id);
+  if(it.typ==='hatt')hats.pa=id;else if(it.typ==='troja')hats.troja=id;
+  saveHats();applyLook();renderCol();
+  const txt=`${it.typ==='hatt'?'Ny hatt':it.typ==='troja'?'Ny tröja':'Nytt märke'}: ${it.namn}!`;
+  if(queue)queue.push({txt,typ:it.typ,namn:it.namn});
+  else{fx.hat();tq.push(txt);if(toast.hidden)nextToast()}
   return true;
 }
-function renderHats(){
-  $('#hats').innerHTML=HATS.map(h=>{const has=hats.har.includes(h.id),on=hats.pa===h.id;
-    return `<div class="hat${has?'':' lockd'}${on?' on':''}"><svg viewBox="160 20 380 220" aria-hidden="true"><circle cx="300" cy="300" r="140" fill="var(--head)" stroke="var(--ink)" stroke-width="5"/><use href="#hat-${h.id}"/></svg><h3>${h.namn}</h3><p>${h.krav}</p>${has?`<button type="button" data-hat="${h.id}" aria-pressed="${on}">${on?'Ta av':'Ta på'}</button>`:'<span class="tag">Låst</span>'}</div>`}).join('');
-  $('#hatCount').textContent=`${hats.har.length} av ${HATS.length}`;
+// Högtidshattarna kommer tillbaka varje år, utan nedräkning
+function season(q){
+  const n=new Date(),m=n.getMonth()+1,dd=n.getDate();
+  if(m===12&&dd<=13)unlock('lucia',q);
+  if((m===12&&dd>=14)||(m===1&&dd<=6))unlock('tomte',q);
+  if(m===2)unlock('semla',q);
+  if(m===6)unlock('krans',q);
 }
-$('#hats').addEventListener('click',e=>{const b=e.target.closest('button[data-hat]');if(!b)return;wear(hats.pa===b.dataset.hat?null:b.dataset.hat)});
-$('#toastBtn').addEventListener('click',()=>{toast.hidden=true;$('#hattar').scrollIntoView({behavior:quiet?'auto':'smooth'})});
-wear(hats.pa);
+function checkStats(q){
+  const tot=stat.med+stat.mot;
+  if(stat.dagar>=3)unlock('rosa',q);
+  if(stat.dagar>=10)unlock('tio',q);
+  if(tot>=500)unlock('rut',q);
+  if(tot>=1000)unlock('tusen',q);
+  if(stat.med>=100&&stat.mot>=100)unlock('bada',q);
+  if(stat.lagen.length>=3)unlock('alla',q);
+  if(stat.kort.length>=6)unlock('karusell',q);
+}
+// Ett helt varv åt något håll. Dagräknaren räknar dagar man snurrat och nollställs aldrig.
+function onTurn(dir){
+  if(dir>0)stat.med++;else stat.mot++;
+  const q=busy()?round.nya:null,today=todayStr();
+  if(stat.sista!==today){stat.dagar++;stat.sista=today;season(q);renderCol()}
+  saveStat();checkStats(q);
+}
+
+const T=(s,size)=>`<text y="${(size*.36).toFixed(1)}" text-anchor="middle" font-family="Shrikhand,Georgia,serif" font-size="${size}" fill="#1d1222">${s}</text>`;
+const BADGE={
+  mitt:'<circle r="29" fill="#ff4f8b"/><circle r="19" fill="#fff" stroke="#1d1222" stroke-width="3"/><circle r="9" fill="#ff4f8b" stroke="#1d1222" stroke-width="3"/>',
+  lagom:'<circle r="29" fill="#86dde8"/><rect x="-21" y="-9" width="42" height="18" rx="5" fill="#ff4f8b" stroke="#1d1222" stroke-width="3"/>',
+  spoke:'<circle r="29" fill="#c9b8f2"/><path d="M-14 18V-3A14 14 0 0 1 14-3V18L9 13 4 18 0 13-4 18-9 13Z" fill="#fff" stroke="#1d1222" stroke-width="3" stroke-linejoin="round"/><circle cx="-5" cy="-2" r="2.6" fill="#1d1222"/><circle cx="5" cy="-2" r="2.6" fill="#1d1222"/>',
+  alla:'<circle r="29" fill="#ffd23f"/>'+T('3',30),
+  bada:'<circle r="29" fill="#16a9bd"/><path d="M-15-6H13M7-12L13-6 7 0M15 7H-13M-7 1-13 7-7 13" fill="none" stroke="#1d1222" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  tusen:'<circle r="29" fill="#ff4f8b"/>'+T('1000',15),
+  tio:'<circle r="29" fill="#ffd23f"/>'+T('10',26),
+  still:'<circle r="29" fill="#86dde8"/><path d="M-15-2Q-9 4-3-2M3-2Q9 4 15-2M-6 12H6" fill="none" stroke="#1d1222" stroke-width="3" stroke-linecap="round"/>',
+  karusell:'<circle r="29" fill="#ffd23f"/><path d="M-17-4L0-18 17-4Z" fill="#ff4f8b" stroke="#1d1222" stroke-width="3" stroke-linejoin="round"/><path d="M-11-4V14M0-4V14M11-4V14M-16 14H16" stroke="#1d1222" stroke-width="3" stroke-linecap="round"/>'
+};
+const medal=(id,show)=>`<svg viewBox="-32 -32 64 64" aria-hidden="true">${show?BADGE[id]:'<circle r="29" fill="#d9cbe8"/>'+T('?',30)}<circle r="29" fill="none" stroke="var(--ink)" stroke-width="3"/></svg>`;
+function card(it,kind){
+  const open=has(it.id);
+  if(kind==='marke'){const sec=it.hemlig&&!open;return `<div class="badge${open?'':' lockd'}">${medal(it.id,!sec)}<div><h4>${sec?'Hemligt märke':it.namn}</h4><p>${sec?'Hitta det själv.':it.krav}</p></div></div>`}
+  const on=kind==='hatt'?hats.pa===it.id:(hats.troja||'randig')===it.id;
+  const art=kind==='hatt'
+    ?`<svg viewBox="160 20 380 220" aria-hidden="true"><circle cx="300" cy="300" r="140" fill="var(--head)" stroke="var(--ink)" stroke-width="5"/><use href="#hat-${it.id}"/></svg>`
+    :`<svg viewBox="110 410 380 200" aria-hidden="true"><path d="M140 700 L140 575 C140 480 210 432 300 432 C390 432 460 480 460 575 L460 700 Z" fill="url(#tee${it.id==='randig'?'':'-'+it.id})" stroke="var(--ink)" stroke-width="6"/></svg>`;
+  const btn=!open?'<span class="tag">Låst</span>'
+    :kind==='hatt'?`<button type="button" data-hat="${it.id}" aria-pressed="${on}">${on?'Ta av':'Ta på'}</button>`
+    :`<button type="button" data-tee="${it.id}" aria-pressed="${on}">${on?'Har du på dig':'Ta på'}</button>`;
+  return `<div class="hat${open?'':' lockd'}${on?' on':''}">${art}<h3>${it.namn}</h3><p>${it.krav}</p>${btn}</div>`;
+}
+function renderCol(){
+  const H=ITEMS.filter(x=>x.typ==='hatt'),B=ITEMS.filter(x=>x.typ==='marke'),n=l=>l.filter(x=>has(x.id)).length;
+  $('#hats').innerHTML=H.map(x=>card(x,'hatt')).join('');
+  $('#tees').innerHTML=TEES.map(x=>card(x,'troja')).join('');
+  $('#badges').innerHTML=B.map(x=>card(x,'marke')).join('');
+  $('#hatCount').textContent=`${n(H)} av ${H.length}`;
+  $('#teeCount').textContent=`${n(TEES)} av ${TEES.length}`;
+  $('#badgeCount').textContent=`${n(B)} av ${B.length}`;
+  $('#colCount').textContent=`${n(H)+n(TEES)+n(B)} av ${H.length+TEES.length+B.length}`;
+  $('#days').textContent=stat.dagar?`Du har snurrat ${stat.dagar} ${stat.dagar===1?'dag':'dagar'}.`:'';
+}
+$('#samling').addEventListener('click',e=>{
+  const h=e.target.closest('button[data-hat]');
+  if(h){const id=h.dataset.hat;wear(hats.pa===id?null:id);refocus(`[data-hat="${id}"]`);return}
+  const t=e.target.closest('button[data-tee]');
+  if(t){const id=t.dataset.tee;wearTee(id);refocus(`[data-tee="${id}"]`)}
+});
+$('#toastBtn').addEventListener('click',()=>{tq.length=0;clearTimeout(toastTm);toast.hidden=true;$('#samling').scrollIntoView({behavior:quiet?'auto':'smooth'})});
+applyLook();renderCol();
+
+// ---------- Återställningskod ----------
+// Koden beskriver bara samlingen och resultaten, inget namn. Den sista delen är en kontrollsumma mot felskrivningar.
+const CODE_IDS=ITEMS.map(x=>x.id),LAGEN=['rekord','pricka','lagom'];
+const chk=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%1296;return h.toString(36).toUpperCase().padStart(2,'0')};
+const bitsOf=list=>list.reduce((s,i)=>s+2**i,0);
+const listOf=(bits,n)=>Array.from({length:n},(_,i)=>i).filter(i=>Math.floor(bits/2**i)%2===1);
+function makeCode(){
+  const nums=[bitsOf(CODE_IDS.map((id,i)=>hats.har.includes(id)?i:-1).filter(i=>i>=0)),stat.dagar,Math.round(rec*10),
+    stat.pricka==null?0:Math.round(stat.pricka*10)+1,stat.lagom==null?0:Math.round(stat.lagom*10)+1,stat.med,stat.mot,
+    bitsOf(LAGEN.map((m,i)=>stat.lagen.includes(m)?i:-1).filter(i=>i>=0)),bitsOf(stat.kort)];
+  const body=nums.map(x=>Math.max(0,Math.floor(x)).toString(36)).join('-').toUpperCase();
+  return `YR1-${body}-${chk(body)}`;
+}
+function readCode(raw){
+  const m=/^YR1-((?:[0-9A-Z]{1,11}-){8}[0-9A-Z]{1,11})-([0-9A-Z]{2})$/.exec(String(raw||'').toUpperCase().replace(/\s+/g,''));
+  if(!m||chk(m[1])!==m[2])return null;
+  const n=m[1].split('-').map(x=>parseInt(x,36));
+  if(n.some(x=>!Number.isSafeInteger(x)))return null;
+  return {ids:listOf(n[0],CODE_IDS.length).map(i=>CODE_IDS[i]),dagar:n[1],rec:Math.min(72.2,n[2]/10),
+    pricka:n[3]?(n[3]-1)/10:null,lagom:n[4]?Math.min(30,(n[4]-1)/10):null,med:n[5],mot:n[6],
+    lagen:listOf(n[7],3).map(i=>LAGEN[i]),kort:listOf(n[8],6)};
+}
+$('#codeMake').addEventListener('click',async()=>{
+  const out=$('#codeOut'),code=makeCode();out.value=code;out.hidden=false;out.select();
+  try{await navigator.clipboard.writeText(code);$('#codeMsg').textContent='Koden är kopierad. Spara den någonstans.'}
+  catch(e){$('#codeMsg').textContent='Kopiera koden ovanför och spara den någonstans.'}
+});
+$('#codeUse').addEventListener('click',()=>{
+  const c=readCode($('#codeIn').value),msg=$('#codeMsg');
+  if(!c){msg.textContent='Koden stämmer inte. Kontrollera att du fått med hela, från YR1 till slutet.';return}
+  c.ids.forEach(id=>{if(!hats.har.includes(id))hats.har.push(id)});
+  stat.dagar=Math.max(stat.dagar,c.dagar);stat.med=Math.max(stat.med,c.med);stat.mot=Math.max(stat.mot,c.mot);
+  if(c.pricka!=null&&(stat.pricka==null||c.pricka<stat.pricka))stat.pricka=c.pricka;
+  if(c.lagom!=null&&(stat.lagom==null||c.lagom>stat.lagom))stat.lagom=c.lagom;
+  c.lagen.forEach(x=>{if(!stat.lagen.includes(x))stat.lagen.push(x)});
+  c.kort.forEach(x=>{if(!stat.kort.includes(x))stat.kort.push(x)});
+  if(c.rec>rec){rec=c.rec;recEl.textContent=fmt(rec);store.set('yr-basta',rec)}
+  saveHats();saveStat();applyLook();renderCol();showMode();
+  $('#codeIn').value='';msg.textContent='Klart! Samlingen är återställd.';
+});
 
 const nice=ds=>{const dt=new Date(ds+'T12:00:00');if(isNaN(dt))return '';const o={day:'numeric',month:'short'};if(dt.getFullYear()!==new Date().getFullYear())o.year='numeric';return dt.toLocaleDateString('sv-SE',o)};
 function row(e,i,withDate){
@@ -832,7 +1171,7 @@ async function loadBoards(){
     modeEl.textContent='Listan är gemensam för alla som snurrar på yr.nu.';
   }catch(e){
     online=false;renderLocal();
-    modeEl.textContent='Den här listan finns bara på din enhet. När sidan ligger på yr.nu med sin server blir den gemensam för alla.';
+    modeEl.textContent=navigator.onLine===false?'Topplistan kräver nät. Just nu visas listan som finns på den här enheten.':'Den här listan finns bara på din enhet. När sidan ligger på yr.nu med sin server blir den gemensam för alla.';
   }
 }
 $('#topplistan').addEventListener('click',async e=>{
@@ -864,8 +1203,8 @@ $('#wipe').addEventListener('click',async()=>{
   if(online)for(const [key,nyckel] of Object.entries(myKeys)){
     try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'ta-bort',namn:key,nyckel})});if(r.ok)gone.add(key);else if(r.status!==403)fail++}catch(e){fail++}
   }
-  vel=0;d=0;myKeys={};mine.clear();rec=0;recEl.textContent=fmt(0);namn.value='';lastName='';hats={har:[],pa:null};wear(null);setQuiet(RM.matches);
-  ['yr-basta','yr-namn','yr-hattar','yr-nycklar','yr-lista','yr-lugnt','yr-ljud','yr-vib','yr-rekord'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  vel=0;d=0;myKeys={};mine.clear();rec=0;recEl.textContent=fmt(0);namn.value='';lastName='';hats={har:[],pa:null,troja:null};stat={...STAT0,lagen:[],kort:[]};ghost=null;ghostPref=true;syncGhost();applyLook();renderCol();setQuiet(RM.matches);showMode();
+  ['yr-basta','yr-namn','yr-hattar','yr-nycklar','yr-lista','yr-lugnt','yr-ljud','yr-vib','yr-stat','yr-spoke','yr-spoket','yr-rekord'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   fx.reset();
   await loadBoards();
   btn.disabled=false;btn.textContent='Radera mina uppgifter';
@@ -873,24 +1212,59 @@ $('#wipe').addEventListener('click',async()=>{
 });
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
-  if(drag){if(now-drag.time>60)vel*=Math.exp(-dt*8)}
-  else{vel*=Math.exp(-dt*(calm?4:.55));ang+=vel*dt}
-  if(round&&round.phase==='cd'){vel=0;if(now-round.t0>=3000){round.phase='run';round.t1=now;round.sec=10;countEl.textContent='Kör!';fx.go();setTimeout(()=>{if(round&&round.phase==='run')countEl.hidden=true},700)}else{const c=String(3-Math.floor((now-round.t0)/1000));if(countEl.textContent!==c){countEl.textContent=c;fx.count()}}}
-  else if(round&&round.phase==='run'){
-    // Count what the player spins, never faster than the game's own speed cap
-    const fd=drag?pend:Math.abs(vel*dt);round.rev+=Math.min(fd,MAXV*dt)/360;
-    const left=Math.max(0,10-(now-round.t1)/1000);
-    const sec=Math.ceil(left);if(sec<round.sec){round.sec=sec;if(sec>=1&&sec<=3)fx.tick()}
-    hudT.textContent=fmt(left)+' s';hudV.textContent=round.mot?`${fmt(round.rev)} av ${fmt(round.mot.varv)} varv`:fmt(round.rev)+' varv';
-    if(left<=0)finish();
+  let dU;
+  if(drag){if(now-drag.time>60)vel*=Math.exp(-dt*8);dU=pendS}
+  else{vel*=Math.exp(-dt*(calm?4:.55));dU=vel*dt;ang+=dU}
+  angU+=dU;
+  const rd=round;
+  if(rd&&rd.phase==='cd'){vel=0;
+    if(now-rd.t0>=3000){rd.phase='run';rd.t1=rd.ts=now;rd.sec=10;rd.u0=angU;countEl.textContent='Kör!';fx.go();
+      if(rd.mode==='pricka'){goBtn.disabled=false;goBtn.textContent='Stopp!'}
+      setTimeout(()=>{if(round===rd&&rd.phase==='run'&&!rd.paus)countEl.hidden=true},700)}
+    else{const c=String(3-Math.floor((now-rd.t0)/1000));if(countEl.textContent!==c){countEl.textContent=c;fx.count()}}}
+  else if(rd&&rd.phase==='run'){
+    const el=(now-rd.t1)/1000;
+    if(rd.mode==='rekord'){
+      // Count what the player spins, never faster than the game's own speed cap
+      const fd=drag?pend:Math.abs(dU);rd.rev+=Math.min(fd,MAXV*dt)/360;
+      const left=Math.max(0,10-el);
+      const sec=Math.ceil(left);if(sec<rd.sec){rd.sec=sec;if(sec>=1&&sec<=3)fx.tick()}
+      // Record the head's angle 20 times a second for the next ghost, and play back the old one
+      const gi=Math.min(200,Math.floor(el*20));
+      while(rd.gs.length<=gi){rd.gs.push(Math.round(angU-rd.u0));rd.gr.push(Math.round(rd.rev*10))}
+      if(rd.ghost){const g=rd.ghost,x=Math.min(g.a.length-1,el*20),i=Math.floor(x),j=Math.min(g.a.length-1,i+1),ga=g.a[i]+(g.a[j]-g.a[i])*(x-i);
+        if(!quiet)gHead.setAttribute('transform',`rotate(${(ga%360).toFixed(1)})`);
+        ghostV.textContent=`Spöket ${fmt(g.r[i]/10)} varv`}
+      hudT.textContent=fmt(left)+' s';hudV.textContent=rd.mot?`${fmt(rd.rev)} av ${fmt(rd.mot.varv)} varv`:fmt(rd.rev)+' varv';
+      if(left<=0)finish();
+    }else if(rd.mode==='pricka'){
+      if(rd.paus){if(now>=rd.paus){rd.paus=0;countEl.hidden=true;countEl.classList.remove('small');
+          if(rd.res.length>=3)finishPricka();
+          else{rd.i++;const m=pickTarget(d);rd.mal.push(m);rd.ts=now;showMark(m);hudV.textContent=`Mål ${m} %`;live.textContent=`Nästa mål: ${m} procent.`;fx.count()}}}
+      else{const left=Math.max(0,15-(now-rd.ts)/1000);hudT.textContent=fmt(left)+' s';if(left<=0)stopTarget(true)}
+    }else{
+      const left=Math.max(0,30-el),c=bandAt(rd,el),inne=Math.abs(d-c)<=10;
+      showBand(c);
+      if(inne)rd.in+=dt;
+      if(inne!==rd.inne){if(rd.inne!==null)fx.band(inne);rd.inne=inne;meterEl.classList.toggle('out',!inne)}
+      if(d>=99.5)unlock('krans',rd.nya);
+      hudT.textContent=fmt(left)+' s';hudV.textContent=`I bandet ${fmt(rd.in)} s`;
+      if(left<=0)finishLagom();
+    }
   }
-  spun+=drag?pend:Math.abs(vel*dt);if(spun>=360){spun%=360;fx.turn()}
-  pend=0;
+  // Whole turns in each direction: a sound, and the counts behind the collection
+  spunM+=Math.max(0,dU);spunW+=Math.max(0,-dU);
+  if(spunM>=360){spunM%=360;fx.turn();onTurn(1)}
+  if(spunW>=360){spunW%=360;fx.turn();onTurn(-1)}
+  pend=0;pendS=0;
   ang%=360;
   const rps=Math.abs(vel)/360;
-  d+=(rps*22-(rps<.3?9:2)-(calm?18:0))*dt;d=Math.max(0,Math.min(100,d));
+  // Pricka and Lagom yr use a calmer meter, so it can be steered: about 6 % per turn and second instead of 22
+  const soft=rd&&rd.phase!=='done'&&rd.mode!=='rekord';
+  d+=(soft?rps*6-(rps<.3?7:1.5):rps*22-(rps<.3?9:2)-(calm?18:0))*dt;d=Math.max(0,Math.min(100,d));
   if(calm&&d<1)calm=0;
   const k=d/100,still=quiet;
+  if(!drag&&!busy()&&Math.abs(vel)<1&&d<.5&&!document.hidden){stillT+=dt;if(stillT>=20)unlock('still')}else stillT=0;
   if(d>=40&&!hats.har.includes('mossa'))unlock('mossa',busy()?round.nya:null);
   if(d>=80&&!hats.har.includes('propeller'))unlock('propeller',busy()?round.nya:null);
   if(hats.pa==='propeller')blades.setAttribute('transform',still?'':`translate(300 0) scale(${Math.cos(t*14).toFixed(2)} 1) translate(-300 0)`);
@@ -928,7 +1302,7 @@ function frame(now){
 
   letters.forEach((l,i)=>{l.style.transform=!still&&k>.02?`translateY(${(Math.sin(t*3+i*.9)*k*12).toFixed(1)}px) rotate(${(Math.sin(t*2.3+i*1.7)*k*14).toFixed(1)}deg)`:''});
 
-  const p=Math.round(d)+' %';if(pctEl.textContent!==p)pctEl.textContent=p;
+  const p=(soft&&rd.mode==='pricka'?fmt(d):Math.round(d))+' %';if(pctEl.textContent!==p)pctEl.textContent=p;
   fillEl.style.width=d.toFixed(1)+'%';
   const r=fmt(rps);if(rpsEl.textContent!==r)rpsEl.textContent=r;
   let li=0;LEVELS.forEach((l,i)=>{if(d>=l.min)li=i});
@@ -936,6 +1310,10 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+showMode();
+
+// Sidan kan installeras och fungerar utan nät. Bara på yr.nu, och lokalt vid tester.
+if('serviceWorker' in navigator&&/(^|\.)yr\.nu$|^localhost$/.test(location.hostname))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 }
 </script>
 </body>
