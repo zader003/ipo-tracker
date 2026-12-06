@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yr i bollen</title>
 <meta name="description" content="yr.nu – ta tag i huvudet och snurra tills du blir yr i bollen.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="yr.nu">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:url" content="https://yr.nu/">
+<meta property="og:title" content="Yr i bollen">
+<meta property="og:description" content="Ta tag i huvudet och snurra. Hur många varv klarar du på 10 sekunder?">
+<meta property="og:image" content="https://yr.nu/dela.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ett rosa, yrt huvud med spiralögon framför en gul solfjäder och texten Yr i bollen.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* VOICE occasion: a toy and a playful one-page site for the Swedish word "yr"
@@ -69,8 +82,12 @@ button:hover{transform:translateY(-2px)}
 button:active{transform:translateY(1px)}
 button:focus-visible{outline:4px solid var(--hot);outline-offset:3px}
 .go{background:var(--hot);color:#1d1222;font-size:20px}
-#quiet{margin-left:auto}
-#quiet[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* Inställningar som slås av och på: en prick som fylls i visar läget utan att bara lita på färgen */
+.opts{margin-top:10px}
+.tg{background:transparent;display:inline-flex;align-items:center;gap:9px}
+.tg::before{content:'';width:12px;height:12px;border-radius:50%;border:3px solid currentColor;flex:none}
+.tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tg[aria-pressed=true]::before{background:currentColor}
 #hud{position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;z-index:2}
 #hud span{background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 #count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2;font:400 clamp(90px,15vw,170px)/1 Shrikhand,Georgia,serif;color:var(--ink);text-shadow:0 5px 0 var(--bg)}
@@ -131,8 +148,9 @@ dialog::backdrop{background:rgb(29 18 34/.55)}
 dialog h2{font-size:30px}
 .res{font:400 clamp(52px,10vw,76px)/1 Shrikhand,Georgia,serif;margin:10px 0 4px;font-variant-numeric:tabular-nums}
 dialog label{display:block;font-weight:800;margin:18px 0 6px}
-dialog input{font:700 18px Nunito,system-ui,sans-serif;width:100%;min-height:50px;padding:0 14px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink)}
-dialog input:focus-visible{outline:4px solid var(--hot);outline-offset:2px}
+dialog input,dialog textarea{font:700 18px Nunito,system-ui,sans-serif;width:100%;min-height:50px;padding:0 14px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink)}
+dialog textarea{font-size:16px;padding:10px 14px;resize:none;line-height:1.4}
+dialog input:focus-visible,dialog textarea:focus-visible{outline:4px solid var(--hot);outline-offset:2px}
 .hint{font-size:14px;color:var(--soft);margin:6px 0 0}
 .msg{min-height:1.6em;font-weight:800;margin:12px 0 0}
 .dbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -237,6 +255,7 @@ footer .logo{font-size:26px;margin-right:0}
           <path d="M140 1400 L140 575 C140 480 210 432 300 432 C390 432 460 480 460 575 L460 1400 Z" fill="url(#tee)" stroke="var(--ink)" stroke-width="6"/>
           <path d="M140 575 C140 520 160 488 196 466 L196 1400 L140 1400 Z" fill="#000" opacity=".12"/>
           <ellipse cx="305" cy="446" rx="112" ry="20" fill="#000" opacity=".2"/>
+          <g id="hb">
           <circle cx="300" cy="300" r="140" fill="var(--headD)"/>
           <circle cx="282" cy="282" r="134" fill="var(--head)" clip-path="url(#hc)"/>
           <ellipse cx="236" cy="214" rx="46" ry="26" fill="var(--headL)" opacity=".75" transform="rotate(-35 236 214)"/>
@@ -259,8 +278,10 @@ footer .logo{font-size:26px;margin-right:0}
             <path id="mouth" d="" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
             <use id="hat" href="#hat-mossa" style="display:none"/>
           </g>
+          </g>
           <g id="stars"></g>
         </g>
+        <g id="pop"></g>
       </svg>
       <div id="hud" hidden><span id="hudT">10,0 s</span><span id="hudV">0,0 varv</span></div>
       <div id="count" hidden aria-hidden="true">3</div>
@@ -282,7 +303,11 @@ footer .logo{font-size:26px;margin-right:0}
         <button id="spin" type="button">Snurra!</button>
         <button id="back" type="button">Åt andra hållet</button>
         <button id="calm" type="button">Lugna ner</button>
-        <button id="quiet" type="button" aria-pressed="false">Lugnt läge</button>
+      </div>
+      <div class="btns opts" role="group" aria-label="Inställningar">
+        <button class="tg" id="snd" type="button" aria-pressed="false">Ljud</button>
+        <button class="tg" id="vib" type="button" aria-pressed="false" hidden>Vibration</button>
+        <button class="tg" id="quiet" type="button" aria-pressed="false">Lugnt läge</button>
       </div>
     </div>
     <ol id="levels" aria-label="Yrselskalan"></ol>
@@ -310,7 +335,7 @@ footer .logo{font-size:26px;margin-right:0}
         <h3>Var och hur länge</h3>
         <p>Sidan körs hos Vercel och topplistan lagras hos Upstash, med databasen i EU (Frankfurt). Båda är amerikanska bolag som behandlar uppgifterna för sidans räkning enligt sina databehandlingsavtal. Varje lista sparar högst 200 namn. Dagens lista raderas efter tre dagar, och ett namn på Alla tider raderas tolv månader efter sitt senaste rekord.</p>
         <h3>I din webbläsare</h3>
-        <p>Här sparas ditt bästa resultat, det namn du senast skrev, dina hattar, om du valt lugnt läge och en nyckel som låter dig ta bort ditt eget namn. Det används bara till sådant du själv gör på sidan och skickas inte någonstans utom när du sparar ett resultat. Sidan har ingen statistik, ingen reklam och inga spårningskakor, och typsnitten ligger på sidans egen server.</p>
+        <p>Här sparas ditt bästa resultat, det namn du senast skrev, dina hattar, om du valt lugnt läge, ljud och vibration och en nyckel som låter dig ta bort ditt eget namn. Det används bara till sådant du själv gör på sidan och skickas inte någonstans utom när du sparar ett resultat. Sidan har ingen statistik, ingen reklam och inga spårningskakor, och typsnitten ligger på sidans egen server.</p>
         <h3>Dina rättigheter</h3>
         <p>Du har rätt att få veta vad som sparas om dig, få fel rättat, få uppgifter raderade och invända mot behandlingen. Enklast är att trycka Ta bort på din egen rad eller Anmäl vid ett namn. Du kan också klaga hos Integritetsskyddsmyndigheten, imy.se.</p>
         <div class="btns"><button id="wipe" type="button">Radera mina uppgifter</button></div>
@@ -363,6 +388,7 @@ footer .logo{font-size:26px;margin-right:0}
     <div class="res" id="dRes">0,0 varv</div>
     <p id="dLvl" style="margin:0"></p>
     <p id="dHat" class="msg" style="margin-top:6px"></p>
+    <p id="dPaus" class="msg" style="margin-top:6px" hidden>Dags att landa? Du har kört fem rundor i rad. Vila handen och ögonen en stund.</p>
     <label for="namn">Ditt förnamn</label>
     <input id="namn" name="namn" maxlength="15" autocomplete="given-name" autocapitalize="words" spellcheck="false" required>
     <p class="hint">Topplistan är offentlig. Skriv bara ditt förnamn, inte efternamn: 2–15 bokstäver, ett bindestreck går bra. <button class="linkbtn" id="dPriv" type="button">Om dina uppgifter</button></p>
@@ -373,7 +399,7 @@ footer .logo{font-size:26px;margin-right:0}
       <button id="dShare" type="button">Utmana en kompis</button>
       <button id="dClose" type="button">Stäng</button>
     </div>
-    <input id="dCopy" readonly hidden aria-label="Text att kopiera" style="margin-top:12px">
+    <textarea id="dCopy" rows="4" readonly hidden aria-label="Text att kopiera" style="margin-top:12px"></textarea>
   </form>
 </dialog>
 
@@ -436,6 +462,10 @@ let sp='';for(let i=0;i<10;i++){const r=i%2?8:20,a=-Math.PI/2+i*Math.PI/5;sp+=(i
 $('#star').setAttribute('d',sp+'Z');
 $('#stars').innerHTML=Array.from({length:5},()=>'<use href="#star" fill="#fff3a0" stroke="#1d1222" stroke-width="3" stroke-linejoin="round"/>').join('');
 const starEls=[...document.querySelectorAll('#stars use')];
+$('#pop').innerHTML=Array.from({length:8},()=>'<use href="#star" fill="#fff3a0" stroke="#1d1222" stroke-width="3" stroke-linejoin="round" opacity="0"/>').join('');
+const popEls=[...document.querySelectorAll('#pop use')];
+let popT=-1,popA=0;
+const pop=()=>{popT=0;popA=Math.random()*Math.PI};
 
 // Spiral eyes
 const spiral=(cx,cy,R)=>{let p='';for(let i=0;i<=72;i++){const a=i/72*Math.PI*6,r=R*i/72;p+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)}return p};
@@ -444,7 +474,7 @@ sps[0].setAttribute('d',spiral(245,278,24));sps[1].setAttribute('d',spiral(355,2
 
 const MOUTH={smile:'M258 342 Q300 384 342 342',wave:'M256 354 Q270 338 285 354 T314 354 T344 354',open:'M278 352 Q300 326 322 352 Q300 380 278 352'};
 
-const head=$('#head'),burst=$('#burst'),sway=$('#sway'),ch=$('#ch'),stage=$('#stage');
+const head=$('#head'),hb=$('#hb'),burst=$('#burst'),sway=$('#sway'),ch=$('#ch'),stage=$('#stage');
 const eyesN=$('#eyesN'),eyesS=$('#eyesS'),pupils=[...document.querySelectorAll('.pupil')],mouth=$('#mouth'),tongue=$('#tongue');
 const pctEl=$('#pct'),lvlEl=$('#lvl'),lvldEl=$('#lvld'),fillEl=$('#fill'),rpsEl=$('#rps'),recEl=$('#rec'),lis=[...document.querySelectorAll('#levels li')];
 
@@ -452,12 +482,108 @@ const MAXV=2600,clampV=v=>Math.max(-MAXV,Math.min(MAXV,v));
 let quiet=RM.matches;try{const q=localStorage.getItem('yr-lugnt');if(q!==null)quiet=q==='1'}catch(e){}
 let ang=0,vel=quiet?0:220,d=quiet?0:32,t=0,last=performance.now(),drag=null,calm=0,rec=0,lvlIdx=-1,mouthKey='',bAng=0;
 const quietBtn=$('#quiet');
-const setQuiet=q=>{quiet=q;quietBtn.setAttribute('aria-pressed',q?'true':'false');try{localStorage.setItem('yr-lugnt',q?'1':'0')}catch(e){}};
+
+// ---------- Ljud och vibration ----------
+// Ljudet skapas i webbläsaren med Web Audio, utan ljudfiler. Det startar först när spelaren rör sidan,
+// och en iPhone på ljudlöst förblir tyst. Vibration finns bara i Chrome och liknande på Android.
+// Båda är på från början, utom i lugnt läge, och spelarens eget val sparas.
+const fx=(()=>{
+  const sndBtn=$('#snd'),vibBtn=$('#vib');
+  const canVib=typeof navigator.vibrate==='function';
+  vibBtn.hidden=!canVib;
+  const pref=k=>{try{const v=localStorage.getItem(k);return v===null?null:v==='1'}catch(e){return null}};
+  const save=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
+  let sndPref=pref('yr-ljud'),vibPref=pref('yr-vib');
+  const sndOn=()=>sndPref===null?!quiet:sndPref;
+  const vibOn=()=>canVib&&(vibPref===null?!quiet:vibPref);
+  let ac=null,master,whG,whF,toneO,toneG,lfoG,lastUpd=0,lastTurn=0;
+  const live=()=>ac&&ac.state==='running'&&sndOn();
+
+  function init(){
+    if(ac)return;
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    try{ac=new AC()}catch(e){ac=null;return}
+    master=ac.createGain();master.gain.value=quiet?.2:.42;master.connect(ac.destination);
+    // Sus: brus genom ett bandpassfilter vars frekvens följer farten
+    const len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),data=buf.getChannelData(0);
+    for(let i=0;i<len;i++)data[i]=Math.random()*2-1;
+    const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+    whF=ac.createBiquadFilter();whF.type='bandpass';whF.frequency.value=300;whF.Q.value=1.4;
+    whG=ac.createGain();whG.gain.value=0;
+    src.connect(whF);whF.connect(whG);whG.connect(master);src.start();
+    // Yrseltonen: stiger med mätaren och darrar mer ju yrare det blir
+    toneO=ac.createOscillator();toneO.type='triangle';toneO.frequency.value=200;
+    const lfo=ac.createOscillator();lfo.frequency.value=5.5;
+    lfoG=ac.createGain();lfoG.gain.value=0;lfo.connect(lfoG);lfoG.connect(toneO.frequency);
+    toneG=ac.createGain();toneG.gain.value=0;toneO.connect(toneG);toneG.connect(master);
+    toneO.start();lfo.start();
+  }
+  // Startas bara av händelser som räknas som ett riktigt tryck, så att webbläsaren tillåter ljud
+  function wake(e){
+    if(!sndOn()||document.hidden)return;
+    if(e&&e.type==='pointerdown'&&e.pointerType!=='mouse')return;
+    init();if(ac&&ac.state!=='running')ac.resume().catch(()=>{});
+  }
+  ['pointerdown','pointerup','touchend','keydown'].forEach(ev=>addEventListener(ev,wake,{capture:true,passive:true}));
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){if(ac&&ac.state==='running')ac.suspend().catch(()=>{});if(canVib)try{navigator.vibrate(0)}catch(e){}}
+    else if(ac&&sndOn())ac.resume().catch(()=>{});
+  });
+
+  function blip(f1,f2,dur,type,g,delay=0){
+    if(!live())return;
+    const t0=ac.currentTime+delay+.005,o=ac.createOscillator(),gn=ac.createGain();
+    o.type=type;o.frequency.setValueAtTime(f1,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+    gn.gain.setValueAtTime(.0001,t0);gn.gain.exponentialRampToValueAtTime(g,t0+.012);gn.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(gn);gn.connect(master);o.start(t0);o.stop(t0+dur+.03);
+  }
+  const notes=(fs,step,dur,g)=>fs.forEach((f,i)=>blip(f,f,i===fs.length-1?dur*2:dur,'triangle',g,i*step));
+  function buzz(p){if(vibOn()&&!document.hidden)try{navigator.vibrate(p)}catch(e){}}
+
+  function sync(){
+    sndBtn.setAttribute('aria-pressed',sndOn()?'true':'false');
+    vibBtn.setAttribute('aria-pressed',vibOn()?'true':'false');
+    if(ac&&!sndOn()&&ac.state==='running')ac.suspend().catch(()=>{});
+    if(canVib&&!vibOn())try{navigator.vibrate(0)}catch(e){}
+  }
+  sndBtn.addEventListener('click',()=>{
+    sndPref=!sndOn();save('yr-ljud',sndPref);sync();
+    if(sndPref){init();if(ac)ac.resume().then(()=>blip(660,990,.12,'triangle',.25)).catch(()=>{})}
+  });
+  vibBtn.addEventListener('click',()=>{vibPref=!vibOn();save('yr-vib',vibPref);sync();buzz(30)});
+
+  return {
+    sync,
+    reset(){sndPref=null;vibPref=null;sync()},
+    // Varje bildruta: farten 0–1 styr suset, yrseln 0–1 styr tonen
+    frame(speed,k){
+      if(!live())return;
+      const now=ac.currentTime;if(now-lastUpd<.03)return;lastUpd=now;
+      master.gain.setTargetAtTime(quiet?.2:.42,now,.1);
+      whG.gain.setTargetAtTime(Math.pow(Math.min(1,speed*1.3),1.5)*.5,now,.05);
+      whF.frequency.setTargetAtTime(300+2200*speed,now,.05);
+      const z=Math.max(0,(k-.15)/.85);
+      toneG.gain.setTargetAtTime(z*z*.09,now,.15);
+      toneO.frequency.setTargetAtTime(200+600*k,now,.15);
+      lfoG.gain.setTargetAtTime(k*k*30,now,.2);
+    },
+    // Ett pling och ett litet tick per varv, högst åtta gånger i sekunden
+    turn(){const n=performance.now();if(n-lastTurn<125)return;lastTurn=n;blip(1320,1760,.07,'sine',.12);buzz(10)},
+    level(i){const b=[0,523,587,659,784][i]||523;notes([b,b*1.26,b*1.5],.08,.13,.2);buzz(i>=4?[60,40,60]:25)},
+    hat(){notes([523,659,784,1047],.09,.12,.22);buzz([30,40,30,40,90])},
+    count(){blip(440,440,.12,'square',.07);buzz(20)},
+    go(){blip(880,880,.28,'square',.08);buzz(60)},
+    tick(){blip(660,660,.08,'square',.05);buzz(12)},
+    end(best){if(best)notes([523,659,784,1047],.08,.12,.2);else blip(784,330,.4,'triangle',.2);buzz(80)}
+  };
+})();
+
+const setQuiet=q=>{quiet=q;quietBtn.setAttribute('aria-pressed',q?'true':'false');try{localStorage.setItem('yr-lugnt',q?'1':'0')}catch(e){}fx.sync()};
 setQuiet(quiet);
 quietBtn.addEventListener('click',()=>setQuiet(!quiet));
 try{rec=parseFloat(localStorage.getItem('yr-basta'))||0}catch(e){}
 recEl.textContent=fmt(rec);
-let round=null,pend=0;
+let round=null,pend=0,spun=0,bounce=0,bt=9,streak=0,lastEnd=0;
 const busy=()=>round&&round.phase!=='done';
 
 const centre=()=>{const p=ch.createSVGPoint();p.x=300;p.y=300;return p.matrixTransform(ch.getScreenCTM())};
@@ -472,7 +598,8 @@ stage.addEventListener('pointermove',e=>{
   ang+=deg;pend+=Math.abs(deg);vel=clampV(vel*.55+(deg/dt)*.45);
   drag.a=a;drag.time=now;
 });
-const up=()=>{drag=null};
+// Släpper man ett snabbt snurr studsar huvudet till
+const up=()=>{if(drag&&!quiet&&Math.abs(vel)>300){bounce=.03+Math.min(1,Math.abs(vel)/MAXV)*.07;bt=0}drag=null};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 stage.addEventListener('keydown',e=>{
   if(busy())return;
@@ -498,6 +625,9 @@ const LOCK=['#go','#spin','#back','#calm','#again'];
 const store={get(k,f){try{const v=localStorage.getItem(k);return v===null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const todayStr=()=>new Date().toLocaleDateString('sv-SE');
 let online=false,last$=null,myKeys=store.get('yr-nycklar',{}),lastName='';
+// Topplistan sparas 30 sekunder i Vercels cache. Det spelaren själv sparar eller tar bort
+// läggs därför in här direkt, så att listan inte ser gammal ut för den som just snurrat.
+const mine=new Map(),gone=new Set();
 namn.value=store.get('yr-namn','');
 
 // Same rules as the server: one first name, Latin letters, an optional hyphen, 2-15 characters
@@ -518,18 +648,23 @@ function startRound(){
   if(dlg.open)dlg.close();
   $('#snurra').scrollIntoView({behavior:quiet?'auto':'smooth',block:'start'});
   vel=0;calm=0;
+  if(performance.now()-lastEnd>180000)streak=0;
   round={phase:'cd',t0:performance.now(),rev:0,token:null,mot:chal?{...chal}:null,nya:[]};
   const r=round;
   if(online)r.tokenP=fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'start'})}).then(x=>x.ok?x.json():null).then(j=>j&&j.token).catch(()=>null);
   lock(true);hud.hidden=false;countEl.hidden=false;countEl.textContent='3';
   hudT.textContent='10,0 s';hudV.textContent=round.mot?`0,0 av ${fmt(round.mot.varv)} varv`:'0,0 varv';
   live.textContent='Rekordrundan startar. Dra runt huvudet så fort du kan i 10 sekunder.';
+  fx.count();
   stage.focus({preventScroll:true});
 }
 function finish(){
   round.phase='done';round.rev=Math.floor(round.rev*10)/10;
   lock(false);hud.hidden=true;countEl.hidden=true;
   const v=round.rev;
+  streak++;lastEnd=performance.now();
+  $('#dPaus').hidden=streak%5!==0;
+  const best=v>rec;
   if(v>rec){rec=v;recEl.textContent=fmt(rec);store.set('yr-basta',rec)}
   live.textContent=`Rundan är slut: ${fmt(v)} varv.`;
   $('#dRes').textContent=fmt(v)+' varv';
@@ -543,6 +678,7 @@ function finish(){
     else if(diff===0)lvlTxt='Oavgjort! '+lvlTxt;
     else lvlTxt=`${who} vann med ${fmt(-diff)} varv. Försök igen! `+lvlTxt}
   $('#dLvl').textContent=lvlTxt;
+  if(round.nya.length)fx.hat();else fx.end(best);
   $('#dHat').textContent=round.nya.map(h=>`Ny hatt: ${h.namn}!`).join(' ')+(round.nya.length?` ${round.nya[round.nya.length-1].namn} sitter redan på.`:'');
   dMsg.textContent='';dCopy.hidden=true;$('#dSave').disabled=v<=0;$('#dSave').textContent='Spara i topplistan';
   if(v<=0)dMsg.textContent='Inga varv den här gången. Dra runt huvudet nästa runda!';
@@ -568,6 +704,7 @@ form.addEventListener('submit',async e=>{
       const j=await res.json().catch(()=>({}));
       if(!res.ok)throw new Error(j.fel||'Det gick inte att spara.');
       if(j.nyckel){myKeys[j.key]=j.nyckel;store.set('yr-nycklar',myKeys)}
+      if(j.forbattrad){gone.delete(j.key);const o=mine.get(j.key);if(!o||o.varv<round.rev)mine.set(j.key,{namn:j.namn,key:j.key,varv:round.rev,datum:todayStr()})}
       round.saved=true;btn.textContent='Sparat';
       dMsg.textContent=j.forbattrad?`${j.namn} ligger på plats ${j.platsIdag||'–'} idag och plats ${j.platsAlla||'–'} av alla tider.`:`${j.namn} har redan ${fmt(j.bastaIdag)} varv idag, så listan ändras inte. Snurra igen!`;
       await loadBoards();
@@ -612,10 +749,12 @@ $('#dShare').addEventListener('click',async()=>{
   const c=checkName(namn.value||store.get('yr-namn',''));
   const who=c.fel?'':c.namn;
   const url=`${BASE}#utmaning-${Math.round(v*10)}${who?'-'+encName(who):''}`;
-  const text=`${who||'Jag'} snurrade ${fmt(v)} varv på 10 sekunder och blev yr i bollen. Kan du slå det?`;
+  // En kort rad med emojier, som Wordle: syns i alla chattappar även när förhandsbilden inte gör det
+  const n=Math.max(1,Math.min(5,Math.ceil(v/72*5)));
+  const text=`Yr i bollen 😵‍💫 ${fmt(v)} varv på 10 sekunder\n${'🟪'.repeat(n)}${'⬜'.repeat(5-n)}\nKan du slå det?`;
   try{if(navigator.share){await navigator.share({title:'Yr i bollen',text,url});return}}catch(e){if(e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(text+' '+url);dMsg.textContent='Länken är kopierad. Skicka den till en kompis!';return}catch(e){}
-  dCopy.value=text+' '+url;dCopy.hidden=false;dCopy.select();dMsg.textContent='Kopiera länken här under och skicka den.';
+  try{await navigator.clipboard.writeText(text+'\n'+url);dMsg.textContent='Länken är kopierad. Skicka den till en kompis!';return}catch(e){}
+  dCopy.value=text+'\n'+url;dCopy.hidden=false;dCopy.select();dMsg.textContent='Kopiera länken här under och skicka den.';
 });
 
 // ---------- Hattar ----------
@@ -641,7 +780,7 @@ function unlock(id,queue){
   if(hats.har.includes(id))return false;
   const h=HATS.find(x=>x.id===id);hats.har.push(id);wear(id);
   if(queue)queue.push(h);
-  else{$('#toastT').textContent=`Ny hatt: ${h.namn}!`;toast.hidden=false;clearTimeout(toastTm);toastTm=setTimeout(()=>{toast.hidden=true},6000)}
+  else{fx.hat();$('#toastT').textContent=`Ny hatt: ${h.namn}!`;toast.hidden=false;clearTimeout(toastTm);toastTm=setTimeout(()=>{toast.hidden=true},6000)}
   return true;
 }
 function renderHats(){
@@ -676,13 +815,20 @@ function renderLocal(){
   list.forEach(x=>{if(!best[x.key]||best[x.key].varv<x.varv)best[x.key]=x});
   render(list.filter(x=>x.datum===todayStr()).slice(0,10),Object.values(best).sort((a,b)=>b.varv-a.varv).slice(0,10));
 }
+function fresh(j){
+  const idag=j.idag.filter(e=>!gone.has(e.key)),alla=j.alla.filter(e=>!gone.has(e.key));
+  const up=(l,x)=>{const o=l.find(e=>e.key===x.key);if(!o)l.push(x);else if(o.varv<x.varv)Object.assign(o,x)};
+  mine.forEach(m=>{if(m.datum===(j.dag||todayStr()))up(idag,{namn:m.namn,key:m.key,varv:m.varv});up(alla,{...m})});
+  const top=l=>l.sort((a,b)=>b.varv-a.varv).slice(0,10);
+  return [top(idag),top(alla)];
+}
 async function loadBoards(){
   try{
     const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),4000);
     const res=await fetch(API,{signal:ac.signal,cache:'no-store'});clearTimeout(tm);
     const j=res.ok?await res.json():null;
     if(!j||!Array.isArray(j.idag))throw new Error('ingen server');
-    online=true;render(j.idag,j.alla);
+    online=true;render(...fresh(j));
     modeEl.textContent='Listan är gemensam för alla som snurrar på yr.nu.';
   }catch(e){
     online=false;renderLocal();
@@ -699,7 +845,7 @@ $('#topplistan').addEventListener('click',async e=>{
     const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await res.json().catch(()=>({}));
     if(!res.ok)throw new Error(j.fel||'Det gick inte.');
-    if(body.typ==='ta-bort'){delete myKeys[key];store.set('yr-nycklar',myKeys);await loadBoards()}
+    if(body.typ==='ta-bort'){delete myKeys[key];store.set('yr-nycklar',myKeys);mine.delete(key);gone.add(key);await loadBoards()}
     else{b.textContent='Anmäld';b.setAttribute('aria-label','Anmäld')}
   }catch(err){b.disabled=false;modeEl.textContent=err.message}
 });
@@ -716,10 +862,11 @@ $('#wipe').addEventListener('click',async()=>{
   clearTimeout(wipeArmed);wipeArmed=0;btn.disabled=true;msg.textContent='Raderar …';
   let fail=0;
   if(online)for(const [key,nyckel] of Object.entries(myKeys)){
-    try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'ta-bort',namn:key,nyckel})});if(!r.ok&&r.status!==403)fail++}catch(e){fail++}
+    try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'ta-bort',namn:key,nyckel})});if(r.ok)gone.add(key);else if(r.status!==403)fail++}catch(e){fail++}
   }
-  vel=0;d=0;myKeys={};rec=0;recEl.textContent=fmt(0);namn.value='';lastName='';hats={har:[],pa:null};wear(null);setQuiet(RM.matches);
-  ['yr-basta','yr-namn','yr-hattar','yr-nycklar','yr-lista','yr-lugnt','yr-rekord'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  vel=0;d=0;myKeys={};mine.clear();rec=0;recEl.textContent=fmt(0);namn.value='';lastName='';hats={har:[],pa:null};wear(null);setQuiet(RM.matches);
+  ['yr-basta','yr-namn','yr-hattar','yr-nycklar','yr-lista','yr-lugnt','yr-ljud','yr-vib','yr-rekord'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  fx.reset();
   await loadBoards();
   btn.disabled=false;btn.textContent='Radera mina uppgifter';
   msg.textContent=fail?'Det som fanns i webbläsaren är raderat, men alla namn i topplistan gick inte att nå. Tryck Anmäl vid dem så tas de bort.':'Klart. Allt som sparats här är raderat, och dina namn är borttagna ur topplistan.';
@@ -728,14 +875,16 @@ function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
   if(drag){if(now-drag.time>60)vel*=Math.exp(-dt*8)}
   else{vel*=Math.exp(-dt*(calm?4:.55));ang+=vel*dt}
-  if(round&&round.phase==='cd'){vel=0;if(now-round.t0>=3000){round.phase='run';round.t1=now;countEl.textContent='Kör!';setTimeout(()=>{if(round&&round.phase==='run')countEl.hidden=true},700)}else countEl.textContent=String(3-Math.floor((now-round.t0)/1000))}
+  if(round&&round.phase==='cd'){vel=0;if(now-round.t0>=3000){round.phase='run';round.t1=now;round.sec=10;countEl.textContent='Kör!';fx.go();setTimeout(()=>{if(round&&round.phase==='run')countEl.hidden=true},700)}else{const c=String(3-Math.floor((now-round.t0)/1000));if(countEl.textContent!==c){countEl.textContent=c;fx.count()}}}
   else if(round&&round.phase==='run'){
     // Count what the player spins, never faster than the game's own speed cap
     const fd=drag?pend:Math.abs(vel*dt);round.rev+=Math.min(fd,MAXV*dt)/360;
     const left=Math.max(0,10-(now-round.t1)/1000);
+    const sec=Math.ceil(left);if(sec<round.sec){round.sec=sec;if(sec>=1&&sec<=3)fx.tick()}
     hudT.textContent=fmt(left)+' s';hudV.textContent=round.mot?`${fmt(round.rev)} av ${fmt(round.mot.varv)} varv`:fmt(round.rev)+' varv';
     if(left<=0)finish();
   }
+  spun+=drag?pend:Math.abs(vel*dt);if(spun>=360){spun%=360;fx.turn()}
   pend=0;
   ang%=360;
   const rps=Math.abs(vel)/360;
@@ -745,8 +894,18 @@ function frame(now){
   if(d>=40&&!hats.har.includes('mossa'))unlock('mossa',busy()?round.nya:null);
   if(d>=80&&!hats.har.includes('propeller'))unlock('propeller',busy()?round.nya:null);
   if(hats.pa==='propeller')blades.setAttribute('transform',still?'':`translate(300 0) scale(${Math.cos(t*14).toFixed(2)} 1) translate(-300 0)`);
-  // Background turns slowly and never faster than 30 deg/s, so its stripes pass a point well under 3 times a second
-  if(!still)bAng+=Math.max(-30,Math.min(30,6-vel*.08))*dt;
+  // Background always turns the same way and never faster than 30 deg/s: 14 stripe pairs then pass a point
+  // at most 1.2 times a second, well under WCAG's 3, and a pattern that never reverses is the safer kind
+  if(!still)bAng+=Math.min(30,6+Math.abs(vel)*.08)*dt;
+
+  // The head flattens a little at speed and bounces when let go; never in calm mode
+  bt+=dt;
+  const sq=still?0:Math.min(1,Math.abs(vel)/MAXV)*.07,bo=still||bt>2?0:bounce*Math.exp(-bt*5)*Math.sin(bt*22);
+  hb.setAttribute('transform',sq||bo?`translate(300 432) scale(${(1+sq+bo).toFixed(3)} ${(1-sq*.8-bo).toFixed(3)}) translate(-300 -432)`:'');
+  if(popT>=0){popT+=dt;const p=Math.min(1,popT/.8),e=1-Math.pow(1-p,3);
+    popEls.forEach((s,i)=>{const a=popA+i*Math.PI/4,r=150+140*e;s.setAttribute('transform',`translate(${(300+r*Math.cos(a)).toFixed(1)} ${(300+r*Math.sin(a)).toFixed(1)}) scale(${(.7-.3*p).toFixed(2)}) rotate(${(p*200).toFixed(0)})`);s.setAttribute('opacity',(1-p*p).toFixed(2))});
+    if(p>=1){popT=-1;popEls.forEach(s=>s.setAttribute('opacity','0'))}}
+  fx.frame(Math.min(1,Math.abs(vel)/MAXV),k);
 
   head.setAttribute('transform',`rotate(${ang.toFixed(2)} 300 300)`);
   burst.setAttribute('transform',`rotate(${bAng.toFixed(2)})`);
@@ -773,7 +932,7 @@ function frame(now){
   fillEl.style.width=d.toFixed(1)+'%';
   const r=fmt(rps);if(rpsEl.textContent!==r)rpsEl.textContent=r;
   let li=0;LEVELS.forEach((l,i)=>{if(d>=l.min)li=i});
-  if(li!==lvlIdx){lvlIdx=li;lvlEl.textContent=LEVELS[li].name;lvldEl.textContent=LEVELS[li].d;lis.forEach((x,i)=>x.classList.toggle('on',i===li))}
+  if(li!==lvlIdx){if(li>lvlIdx&&lvlIdx>=0){fx.level(li);if(!still){pop();bounce=.06;bt=0}}lvlIdx=li;lvlEl.textContent=LEVELS[li].name;lvldEl.textContent=LEVELS[li].d;lis.forEach((x,i)=>x.classList.toggle('on',i===li))}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

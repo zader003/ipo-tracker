@@ -115,7 +115,7 @@ async function takt(req) {
     ['SET', K.timme(timme), '0', 'EX', '3700', 'NX'],
     ['INCR', K.timme(timme)],
   ]);
-  if (n > PER_MINUT) return fel('Lugn i stormen! Vänta en minut och försök igen.', 429);
+  if (n > PER_MINUT) return fel('Sakta i backarna! Vänta en minut och försök igen.', 429);
   if (total > PER_TIMME) return fel('Topplistan tar en kort paus. Försök igen senare.', 503);
   return null;
 }
@@ -133,9 +133,11 @@ async function lista(key, withDate) {
   return rows.map((x, i) => ({ namn: namn[i] || x.key, key: x.key, varv: x.varv, ...(withDate ? { datum: dat[i] || '' } : {}) }));
 }
 
+// Listan sparas 30 sekunder i Vercels cache, så att de flesta besök inte kostar något i databasen.
+// Sidan lägger själv in det spelaren just sparat eller tagit bort.
 async function hamta() {
   const [idag, alla] = await Promise.all([lista(K.dag(datum()), false), lista(K.alla, true)]);
-  return json({ dag: datum(), idag, alla }, 200, { 'Cache-Control': 'public, s-maxage=5, stale-while-revalidate=30' });
+  return json({ dag: datum(), idag, alla }, 200, { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=30' });
 }
 
 async function start() {

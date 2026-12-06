@@ -5,11 +5,16 @@ En lekfull sida där man snurrar ett huvud tills man blir yr i bollen. Har en re
 - `index.html` – hela sidan. Fungerar på egen hand; utan server visas en topplista som bara finns på den egna enheten.
 - `api/topplista.js` – Vercel-funktion som sparar topplistan i Upstash Redis.
 - `fonts/` – typsnitten Shrikhand och Nunito (SIL Open Font License). De ligger här så att inga besökare skickas till Google.
+- `dela.png` – bilden som chattappar visar när någon delar en länk till yr.nu (1200 × 630, 145 kB).
+- `favicon.svg` – ikonen i webbläsarens flik.
 - `GDPR.md` – förteckning över vad som behandlas och vad ägaren behöver göra.
 
 Fler funktioner:
 
 - **Utmaningslänk.** Efter en runda skapar knappen *Utmana en kompis* en länk som `https://yr.nu/#utmaning-166-G100f6ran` (16,6 varv, namnet Göran). Den som öppnar länken får en utmaning högst upp och ser efter rundan om hen vann. Länken behöver ingen server.
+- **Ljud och vibration.** Ljudet skapas i webbläsaren (inga ljudfiler): ett sus som följer farten, en ton som stiger med yrseln, ett pling per varv och små melodier vid ny nivå och ny hatt. Det startar först när spelaren rör sidan, och en iPhone på ljudlöst förblir tyst. Vibration finns bara i Chrome och liknande på Android; på iPhone visas ingen vibrationsknapp. Båda är på från början utom i lugnt läge, och spelarens val sparas.
+- **Delning.** Utmaningslänken skickas med en kort rad med emojier som visar resultatet, ungefär som Wordle. Sidan har Open Graph-taggar, så WhatsApp, Snapchat, iMessage och andra visar `dela.png` som förhandsbild. Bilden visar inget namn eller resultat.
+- **Paus.** Efter fem rundor i rad föreslår sidan en paus.
 - **Hattar.** Sex hattar låses upp av bedrifter (Mössan vid 40 % yrsel, Kepsen efter första rundan, Propellern vid 80 % yrsel, Partyhatten vid 30 varv, Kronan vid 50 varv och Cylindern när man slår en kompis utmaning). De sparas bara i spelarens webbläsare.
 
 ## Lägga ut sidan på yr.nu
@@ -23,7 +28,9 @@ Fler funktioner:
 4. **Domänen.** Settings → Domains → lägg till `yr.nu` och `www.yr.nu`. Vercel visar vilka DNS-poster som ska in hos registraren för yr.nu (normalt en A-post för `yr.nu` och en CNAME för `www`).
 5. **Testa.** Öppna yr.nu, kör en rekordrunda och spara. Under topplistan ska det stå "Listan är gemensam för alla som snurrar på yr.nu".
 
-Vercels gratisplan (Hobby) är för icke-kommersiellt bruk. Upstash gratisplan räcker gott för tusentals rundor per dag.
+Vercels gratisplan (Hobby) är för icke-kommersiellt bruk. Upstash gratisplan räcker gott för tusentals rundor per dag. Topplistan sparas 30 sekunder i Vercels cache, så att de flesta besök inte kostar något i databasen; sidan lägger själv in det spelaren just sparat eller tagit bort.
+
+Förhandsbilden pekar på `https://yr.nu/dela.png`. Ligger sidan på en annan adress, byt `og:url` och `og:image` i `index.html`.
 
 ## Moderera topplistan
 
@@ -55,4 +62,4 @@ Den som verkligen vill fuska kan fortfarande skicka in ett påhittat resultat un
 
 ## Vad som sparas
 
-Förnamn, antal varv och datum. Varje lista behåller de 200 bästa namnen, dagslistor raderas efter tre dagar och namn på Alla tider raderas tolv månader efter sitt senaste rekord. Städningen körs högst en gång per dygn, när någon sparar ett resultat. Inga IP-adresser sparas. I spelarens webbläsare sparas bästa runda, senaste namnet, hattar, lugnt läge och en nyckel som låter spelaren ta bort sitt eget namn. Knappen *Radera mina uppgifter* tömmer allt det och tar bort spelarens egna namn ur topplistan. Se `GDPR.md` för resten, och fyll i ditt namn och din kontaktadress där det står `FYLL I` i `index.html`.
+Förnamn, antal varv och datum. Varje lista behåller de 200 bästa namnen, dagslistor raderas efter tre dagar och namn på Alla tider raderas tolv månader efter sitt senaste rekord. Städningen körs högst en gång per dygn, när någon sparar ett resultat. Inga IP-adresser sparas. I spelarens webbläsare sparas bästa runda, senaste namnet, hattar, lugnt läge, ljud och vibration och en nyckel som låter spelaren ta bort sitt eget namn. Knappen *Radera mina uppgifter* tömmer allt det och tar bort spelarens egna namn ur topplistan. Se `GDPR.md` för resten, och fyll i ditt namn och din kontaktadress där det står `FYLL I` i `index.html`.
