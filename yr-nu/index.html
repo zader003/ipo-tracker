@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yr i bollen</title>
+<meta name="description" content="yr.nu – ta tag i huvudet och snurra tills du blir yr i bollen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a toy and a playful one-page site for the Swedish word "yr"
+   IDEA a fairground spinning ride: sunburst canvas, striped tee, a ball-head you spin yourself
+   PICTURE a big head on shoulders that spins when dragged; eyes turn to spirals and stars circle as dizziness rises
+   COLOUR sunflower yellow ground, hot pink head and band, sea cyan tee and meter; night is deep plum
+   TYPE Shrikhand for the fairground lettering + Nunito for text
+   LAYOUT laptop: stage left, title + meter + scale right; phone: title, stage, controls */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd23f,#1c1030);
+--ink:light-dark(#1d1222,#fff1cc);
+--soft:light-dark(#4d3a26,#d9cbe8);
+--card:light-dark(#fff2bd,#2a1a47);
+--b1:light-dark(#ffdc5e,#24143d);
+--b2:light-dark(#ffc21f,#301b52);
+--band:light-dark(#ff4f8b,#3a1433);
+--hot:#ff4f8b;--sea:#16a9bd;--seaL:#86dde8;
+--head:#ff6b98;--headD:#db3a71;--headL:#ffb3cb}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo{font-family:Shrikhand,Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:18px;padding-bottom:0}
+.logo{font-size:30px;text-decoration:none;margin-right:auto}
+nav a:not(.logo){font-weight:800;text-decoration:none;padding:10px 2px;border-bottom:3px solid transparent}
+nav a:not(.logo):hover,nav a:not(.logo):focus-visible{border-color:var(--hot)}
+.hero{display:grid;gap:clamp(20px,3vw,44px);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"stage title" "stage ctrl" "scale scale";align-items:start;padding-top:20px}
+.ttl{grid-area:title}
+.ctrl{grid-area:ctrl}
+#stage{grid-area:stage;align-self:stretch;position:relative;min-height:clamp(380px,60vh,560px);border-radius:28px;overflow:hidden;border:3px solid var(--ink);touch-action:none;cursor:grab;outline:none}
+#stage:active{cursor:grabbing}
+#stage:focus-visible{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--hot)}
+#stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ch{overflow:visible}
+h1{font-size:clamp(52px,7vw,92px);display:inline-block}
+h1 .w{display:inline-block;white-space:nowrap}
+h1 .l{display:inline-block}
+.lead{font-size:18px;max-width:34em;margin:14px 0 0}
+.meter{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:18px 20px}
+.mtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.big{font:400 clamp(40px,5vw,56px)/1 Shrikhand,Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#lvl{font-weight:800;font-size:20px}
+.bar{height:22px;border:3px solid var(--ink);border-radius:99px;margin:12px 0 10px;overflow:hidden;background:var(--bg)}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--sea) 0 12px,var(--seaL) 12px 24px);border-right:3px solid var(--ink)}
+#lvld{margin:0;color:var(--soft);min-height:3.1em}
+.stats{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px;font-size:15px}
+.stats b{font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
+button{font:800 17px/1 Nunito,system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:99px;border:3px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .12s}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:4px solid var(--hot);outline-offset:3px}
+.go{background:var(--hot);color:#1d1222;font-size:20px}
+#levels{grid-area:scale;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#levels li{padding:12px 14px;border-radius:18px;border:3px solid color-mix(in srgb,var(--ink) 25%,transparent);font-size:15px;line-height:1.45}
+#levels li strong{display:block;font-size:17px}
+#levels li b{display:block;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--soft)}
+#levels li.on{background:var(--card);border-color:var(--ink)}
+#levels li.on b{color:var(--ink)}
+.word{background:var(--band)}
+.word h2,.things h2,.cta h2{font-size:clamp(34px,4.4vw,52px);text-wrap:balance}
+.word .intro{max-width:40em;margin:12px 0 28px}
+.dict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0}
+.dict div{background:var(--bg);border:3px solid var(--ink);border-radius:20px;padding:16px 18px}
+.dict dt{font:400 30px/1.1 Shrikhand,Georgia,serif}
+.dict dt small{font:700 14px Nunito,system-ui,sans-serif;color:var(--soft);margin-left:8px}
+.dict dd{margin:6px 0 0}
+.dict q{font-style:italic}
+.things .intro{margin:12px 0 26px;max-width:40em}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:26px}
+.card p{margin:0;flex:1}
+.card button{align-self:flex-start;margin-top:6px}
+.cta{background:var(--ink);color:var(--bg)}
+.cta .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}
+.cta p{margin:8px 0 0;font-size:18px}
+.cta button{background:var(--hot);color:#1d1222;border-color:var(--bg);font-size:20px}
+footer{background:var(--ink);color:var(--bg);border-top:2px solid color-mix(in srgb,var(--bg) 25%,transparent);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
+footer .logo{font-size:26px;margin-right:0}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "stage" "ctrl" "scale"}#levels{grid-template-columns:minmax(0,1fr)}#levels li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 10px;padding:8px 12px}#levels li b{padding-top:2px}#stage{min-height:clamp(340px,58vh,520px)}.dict,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.dict,.cards{grid-template-columns:minmax(0,1fr)}nav{gap:4px 16px}nav a:not(.logo){font-size:15px}.lead{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0;padding-top:0">
+  <nav class="wrap" aria-label="Huvudmeny">
+    <a class="logo" href="#snurra">yr.nu</a>
+    <a href="#snurra">Snurra</a>
+    <a href="#ordet">Ordet</a>
+    <a href="#saker">Mer yrsel</a>
+  </nav>
+</header>
+
+<main>
+<section class="band" id="snurra" style="padding-top:8px">
+  <div class="wrap hero">
+    <div class="ttl">
+      <h1 id="h1" aria-label="Yr i bollen">Yr i bollen</h1>
+      <p class="lead">Ta tag i huvudet och snurra. Ju fortare det går, desto yrare blir det. Släpp, så hämtar det sig långsamt.</p>
+    </div>
+
+    <div id="stage" tabindex="0" role="img" aria-label="Ett runt huvud på ett randigt par axlar. Dra runt huvudet för att snurra det, eller använd piltangenterna.">
+      <svg id="bg" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect x="-900" y="-900" width="1800" height="1800" fill="var(--b1)"/>
+        <g id="burst"></g>
+      </svg>
+      <svg id="ch" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <pattern id="tee" width="40" height="44" patternUnits="userSpaceOnUse"><rect width="40" height="44" fill="var(--sea)"/><rect y="22" width="40" height="22" fill="var(--seaL)"/></pattern>
+          <clipPath id="hc"><circle cx="300" cy="300" r="140"/></clipPath>
+          <path id="star" d=""/>
+        </defs>
+        <g id="sway">
+          <path d="M140 1400 L140 575 C140 480 210 432 300 432 C390 432 460 480 460 575 L460 1400 Z" fill="url(#tee)" stroke="var(--ink)" stroke-width="6"/>
+          <path d="M140 575 C140 520 160 488 196 466 L196 1400 L140 1400 Z" fill="#000" opacity=".12"/>
+          <ellipse cx="305" cy="446" rx="112" ry="20" fill="#000" opacity=".2"/>
+          <circle cx="300" cy="300" r="140" fill="var(--headD)"/>
+          <circle cx="282" cy="282" r="134" fill="var(--head)" clip-path="url(#hc)"/>
+          <ellipse cx="236" cy="214" rx="46" ry="26" fill="var(--headL)" opacity=".75" transform="rotate(-35 236 214)"/>
+          <g id="head">
+            <path d="M300 162 C284 118 342 104 334 138 C328 160 298 152 308 132" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>
+            <ellipse cx="222" cy="334" rx="24" ry="14" fill="var(--headD)" opacity=".55"/>
+            <ellipse cx="378" cy="334" rx="24" ry="14" fill="var(--headD)" opacity=".55"/>
+            <circle cx="245" cy="278" r="34" fill="#fff" stroke="var(--ink)" stroke-width="5"/>
+            <circle cx="355" cy="278" r="34" fill="#fff" stroke="var(--ink)" stroke-width="5"/>
+            <g id="eyesN">
+              <g class="pupil"><circle cx="245" cy="280" r="14" fill="#1d1222"/><circle cx="250" cy="274" r="4.5" fill="#fff"/></g>
+              <g class="pupil"><circle cx="355" cy="280" r="14" fill="#1d1222"/><circle cx="360" cy="274" r="4.5" fill="#fff"/></g>
+            </g>
+            <g id="eyesS" style="display:none">
+              <path class="sp" fill="none" stroke="#1d1222" stroke-width="5" stroke-linecap="round"/>
+              <path class="sp" fill="none" stroke="#1d1222" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <path d="M296 302 Q300 318 308 312" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+            <path id="tongue" d="M286 372 Q300 410 314 372 Z" fill="#ff8a7a" stroke="var(--ink)" stroke-width="4" style="display:none"/>
+            <path id="mouth" d="" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <g id="stars"></g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="ctrl">
+      <div class="meter" role="group" aria-label="Yrselmätare">
+        <div class="mtop"><span class="big" id="pct">0 %</span><span id="lvl">Klar i knoppen</span></div>
+        <div class="bar"><i id="fill"></i></div>
+        <p id="lvld">Allt står still. Tråkigt, men tryggt.</p>
+        <div class="stats"><span>Fart <b id="rps">0,0</b> varv/s</span><span>Ditt rekord <b id="rec">0,0</b> varv/s</span></div>
+      </div>
+      <div class="btns">
+        <button class="go" id="spin" type="button">Snurra!</button>
+        <button id="back" type="button">Åt andra hållet</button>
+        <button id="calm" type="button">Lugna ner</button>
+      </div>
+    </div>
+    <ol id="levels" aria-label="Yrselskalan"></ol>
+  </div>
+</section>
+
+<section class="band word" id="ordet">
+  <div class="wrap">
+    <h2>Ett litet ord som snurrar</h2>
+    <p class="intro">Yr är ett av de kortaste orden i svenskan och ett av de roligaste. Det beskriver känslan när huvudet inte riktigt hänger med resten av kroppen.</p>
+    <dl class="dict" id="dict"></dl>
+  </div>
+</section>
+
+<section class="band things" id="saker">
+  <div class="wrap">
+    <h2>Saker som gör en yr</h2>
+    <p class="intro">Tryck på en knapp, så får huvudet där uppe känna på samma sak.</p>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="band cta">
+  <div class="wrap">
+    <div>
+      <h2>Fortfarande klar i knoppen?</h2>
+      <p>Det går att ändra på.</p>
+    </div>
+    <button id="again" type="button">Upp och snurra</button>
+  </div>
+</section>
+</main>
+
+<footer class="band" style="padding-block:28px">
+  <div class="wrap">
+    <span class="logo">yr.nu</span>
+    <span>Ingen väderprognos här, bara yrsel.</span>
+    <span>Ditt snurrekord sparas bara i din egen webbläsare.</span>
+    <span>© 2026 yr.nu</span>
+  </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const fmt=x=>x.toLocaleString('sv-SE',{minimumFractionDigits:1,maximumFractionDigits:1});
+
+const LEVELS=[
+  {min:0,name:'Klar i knoppen',d:'Allt står still. Tråkigt, men tryggt.'},
+  {min:20,name:'Lite snurrig',d:'Som när man reser sig för fort från soffan.'},
+  {min:40,name:'Yr i mössan',d:'Världen börjar gunga. Ögonen har slutat samarbeta.'},
+  {min:60,name:'Yr i bollen',d:'Stjärnorna har kommit fram. Dags att sätta sig ner.'},
+  {min:80,name:'Helt yr',d:'Ingen vet längre var upp är. Tungan hänger ute.'}
+];
+const DICT=[
+  ['yr','adjektiv','Snurrig och omtöcknad, eller uppsluppen och vild.','Jag blev alldeles yr i bollen.'],
+  ['yrsel','substantiv','Känslan av att allt snurrar runt en.',''],
+  ['yrvaken','adjektiv','Nyss vaken och inte riktigt med ännu.',''],
+  ['yra','verb','Prata osammanhängande, som i feberyra. Eller virvla runt.',''],
+  ['yrhätta','substantiv','En yster och lite tanklös person som far fram.',''],
+  ['nu','adverb','Just nu, i detta ögonblick. Alltså yr, nu.','']
+];
+const THINGS=[
+  ['Karusellen','Tre varv till och du ångrar dig.',900],
+  ['Kontorsstolen','Den klassiska sporten när chefen har gått hem.',600],
+  ['Piruetten','Snyggt i början, sämre mot slutet.',720],
+  ['Förälskelse','Smyger sig på och släpper aldrig riktigt.',420],
+  ['Ett för stort kalkylark','Kolumn AZ och inget slut i sikte.',330],
+  ['Att resa sig för fort','Två sekunder av ingenting.',250]
+];
+
+$('#levels').innerHTML=LEVELS.map((l,i)=>`<li><b>${l.min}–${i<4?LEVELS[i+1].min-1:100} %</b><span><strong>${l.name}</strong>${l.d}</span></li>`).join('');
+$('#dict').innerHTML=DICT.map(([w,c,t,q])=>`<div><dt>${w}<small>${c}</small></dt><dd>${t}${q?` <q>${q}</q>`:''}</dd></div>`).join('');
+$('#cards').innerHTML=THINGS.map(([h,p,v])=>`<div class="card"><h3>${h}</h3><p>${p}</p><button type="button" data-v="${v}">Snurra så här, ${fmt(v/360)} varv/s</button></div>`).join('');
+
+// Title letters, so they can wobble
+const h1=$('#h1');
+h1.innerHTML='<span aria-hidden="true">'+h1.textContent.split(' ').map(w=>'<span class="w">'+[...w].map(c=>`<span class="l">${c}</span>`).join('')+'</span>').join(' ')+'</span>';
+const letters=[...h1.querySelectorAll('.l')];
+
+// Sunburst
+const N=28;let bp='';
+for(let i=0;i<N;i+=2){const a1=i/N*Math.PI*2,a2=(i+1)/N*Math.PI*2,R=900;
+  bp+=`<path d="M0 0L${(R*Math.cos(a1)).toFixed(1)} ${(R*Math.sin(a1)).toFixed(1)}A${R} ${R} 0 0 1 ${(R*Math.cos(a2)).toFixed(1)} ${(R*Math.sin(a2)).toFixed(1)}Z" fill="var(--b2)"/>`}
+$('#burst').innerHTML=bp+'<circle r="250" fill="var(--b1)" opacity=".55"/>';
+
+// Star shape and the five stars
+let sp='';for(let i=0;i<10;i++){const r=i%2?8:20,a=-Math.PI/2+i*Math.PI/5;sp+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}
+$('#star').setAttribute('d',sp+'Z');
+$('#stars').innerHTML=Array.from({length:5},()=>'<use href="#star" fill="#fff3a0" stroke="#1d1222" stroke-width="3" stroke-linejoin="round"/>').join('');
+const starEls=[...document.querySelectorAll('#stars use')];
+
+// Spiral eyes
+const spiral=(cx,cy,R)=>{let p='';for(let i=0;i<=72;i++){const a=i/72*Math.PI*6,r=R*i/72;p+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)}return p};
+const sps=[...document.querySelectorAll('.sp')];
+sps[0].setAttribute('d',spiral(245,278,24));sps[1].setAttribute('d',spiral(355,278,24));
+
+const MOUTH={smile:'M258 342 Q300 384 342 342',wave:'M256 354 Q270 338 285 354 T314 354 T344 354',open:'M278 352 Q300 326 322 352 Q300 380 278 352'};
+
+const head=$('#head'),burst=$('#burst'),sway=$('#sway'),ch=$('#ch'),stage=$('#stage');
+const eyesN=$('#eyesN'),eyesS=$('#eyesS'),pupils=[...document.querySelectorAll('.pupil')],mouth=$('#mouth'),tongue=$('#tongue');
+const pctEl=$('#pct'),lvlEl=$('#lvl'),lvldEl=$('#lvld'),fillEl=$('#fill'),rpsEl=$('#rps'),recEl=$('#rec'),lis=[...document.querySelectorAll('#levels li')];
+
+let ang=0,vel=RM.matches?0:220,d=RM.matches?0:32,t=0,last=performance.now(),drag=null,calm=0,rec=0,lvlIdx=-1,mouthKey='';
+try{rec=parseFloat(localStorage.getItem('yr-rekord'))||0}catch(e){}
+recEl.textContent=fmt(rec);
+
+const centre=()=>{const p=ch.createSVGPoint();p.x=300;p.y=300;return p.matrixTransform(ch.getScreenCTM())};
+const angleAt=e=>{const c=centre();return Math.atan2(e.clientY-c.y,e.clientX-c.x)};
+
+stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);drag={a:angleAt(e),time:performance.now()};vel*=.5});
+stage.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const now=performance.now(),a=angleAt(e);
+  let da=a-drag.a;if(da>Math.PI)da-=Math.PI*2;if(da<-Math.PI)da+=Math.PI*2;
+  const deg=da*180/Math.PI,dt=Math.max(.008,(now-drag.time)/1000);
+  ang+=deg;vel=vel*.55+(deg/dt)*.45;vel=Math.max(-2600,Math.min(2600,vel));
+  drag.a=a;drag.time=now;
+});
+const up=()=>{drag=null};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+stage.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'){vel+=180;e.preventDefault()}
+  else if(e.key==='ArrowLeft'){vel-=180;e.preventDefault()}
+  else if(e.key===' '||e.key==='Enter'){kick(540);e.preventDefault()}
+});
+
+function kick(v){calm=0;vel+=(vel<0?-v:v)}
+$('#spin').addEventListener('click',()=>kick(540));
+$('#back').addEventListener('click',()=>{calm=0;vel=-(Math.abs(vel)+360)*Math.sign(vel||1)});
+$('#calm').addEventListener('click',()=>{vel=0;calm=1});
+const toTop=()=>$('#snurra').scrollIntoView({behavior:RM.matches?'auto':'smooth'});
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;toTop();setTimeout(()=>kick(+b.dataset.v),RM.matches?0:450)});
+$('#again').addEventListener('click',()=>{toTop();setTimeout(()=>kick(720),RM.matches?0:450)});
+
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+  if(drag){if(now-drag.time>60)vel*=Math.exp(-dt*8)}
+  else{vel*=Math.exp(-dt*(calm?4:.55));ang+=vel*dt}
+  ang%=360;
+  const rps=Math.abs(vel)/360;
+  d+=(rps*22-(rps<.3?9:2)-(calm?18:0))*dt;d=Math.max(0,Math.min(100,d));
+  if(calm&&d<1)calm=0;
+  const k=d/100,still=RM.matches;
+
+  head.setAttribute('transform',`rotate(${ang.toFixed(2)} 300 300)`);
+  burst.setAttribute('transform',still?'':`rotate(${(-ang*.35+t*6).toFixed(2)})`);
+  sway.setAttribute('transform',still?'':`rotate(${(Math.sin(t*1.7)*k*7).toFixed(2)} 300 600)`);
+
+  const dizzy=d>=45;
+  eyesN.style.display=dizzy?'none':'';eyesS.style.display=dizzy?'':'none';
+  if(dizzy){const r=(t*540)%360;sps[0].setAttribute('transform',`rotate(${r} 245 278)`);sps[1].setAttribute('transform',`rotate(${-r} 355 278)`)}
+  else{const look=Math.max(-1,Math.min(1,vel/300))*9,wob=d>18&&!still?Math.sin(t*9)*k*16:0;
+    pupils[0].setAttribute('transform',`translate(${(look+wob).toFixed(1)} ${(still?0:Math.cos(t*7)*k*10).toFixed(1)})`);
+    pupils[1].setAttribute('transform',`translate(${(look-wob).toFixed(1)} ${(still?0:-Math.cos(t*7)*k*10).toFixed(1)})`)}
+  const mk=d<20?'smile':d<62?'wave':'open';
+  if(mk!==mouthKey){mouth.setAttribute('d',MOUTH[mk]);mouth.setAttribute('fill',mk==='open'?'#1d1222':'none');mouthKey=mk}
+  tongue.style.display=d>=80?'':'none';
+
+  const so=Math.max(0,Math.min(1,(d-55)/15));
+  starEls.forEach((s,i)=>{const a=t*2.4+i*Math.PI*2/5,depth=(Math.sin(a)+1)/2,sc=.6+depth*.55;
+    s.setAttribute('transform',`translate(${(300+175*Math.cos(a)).toFixed(1)} ${(128+34*Math.sin(a)).toFixed(1)}) scale(${sc.toFixed(2)}) rotate(${(t*200+i*40)%360})`);
+    s.setAttribute('opacity',(so*(.55+depth*.45)).toFixed(2))});
+
+  if(!still)letters.forEach((l,i)=>{l.style.transform=k>.02?`translateY(${(Math.sin(t*3+i*.9)*k*12).toFixed(1)}px) rotate(${(Math.sin(t*2.3+i*1.7)*k*14).toFixed(1)}deg)`:''});
+
+  const p=Math.round(d)+' %';if(pctEl.textContent!==p)pctEl.textContent=p;
+  fillEl.style.width=d.toFixed(1)+'%';
+  const r=fmt(rps);if(rpsEl.textContent!==r)rpsEl.textContent=r;
+  let li=0;LEVELS.forEach((l,i)=>{if(d>=l.min)li=i});
+  if(li!==lvlIdx){lvlIdx=li;lvlEl.textContent=LEVELS[li].name;lvldEl.textContent=LEVELS[li].d;lis.forEach((x,i)=>x.classList.toggle('on',i===li))}
+  if(rps>rec+.05&&!drag){rec=rps;recEl.textContent=fmt(rec);try{localStorage.setItem('yr-rekord',rec.toFixed(2))}catch(e){}}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
