@@ -1,10 +1,12 @@
 // Gör att Yr i bollen fungerar utan nät och startar snabbt.
 // Sidan hämtas helst från nätet, så att nya versioner syns direkt; utan nät används den sparade kopian.
+// fysik.js hämtas också från nätet i första hand, eftersom servern räknar med samma fil.
 // Typsnitt och bilder hämtas från den sparade kopian. Topplistan (/api/) går alltid via nätet.
 // Byt namnet nedan när typsnitt eller bilder ändras, så rensas den gamla kopian.
-const CACHE = 'yr-v1';
+const CACHE = 'yr-v2';
 const SKAL = [
   '/',
+  '/fysik.js',
   '/fonts/shrikhand-latin-400-normal.woff2',
   '/fonts/nunito-latin-wght-normal.woff2',
   '/favicon.svg',
@@ -41,6 +43,18 @@ self.addEventListener('fetch', (e) => {
           return res;
         })
         .catch(() => caches.match('/'))
+    );
+    return;
+  }
+
+  if (url.pathname === '/fysik.js') {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) { const kopia = res.clone(); caches.open(CACHE).then((c) => c.put('/fysik.js', kopia)); }
+          return res;
+        })
+        .catch(() => caches.match('/fysik.js'))
     );
     return;
   }

@@ -160,6 +160,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .top{background:var(--band2)}
 .top h2{font-size:clamp(34px,4.4vw,52px)}
 .top .intro{margin:12px 0 24px;max-width:44em}
+.lmodes{margin-top:18px}
 .boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .board{background:var(--bg);border:3px solid var(--ink);border-radius:22px;padding:18px 20px}
 .board h3{font-size:28px}
@@ -393,7 +394,13 @@ footer .logo{font-size:26px;margin-right:0}
 <section class="band top" id="topplistan">
   <div class="wrap">
     <h2>Topplistan</h2>
-    <p class="intro">Flest varv på 10 sekunder. Varje förnamn har ett rekord, och det bästa resultatet står kvar.</p>
+    <fieldset class="modes lmodes">
+      <legend class="sr">Visa topplistan för</legend>
+      <label><input type="radio" name="lista" value="rekord" checked><span>Rekord</span></label>
+      <label><input type="radio" name="lista" value="pricka"><span>Pricka</span></label>
+      <label><input type="radio" name="lista" value="lagom"><span>Lagom yr</span></label>
+    </fieldset>
+    <p class="intro" id="lIntro">Flest varv på 10 sekunder. Varje förnamn har ett rekord i varje läge, och det bästa resultatet står kvar.</p>
     <div class="boards">
       <div class="board"><h3>Idag</h3><ol id="bToday"></ol><p class="empty" id="eToday">Ingen har snurrat idag än. Bli först!</p></div>
       <div class="board"><h3>Alla tider</h3><ol id="bAll"></ol><p class="empty" id="eAll">Listan är tom. Bli först!</p></div>
@@ -403,17 +410,18 @@ footer .logo{font-size:26px;margin-right:0}
       <summary>Om sidan och dina uppgifter</summary>
       <div class="priv">
         <h3>Vem står bakom</h3>
-        <!-- FYLL I: byt "en privatperson" mot ditt namn och lägg till en e-postadress, t.ex. "Kontakt: namn@exempel.se". -->
-        <p>yr.nu är en hobbysajt utan reklam som drivs av <span id="agare">en privatperson</span>. <span id="kontakt">Vill du få något borttaget eller har frågor, tryck på Anmäl vid namnet i topplistan.</span></p>
+        <!-- FYLL I: byt "en privatperson" mot ditt namn. -->
+        <p>yr.nu är en hobbysajt utan reklam som drivs av <span id="agare">en privatperson</span>. <span id="kontakt">Vill du kontakta den som är ansvarig för sidan, mejla <a href="mailto:joakim@b9.se">joakim@b9.se</a>. Vill du bara få ett namn borttaget går det snabbast att trycka på Anmäl vid namnet i topplistan.</span></p>
         <h3>Vad som sparas och varför</h3>
-        <p>När du sparar ett resultat sparas det förnamn du skriver, hur många varv du snurrade och vilket datum. Det behövs för att visa topplistan. Den rättsliga grunden är sidans berättigade intresse av att visa en topplista (artikel 6.1 f i dataskyddsförordningen). Skriv bara ditt förnamn, aldrig efternamn eller någon annans namn. Kränkande eller olagliga namn tas bort.</p>
+        <p>När du sparar ett resultat sparas det förnamn du skriver, ditt resultat och vilket datum. Det behövs för att visa topplistan. Den rättsliga grunden är sidans berättigade intresse av att visa en topplista (artikel 6.1 f i dataskyddsförordningen). Skriv bara ditt förnamn, aldrig efternamn eller någon annans namn. Kränkande eller olagliga namn tas bort.</p>
+        <p>För att resultatet ska gå att lita på skickas också hur huvudet rörde sig under rundan. Servern räknar om resultatet från rörelserna och kastar dem direkt. En runda som ser ut att vara gjord av ett program visas inte i listan förrän ägaren har tittat på den, och raderas efter högst 30 dagar.</p>
         <p>Servern ser din IP-adress när du skickar ett resultat, men den sparas inte. För att stoppa spam görs den om till en anonym nyckel som raderas efter en minut.</p>
         <h3>Var och hur länge</h3>
-        <p>Sidan körs hos Vercel och topplistan lagras hos Upstash, med databasen i EU (Frankfurt). Båda är amerikanska bolag som behandlar uppgifterna för sidans räkning enligt sina databehandlingsavtal. Varje lista sparar högst 200 namn. Dagens lista raderas efter tre dagar, och ett namn på Alla tider raderas tolv månader efter sitt senaste rekord.</p>
+        <p>Sidan körs hos Vercel och topplistan lagras hos Upstash, med databasen i EU (Frankfurt). Båda är amerikanska bolag som behandlar uppgifterna för sidans räkning enligt sina databehandlingsavtal. Det finns en lista för idag och en för alla tider i vart och ett av de tre lägena, och varje lista sparar högst 200 namn. Dagens listor raderas efter tre dagar, och ett namn på Alla tider raderas tolv månader efter sitt senaste rekord.</p>
         <h3>I din webbläsare</h3>
         <p>Här sparas dina bästa resultat i varje läge, en inspelning av hur huvudet rörde sig i din bästa rekordrunda (spöket), det namn du senast skrev, din samling, hur många dagar och varv du har snurrat, om du valt lugnt läge, ljud, vibration och spöke, och en nyckel som låter dig ta bort ditt eget namn. Det används bara till sådant du själv gör på sidan och skickas inte någonstans utom när du sparar ett resultat i topplistan. Webbläsaren kan också spara en kopia av själva sidan, så att den fungerar utan nät. Sidan har ingen statistik, ingen reklam och inga spårningskakor, och typsnitten ligger på sidans egen server.</p>
         <h3>Dina rättigheter</h3>
-        <p>Du har rätt att få veta vad som sparas om dig, få fel rättat, få uppgifter raderade och invända mot behandlingen. Enklast är att trycka Ta bort på din egen rad eller Anmäl vid ett namn. Du kan också klaga hos Integritetsskyddsmyndigheten, imy.se.</p>
+        <p>Du har rätt att få veta vad som sparas om dig, få fel rättat, få uppgifter raderade och invända mot behandlingen. Enklast är att trycka Ta bort på din egen rad eller Anmäl vid ett namn, eller mejla <a href="mailto:joakim@b9.se">joakim@b9.se</a>. Du kan också klaga hos Integritetsskyddsmyndigheten, imy.se.</p>
         <div class="btns"><button id="wipe" type="button">Radera mina uppgifter</button></div>
         <p class="hint" id="wipeMsg" aria-live="polite">Tar bort allt som sparats i den här webbläsaren och de namn i topplistan som du har sparat härifrån.</p>
       </div>
@@ -499,11 +507,12 @@ footer .logo{font-size:26px;margin-right:0}
   <div class="wrap">
     <span class="logo">yr.nu</span>
     <span>Ingen väderprognos här, bara yrsel.</span>
-    <span>Topplistan sparar bara förnamn, antal varv och datum. <a href="#integritet">Om sidan och dina uppgifter</a></span>
+    <span>Topplistan sparar bara förnamn, resultat och datum. <a href="#integritet">Om sidan och dina uppgifter</a></span>
     <span>© 2026 yr.nu</span>
   </div>
 </footer>
 
+<script src="fysik.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -570,9 +579,10 @@ const head=$('#head'),hb=$('#hb'),burst=$('#burst'),sway=$('#sway'),ch=$('#ch'),
 const eyesN=$('#eyesN'),eyesS=$('#eyesS'),pupils=[...document.querySelectorAll('.pupil')],mouth=$('#mouth'),tongue=$('#tongue');
 const pctEl=$('#pct'),lvlEl=$('#lvl'),lvldEl=$('#lvld'),fillEl=$('#fill'),rpsEl=$('#rps'),recEl=$('#rec'),lis=[...document.querySelectorAll('#levels li')];
 
-const MAXV=2600,clampV=v=>Math.max(-MAXV,Math.min(MAXV,v));
+// Spelets fysik delas med servern, som räknar om varje runda som sparas i topplistan
+const F=globalThis.YrFysik,MAXV=F.MAXV,clampV=v=>Math.max(-MAXV,Math.min(MAXV,v));
 let quiet=RM.matches;try{const q=localStorage.getItem('yr-lugnt');if(q!==null)quiet=q==='1'}catch(e){}
-let ang=0,vel=quiet?0:220,d=quiet?0:32,t=0,last=performance.now(),drag=null,calm=0,rec=0,lvlIdx=-1,mouthKey='',bAng=0;
+let ang=0,angPrev=0,acc=0,sF=0,vel=quiet?0:220,d=quiet?0:32,t=0,last=performance.now(),drag=null,calm=0,rec=0,lvlIdx=-1,mouthKey='',bAng=0;
 const quietBtn=$('#quiet');
 
 // ---------- Ljud och vibration ----------
@@ -618,7 +628,7 @@ const fx=(()=>{
   }
   ['pointerdown','pointerup','touchend','keydown'].forEach(ev=>addEventListener(ev,wake,{capture:true,passive:true}));
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden){if(ac&&ac.state==='running')ac.suspend().catch(()=>{});if(canVib)try{navigator.vibrate(0)}catch(e){}}
+    if(document.hidden){if(ac&&ac.state==='running')ac.suspend().catch(()=>{});stopBuzz()}
     else if(ac&&sndOn())ac.resume().catch(()=>{});
   });
 
@@ -631,13 +641,16 @@ const fx=(()=>{
   }
   const notes=(fs,step,dur,g)=>fs.forEach((f,i)=>blip(f,f,i===fs.length-1?dur*2:dur,'triangle',g,i*step));
   // Webbläsaren tillåter vibration först när spelaren har rört sidan
-  function buzz(p){const ua=navigator.userActivation;if(ua&&!ua.hasBeenActive)return;if(vibOn()&&!document.hidden)try{navigator.vibrate(p)}catch(e){}}
+  let buzzed=0;
+  function buzz(p){const ua=navigator.userActivation;if(ua&&!ua.hasBeenActive)return;if(vibOn()&&!document.hidden)try{navigator.vibrate(p);buzzed=performance.now()}catch(e){}}
+  // Stäng bara av en vibration som faktiskt kan pågå
+  function stopBuzz(){if(canVib&&buzzed&&performance.now()-buzzed<2000){buzzed=0;try{navigator.vibrate(0)}catch(e){}}}
 
   function sync(){
     sndBtn.setAttribute('aria-pressed',sndOn()?'true':'false');
     vibBtn.setAttribute('aria-pressed',vibOn()?'true':'false');
     if(ac&&!sndOn()&&ac.state==='running')ac.suspend().catch(()=>{});
-    if(canVib&&!vibOn())try{navigator.vibrate(0)}catch(e){}
+    if(!vibOn())stopBuzz();
   }
   sndBtn.addEventListener('click',()=>{
     sndPref=!sndOn();save('yr-ljud',sndPref);sync();
@@ -678,7 +691,7 @@ setQuiet(quiet);
 quietBtn.addEventListener('click',()=>setQuiet(!quiet));
 try{rec=parseFloat(localStorage.getItem('yr-basta'))||0}catch(e){}
 recEl.textContent=fmt(rec);
-let round=null,pend=0,pendS=0,angU=0,spunM=0,spunW=0,bounce=0,bt=9,streak=0,lastEnd=0,taps=0,lastTap=0,stillT=0;
+let round=null,pendS=0,angU=0,spunM=0,spunW=0,bounce=0,bt=9,streak=0,lastEnd=0,taps=0,lastTap=0,stillT=0;
 const busy=()=>round&&round.phase!=='done';
 
 const centre=()=>{const p=ch.createSVGPoint();p.x=300;p.y=300;return p.matrixTransform(ch.getScreenCTM())};
@@ -690,7 +703,7 @@ stage.addEventListener('pointermove',e=>{
   const now=performance.now(),a=angleAt(e);
   let da=a-drag.a;if(da>Math.PI)da-=Math.PI*2;if(da<-Math.PI)da+=Math.PI*2;
   const deg=da*180/Math.PI,dt=Math.max(.008,(now-drag.time)/1000);
-  ang+=deg;pend+=Math.abs(deg);pendS+=deg;drag.mv+=Math.abs(deg);vel=clampV(vel*.55+(deg/dt)*.45);
+  pendS+=deg;drag.mv+=Math.abs(deg);vel=clampV(vel*.55+(deg/dt)*.45);
   drag.a=a;drag.time=now;
 });
 // Släpper man ett snabbt snurr studsar huvudet till. Ett kort tryck utan snurr är ett tryck:
@@ -732,7 +745,7 @@ const LOCK=['#go','#spin','#back','#calm','#again'];
 const store={get(k,f){try{const v=localStorage.getItem(k);return v===null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const todayStr=()=>new Date().toLocaleDateString('sv-SE');
 let online=false,last$=null,myKeys=store.get('yr-nycklar',{}),lastName='';
-// Topplistan sparas 30 sekunder i Vercels cache. Det spelaren själv sparar eller tar bort
+// Topplistan sparas en minut i Vercels cache. Det spelaren själv sparar eller tar bort
 // läggs därför in här direkt, så att listan inte ser gammal ut för den som just snurrat.
 const mine=new Map(),gone=new Set();
 namn.value=store.get('yr-namn','');
@@ -751,8 +764,8 @@ function checkName(raw){
 const lock=on=>{LOCK.forEach(id=>{$(id).disabled=on});document.querySelectorAll('#cards button,input[name=lage]').forEach(b=>{b.disabled=on})};
 
 // ---------- Lägen ----------
-// Rekord räknar varv. Pricka och Lagom yr belönar kontroll: mätaren rör sig lugnare i dem,
-// och resultaten sparas bara i webbläsaren tills servern kan kontrollera dem.
+// Rekord räknar varv. Pricka och Lagom yr belönar kontroll: mätaren rör sig lugnare i dem.
+// Alla tre har topplistor. Servern räknar om varje runda från huvudets rörelser (fysik.js).
 const meterEl=$('#meter'),markEl=$('#mark'),bandEl=$('#bandM'),modeTxt=$('#modeTxt');
 const ghostEl=$('#ghost'),gHead=$('#gHead'),ghostV=$('#ghostV'),ghostBtn=$('#ghostBtn');
 const STAT0={dagar:0,sista:'',med:0,mot:0,pricka:null,lagom:null};
@@ -764,15 +777,12 @@ let mode='rekord';
 const MODES={
   rekord:{knapp:'Starta rekordrunda',txt:()=>'Flest varv på 10 sekunder. Bara det du drar räknas.'+(rec>0?` Ditt bästa: ${fmt(rec)} varv.`:'')},
   pricka:{knapp:'Starta Pricka',txt:()=>'Stanna mätaren så nära målet som möjligt, tre gånger. Tryck Stopp, mellanslag eller lätt på huvudet.'+(stat.pricka!=null?` Ditt bästa: ${fmt(stat.pricka)} ifrån.`:'')},
-  lagom:{knapp:'Starta Lagom yr',txt:()=>'Håll yrseln inom bandet i 30 sekunder.'+(quiet?' I lugnt läge står bandet still.':' Bandet flyttar sig sakta.')+(stat.lagom!=null?` Ditt bästa: ${fmt(stat.lagom)} s.`:'')}
+  lagom:{knapp:'Starta Lagom yr',txt:()=>'Håll yrseln inom bandet i 30 sekunder.'+(quiet?' I lugnt läge står bandet still, och då kommer rundan inte med på topplistan.':' Bandet flyttar sig sakta.')+(stat.lagom!=null?` Ditt bästa: ${fmt(stat.lagom)} s.`:'')}
 };
 function showMode(){goBtn.textContent=MODES[mode].knapp;modeTxt.textContent=MODES[mode].txt()}
 document.querySelectorAll('input[name=lage]').forEach(x=>x.addEventListener('change',()=>{if(x.checked){mode=x.value;showMode()}}));
 quietBtn.addEventListener('click',showMode);
-// Ett nytt mål ligger minst 15 procentenheter från där mätaren står
-const pickTarget=cur=>{let m;do{m=25+Math.floor(Math.random()*61)}while(Math.abs(m-cur)<15);return m};
-// Bandet i Lagom yr flyttar sig högst omkring 7 procentenheter per sekund och står still i lugnt läge
-const bandAt=(r,s)=>quiet?50:Math.max(15,Math.min(85,50+22*Math.sin(Math.PI*2*s/30+r.phi)+5*Math.sin(Math.PI*2*s/11+r.psi)));
+// Målen i Pricka och bandet i Lagom yr kommer från fysik.js, så att servern kan räkna fram samma runda
 const showMark=m=>{markEl.hidden=false;markEl.style.left=m+'%'};
 const showBand=c=>{bandEl.hidden=false;bandEl.style.left=(c-10)+'%'};
 
@@ -791,42 +801,58 @@ function startRound(m){
   if(m!==mode){mode=m;const x=document.querySelector(`input[name=lage][value="${m}"]`);if(x)x.checked=true;showMode()}
   if(dlg.open)dlg.close();
   $('#snurra').scrollIntoView({behavior:quiet?'auto':'smooth',block:'start'});
-  vel=0;calm=0;
+  vel=0;calm=0;pendS=0;
   if(performance.now()-lastEnd>180000)streak=0;
-  round={mode:m,phase:'cd',t0:performance.now(),nya:[]};
+  round={mode:m,phase:'cd',t0:performance.now(),nya:[],stopReq:false};
   const r=round;
+  // Varje runda får en signerad biljett från servern. I Pricka och Lagom yr bestämmer den också målen och bandet.
+  if(online){
+    r.tokenP=fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'start'})}).then(x=>x.ok?x.json():null).then(j=>j&&j.token).catch(()=>null);
+    r.tokenP.then(tok=>{r.token=tok;if(tok&&round===r&&r.phase==='cd'&&m!=='rekord')prepare(r)});
+  }
   if(m==='rekord'){
-    Object.assign(r,{rev:0,mot:chal?{...chal}:null,gs:[],gr:[],ghost:ghost&&ghostPref?ghost:null});
-    if(online)r.tokenP=fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'start'})}).then(x=>x.ok?x.json():null).then(j=>j&&j.token).catch(()=>null);
+    Object.assign(r,{rev:0,mot:chal?{...chal}:null,gs:[0],gr:[0],ghost:ghost&&ghostPref?ghost:null});
     hudT.textContent='10,0 s';hudV.textContent=r.mot?`0,0 av ${fmt(r.mot.varv)} varv`:'0,0 varv';
     live.textContent='Rekordrundan startar. Dra runt huvudet så fort du kan i 10 sekunder.';
     if(r.ghost){ghostEl.hidden=false;ghostEl.querySelector('svg').style.display=quiet?'none':'';gHead.setAttribute('transform','');ghostV.textContent=`Spöket: ${fmt(r.ghost.v)} varv`}
-  }else if(m==='pricka'){
-    Object.assign(r,{mal:[pickTarget(d)],res:[],i:0,paus:0});
-    hudT.textContent='15,0 s';hudV.textContent=`Mål ${r.mal[0]} %`;showMark(r.mal[0]);
-    live.textContent=`Pricka startar. Första målet är ${r.mal[0]} procent. Snurra och stoppa så nära du kan.`;
   }else{
-    Object.assign(r,{in:0,inne:null,phi:Math.random()*6.28,psi:Math.random()*6.28});
-    showBand(bandAt(r,0));
-    hudT.textContent='30,0 s';hudV.textContent='I bandet 0,0 s';
-    live.textContent='Lagom yr startar. Håll yrseln inom bandet i 30 sekunder.';
+    // Pricka och Lagom yr börjar alltid på 0 %
+    d=0;sF=0;r.inne=null;
+    if(m==='pricka'){hudT.textContent='15,0 s';hudV.textContent='Mål …';live.textContent='Pricka startar. Snurra upp mätaren och stoppa den så nära målet du kan.'}
+    else{hudT.textContent='30,0 s';hudV.textContent='I bandet 0,0 s';live.textContent='Lagom yr startar. Håll yrseln inom bandet i 30 sekunder.'}
+    if(!online)prepare(r);
   }
   lock(true);hud.hidden=false;countEl.hidden=false;countEl.classList.remove('small');countEl.textContent='3';
   fx.count();
   stage.focus({preventScroll:true});
 }
-// Pricka: stoppa mätaren. Knappen, mellanslag, ett lätt tryck på huvudet eller slut på tiden.
-function stopTarget(auto){
-  const r=round;if(!r||r.mode!=='pricka'||r.phase!=='run'||r.paus)return;
-  const mal=r.mal[r.i],val=Math.round(d*10)/10,diff=Math.round(Math.abs(val-mal)*10)/10;
-  r.res.push({mal,val,diff});
-  if(Math.round(d)===13)unlock('lucia',r.nya);
-  if(diff<=.5)unlock('mitt',r.nya);
-  fx.hit(diff<=2);
+// Rundan räknas i fysik.js. Fröet tas från biljetten, så att servern får samma mål och samma band.
+// Kommer biljetten inte i tid spelas rundan bara här.
+function prepare(r){
+  if(r.sim)return;
+  r.lokal=!r.token;r.still=quiet;
+  const f=r.token?F.fro(r.token.split('.')[0]):Math.floor(Math.random()*4294967296);
+  r.sim=F.runda(r.mode,f,{still:quiet,d,s:sF});
+  if(r.mode==='pricka'){const m=r.sim.mal[0];showMark(m);hudV.textContent=`Mål ${m} %`;live.textContent=`Första målet är ${m} procent. Snurra och stoppa så nära du kan.`}
+  else if(r.mode==='lagom')showBand(r.sim.c);
+}
+// Pricka: stoppa mätaren med knappen, mellanslag eller ett lätt tryck på huvudet. Stoppet gäller från nästa steg.
+function stopTarget(){
+  const r=round;if(!r||r.mode!=='pricka'||r.phase!=='run'||!r.sim||r.sim.fas!=='mal')return;
+  r.stopReq=true;
+}
+function showStop(h){
+  const r=round;
+  if(Math.round(h.val)===13)unlock('lucia',r.nya);
+  if(h.diff<=.5)unlock('mitt',r.nya);
+  fx.hit(h.diff<=2);
   countEl.classList.add('small');countEl.hidden=false;
-  countEl.textContent=diff<=.5?'Mitt i prick!':`${fmt(diff)} ifrån${diff<=2?'!':''}`;
-  live.textContent=`${auto?'Tiden tog slut. ':''}Målet var ${mal} procent och du stannade på ${fmt(val)}: ${fmt(diff)} ifrån.`;
-  r.paus=performance.now()+1400;
+  countEl.textContent=h.diff<=.5?'Mitt i prick!':`${fmt(h.diff)} ifrån${h.diff<=2?'!':''}`;
+  live.textContent=`${h.auto?'Tiden tog slut. ':''}Målet var ${h.mal} procent och du stannade på ${fmt(h.val)}: ${fmt(h.diff)} ifrån.`;
+}
+function showTarget(m){
+  countEl.hidden=true;countEl.classList.remove('small');
+  showMark(m);hudV.textContent=`Mål ${m} %`;live.textContent=`Nästa mål: ${m} procent.`;fx.count();
 }
 function endRound(best,res,txt){
   const r=round;
@@ -839,17 +865,21 @@ function endRound(best,res,txt){
   season(r.nya);checkStats(r.nya);saveStat();
   showMode();
   const rek=r.mode==='rekord';
-  $('#dName').hidden=!rek;$('#dSave').hidden=!rek;$('#dShare').hidden=!rek;
+  // Pricka och Lagom yr behöver serverns biljett från start, och Lagom yr räknas bara med ett band som rör sig
+  r.why=!online?'':!rek&&r.lokal?'Rundan startade innan topplistan hann svara, så den kan inte sparas där. Kör en ny runda!':r.mode==='lagom'&&r.still?'I lugnt läge står bandet still, så rundan kan inte sparas i topplistan. Stäng av lugnt läge om du vill tävla där.':'';
+  $('#dName').hidden=!!r.why;$('#dSave').hidden=!!r.why;$('#dShare').hidden=!rek;
+  $('#dSave').disabled=!(r.mode==='pricka'||r.v>0);$('#dSave').textContent='Spara i topplistan';
   $('#dRes').textContent=res;$('#dLvl').textContent=txt;
   if(r.nya.length)fx.hat();else fx.end(best);
   const hat=r.nya.filter(x=>x.typ==='hatt').pop();
   $('#dHat').textContent=r.nya.map(x=>x.txt).join(' ')+(hat?` ${hat.namn} sitter redan på.`:'');
-  dMsg.textContent='';dCopy.hidden=true;
+  dMsg.textContent=r.why;dCopy.hidden=true;
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+  if(!r.why&&!$('#dSave').disabled&&!namn.value)namn.focus();
 }
 function finish(){
   const r=round;
-  r.rev=Math.floor(r.rev*10)/10;
+  r.rev=r.v=F.resultat(r.sim);
   const v=r.rev,best=v>rec;
   if(best){rec=v;recEl.textContent=fmt(rec);store.set('yr-basta',rec)}
   live.textContent=`Rundan är slut: ${fmt(v)} varv.`;
@@ -867,58 +897,63 @@ function finish(){
     else if(diff===0)txt='Oavgjort! '+txt;
     else txt=`${who} vann med ${fmt(-diff)} varv. Försök igen! `+txt}
   endRound(best,fmt(v)+' varv',txt);
-  $('#dSave').disabled=v<=0;$('#dSave').textContent='Spara i topplistan';
-  if(v<=0)dMsg.textContent='Inga varv den här gången. Dra runt huvudet nästa runda!';
-  if(v>0&&!namn.value)namn.focus();
+  if(v<=0&&!r.why)dMsg.textContent='Inga varv den här gången. Dra runt huvudet nästa runda!';
 }
 function finishPricka(){
-  const r=round,tot=Math.round(r.res.reduce((s,x)=>s+x.diff,0)*10)/10;
+  const r=round,tot=r.v=F.resultat(r.sim);
   const best=stat.pricka==null||tot<stat.pricka;
   if(best)stat.pricka=tot;
   if(tot<6)unlock('prick',r.nya);
   if(tot<3)unlock('kock',r.nya);
   live.textContent=`Pricka är slut: ${fmt(tot)} ifrån sammanlagt.`;
-  endRound(best,`${fmt(tot)} ifrån`,r.res.map(x=>`${x.mal} → ${fmt(x.val)}`).join(' · ')+'. '+(best?'Ditt bästa hittills!':`Ditt bästa är ${fmt(stat.pricka)} ifrån.`));
+  endRound(best,`${fmt(tot)} ifrån`,r.sim.res.map(x=>`${x.mal} → ${fmt(x.val)}`).join(' · ')+'. '+(best?'Ditt bästa hittills!':`Ditt bästa är ${fmt(stat.pricka)} ifrån.`));
 }
 function finishLagom(){
-  const r=round,s=Math.min(30,Math.round(r.in*10)/10);
+  const r=round,s=r.v=F.resultat(r.sim);
   const best=stat.lagom==null||s>stat.lagom;
   if(best)stat.lagom=s;
   if(s>=20)unlock('basker',r.nya);
   if(s>=25)unlock('lagom',r.nya);
   live.textContent=`Lagom yr är slut: ${fmt(s)} sekunder i bandet.`;
   endRound(best,`${fmt(s)} s i bandet`,'av 30 sekunder. '+(best?'Ditt bästa hittills!':`Ditt bästa är ${fmt(stat.lagom)} s.`));
+  if(s<=0&&!r.why)dMsg.textContent='Ingen tid i bandet den här gången. Försök igen!';
 }
 goBtn.addEventListener('click',()=>{if(busy()&&round.mode==='pricka'){stopTarget();return}startRound()});
 $('#dAgain').addEventListener('click',()=>{dlg.close();startRound(round?round.mode:mode)});
 $('#dClose').addEventListener('click',()=>dlg.close());
 
+const better=(l,a,b)=>l==='pricka'?a<b:a>b;
+const UNIT={rekord:v=>`${fmt(v)} varv`,pricka:v=>`${fmt(v)} ifrån`,lagom:v=>`${fmt(v)} s`};
 form.addEventListener('submit',async e=>{
   e.preventDefault();
-  if(!round||round.mode!=='rekord'||round.phase!=='done'||round.saved)return;
+  const r=round;
+  if(!r||r.phase!=='done'||r.saved||!r.sim||r.why||!(r.mode==='pricka'||r.v>0))return;
   const c=checkName(namn.value);
   if(c.fel){dMsg.textContent=c.fel;namn.focus();return}
   store.set('yr-namn',c.namn);lastName=c.key;
   const btn=$('#dSave');btn.disabled=true;dMsg.textContent='Sparar …';
   try{
     if(online){
-      const token=await round.tokenP;
+      const token=await r.tokenP;
       if(!token)throw new Error('Kunde inte nå topplistan. Försök igen om en stund.');
-      const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'spara',token,namn:c.namn,varv:round.rev})});
+      // Sidan skickar hur huvudet rörde sig, inte resultatet. Servern spelar om rundan och räknar själv.
+      const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'spara',token,namn:c.namn,lage:r.mode,version:F.VERSION,spar:r.sim.spar,stopp:r.sim.stopp})});
       const j=await res.json().catch(()=>({}));
       if(!res.ok)throw new Error(j.fel||'Det gick inte att spara.');
       if(j.nyckel){myKeys[j.key]=j.nyckel;store.set('yr-nycklar',myKeys)}
-      if(j.forbattrad){gone.delete(j.key);const o=mine.get(j.key);if(!o||o.varv<round.rev)mine.set(j.key,{namn:j.namn,key:j.key,varv:round.rev,datum:todayStr()})}
-      round.saved=true;btn.textContent='Sparat';
-      dMsg.textContent=j.forbattrad?`${j.namn} ligger på plats ${j.platsIdag||'–'} idag och plats ${j.platsAlla||'–'} av alla tider.`:`${j.namn} har redan ${fmt(j.bastaIdag)} varv idag, så listan ändras inte. Snurra igen!`;
+      r.saved=true;btn.textContent='Sparat';
+      if(j.dold){dMsg.textContent='Sparat! Rundan var ovanligt jämn, så den syns i topplistan först när den har kollats.';return}
+      const v=typeof j.v==='number'?j.v:r.v,mk=r.mode+':'+j.key;
+      if(j.forbattrad){gone.delete(j.key);const o=mine.get(mk);if(!o||better(r.mode,v,o.v))mine.set(mk,{lage:r.mode,namn:j.namn,key:j.key,v,datum:todayStr()})}
+      dMsg.textContent=j.forbattrad?`${j.namn} ligger på plats ${j.platsIdag||'–'} idag och plats ${j.platsAlla||'–'} av alla tider.`:`${j.namn} har redan ${UNIT[r.mode](j.bastaIdag)} idag, så listan ändras inte. Snurra igen!`;
+      showList(r.mode);
       await loadBoards();
     }else{
-      const list=store.get('yr-lista',[]);
-      const old=list.find(x=>x.key===c.key&&x.datum===todayStr());
-      if(!old||old.varv<round.rev){list.splice(list.indexOf(old),old?1:0);list.push({namn:c.namn,key:c.key,varv:round.rev,datum:todayStr()})}
-      store.set('yr-lista',list.sort((a,b)=>b.varv-a.varv).slice(0,100));
-      round.saved=true;btn.textContent='Sparat';dMsg.textContent='Sparat på den här enheten.';
-      renderLocal();
+      const list=store.get('yr-lista',[]),l=r.mode,old=list.find(x=>x.key===c.key&&x.datum===todayStr()&&(x.lage||'rekord')===l);
+      if(!old||better(l,r.v,old.v??old.varv)){if(old)list.splice(list.indexOf(old),1);list.push({lage:l,namn:c.namn,key:c.key,v:r.v,datum:todayStr()})}
+      store.set('yr-lista',list.slice(-300));
+      r.saved=true;btn.textContent='Sparat';dMsg.textContent='Sparat på den här enheten.';
+      showList(l);renderLocal();
     }
   }catch(err){dMsg.textContent=err.message;btn.disabled=false}
 });
@@ -1132,34 +1167,53 @@ $('#codeUse').addEventListener('click',()=>{
 });
 
 const nice=ds=>{const dt=new Date(ds+'T12:00:00');if(isNaN(dt))return '';const o={day:'numeric',month:'short'};if(dt.getFullYear()!==new Date().getFullYear())o.year='numeric';return dt.toLocaleDateString('sv-SE',o)};
+// Topplistan visar ett läge i taget. I Pricka vinner lägst.
+let listMode='rekord',view=null;
+const INTRO={rekord:'Flest varv på 10 sekunder.',pricka:'Stanna mätaren så nära tre mål som möjligt. Lägst sammanlagt avstånd vinner.',lagom:'Flest sekunder i bandet under 30 sekunder.'};
+const byBest=l=>(a,b)=>l==='pricka'?a.v-b.v:b.v-a.v;
 function row(e,i,withDate){
   const li=document.createElement('li');
   if(e.key===lastName||myKeys[e.key])li.className='me';
   const rk=document.createElement('span');rk.className='rk';rk.textContent=String(i+1);
   const nm=document.createElement('span');nm.className='nm';nm.textContent=e.namn;
   if(withDate&&e.datum){const sm=document.createElement('small');sm.textContent=nice(e.datum);nm.append(sm)}
-  const vv=document.createElement('span');vv.className='vv';vv.textContent=fmt(e.varv)+' varv';
+  const vv=document.createElement('span');vv.className='vv';vv.textContent=UNIT[listMode](e.v);
   const b=document.createElement('button');b.type='button';b.className='mini';b.dataset.key=e.key;
   if(myKeys[e.key]||!online){b.textContent='Ta bort';b.dataset.act='ta-bort'}else{b.textContent='Anmäl';b.dataset.act='anmal'}
   b.setAttribute('aria-label',`${b.textContent} ${e.namn}`);
   li.append(rk,nm,vv,b);return li;
 }
-function render(today,all){
-  $('#bToday').replaceChildren(...today.map((e,i)=>row(e,i,false)));
-  $('#bAll').replaceChildren(...all.map((e,i)=>row(e,i,true)));
-  $('#eToday').hidden=today.length>0;$('#eAll').hidden=all.length>0;
+function render(){
+  const b=(view&&view[listMode])||{idag:[],alla:[]};
+  $('#lIntro').textContent=INTRO[listMode]+' Varje förnamn har ett rekord i varje läge, och det bästa resultatet står kvar.';
+  $('#bToday').replaceChildren(...b.idag.map((e,i)=>row(e,i,false)));
+  $('#bAll').replaceChildren(...b.alla.map((e,i)=>row(e,i,true)));
+  $('#eToday').hidden=b.idag.length>0;$('#eAll').hidden=b.alla.length>0;
 }
+function showList(l){listMode=l;const x=document.querySelector(`input[name=lista][value="${l}"]`);if(x)x.checked=true;render()}
+document.querySelectorAll('input[name=lista]').forEach(x=>x.addEventListener('change',()=>{if(x.checked){listMode=x.value;render()}}));
+// Utan server: listan som finns på den här enheten
 function renderLocal(){
-  const list=store.get('yr-lista',[]),best={};
-  list.forEach(x=>{if(!best[x.key]||best[x.key].varv<x.varv)best[x.key]=x});
-  render(list.filter(x=>x.datum===todayStr()).slice(0,10),Object.values(best).sort((a,b)=>b.varv-a.varv).slice(0,10));
+  const list=store.get('yr-lista',[]);view={};
+  LAGEN.forEach(l=>{
+    const egna=list.filter(x=>(x.lage||'rekord')===l).map(x=>({...x,v:x.v??x.varv})),best={};
+    egna.forEach(x=>{if(!best[x.key]||better(l,x.v,best[x.key].v))best[x.key]=x});
+    view[l]={idag:egna.filter(x=>x.datum===todayStr()).sort(byBest(l)).slice(0,10),alla:Object.values(best).sort(byBest(l)).slice(0,10)};
+  });
+  render();
 }
+// Serverns listor plus det spelaren just sparat eller tagit bort
 function fresh(j){
-  const idag=j.idag.filter(e=>!gone.has(e.key)),alla=j.alla.filter(e=>!gone.has(e.key));
-  const up=(l,x)=>{const o=l.find(e=>e.key===x.key);if(!o)l.push(x);else if(o.varv<x.varv)Object.assign(o,x)};
-  mine.forEach(m=>{if(m.datum===(j.dag||todayStr()))up(idag,{namn:m.namn,key:m.key,varv:m.varv});up(alla,{...m})});
-  const top=l=>l.sort((a,b)=>b.varv-a.varv).slice(0,10);
-  return [top(idag),top(alla)];
+  const out={};
+  LAGEN.forEach(l=>{
+    const src=(j.listor&&j.listor[l])||(l==='rekord'?{idag:j.idag,alla:j.alla}:{idag:[],alla:[]});
+    const norm=e=>({...e,v:e.v??e.varv});
+    const idag=src.idag.map(norm).filter(e=>!gone.has(e.key)),alla=src.alla.map(norm).filter(e=>!gone.has(e.key));
+    const up=(list,x)=>{const o=list.find(e=>e.key===x.key);if(!o)list.push(x);else if(better(l,x.v,o.v))Object.assign(o,x)};
+    mine.forEach(m=>{if(m.lage!==l)return;if(m.datum===(j.dag||todayStr()))up(idag,{namn:m.namn,key:m.key,v:m.v});up(alla,{...m})});
+    out[l]={idag:idag.sort(byBest(l)).slice(0,10),alla:alla.sort(byBest(l)).slice(0,10)};
+  });
+  return out;
 }
 async function loadBoards(){
   try{
@@ -1167,7 +1221,7 @@ async function loadBoards(){
     const res=await fetch(API,{signal:ac.signal,cache:'no-store'});clearTimeout(tm);
     const j=res.ok?await res.json():null;
     if(!j||!Array.isArray(j.idag))throw new Error('ingen server');
-    online=true;render(...fresh(j));
+    online=true;view=fresh(j);render();
     modeEl.textContent='Listan är gemensam för alla som snurrar på yr.nu.';
   }catch(e){
     online=false;renderLocal();
@@ -1177,14 +1231,15 @@ async function loadBoards(){
 $('#topplistan').addEventListener('click',async e=>{
   const b=e.target.closest('button.mini');if(!b)return;
   const key=b.dataset.key;
-  if(!online){store.set('yr-lista',store.get('yr-lista',[]).filter(x=>x.key!==key));renderLocal();return}
+  if(!online){store.set('yr-lista',store.get('yr-lista',[]).filter(x=>!(x.key===key&&(x.lage||'rekord')===listMode)));renderLocal();return}
   b.disabled=true;
   const body=b.dataset.act==='ta-bort'?{typ:'ta-bort',namn:key,nyckel:myKeys[key]}:{typ:'anmal',namn:key};
   try{
     const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await res.json().catch(()=>({}));
     if(!res.ok)throw new Error(j.fel||'Det gick inte.');
-    if(body.typ==='ta-bort'){delete myKeys[key];store.set('yr-nycklar',myKeys);mine.delete(key);gone.add(key);await loadBoards()}
+    // Ta bort gäller namnet i alla tre lägena
+    if(body.typ==='ta-bort'){delete myKeys[key];store.set('yr-nycklar',myKeys);[...mine.keys()].forEach(k=>{if(mine.get(k).key===key)mine.delete(k)});gone.add(key);await loadBoards()}
     else{b.textContent='Anmäld';b.setAttribute('aria-label','Anmäld')}
   }catch(err){b.disabled=false;modeEl.textContent=err.message}
 });
@@ -1210,59 +1265,72 @@ $('#wipe').addEventListener('click',async()=>{
   btn.disabled=false;btn.textContent='Radera mina uppgifter';
   msg.textContent=fail?'Det som fanns i webbläsaren är raderat, men alla namn i topplistan gick inte att nå. Tryck Anmäl vid dem så tas de bort.':'Klart. Allt som sparats här är raderat, och dina namn är borttagna ur topplistan.';
 });
-function frame(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
-  let dU;
-  if(drag){if(now-drag.time>60)vel*=Math.exp(-dt*8);dU=pendS}
-  else{vel*=Math.exp(-dt*(calm?4:.55));dU=vel*dt;ang+=dU}
-  angU+=dU;
-  const rd=round;
-  if(rd&&rd.phase==='cd'){vel=0;
-    if(now-rd.t0>=3000){rd.phase='run';rd.t1=rd.ts=now;rd.sec=10;rd.u0=angU;countEl.textContent='Kör!';fx.go();
-      if(rd.mode==='pricka'){goBtn.disabled=false;goBtn.textContent='Stopp!'}
-      setTimeout(()=>{if(round===rd&&rd.phase==='run'&&!rd.paus)countEl.hidden=true},700)}
-    else{const c=String(3-Math.floor((now-rd.t0)/1000));if(countEl.textContent!==c){countEl.textContent=c;fx.count()}}}
-  else if(rd&&rd.phase==='run'){
-    const el=(now-rd.t1)/1000;
-    if(rd.mode==='rekord'){
-      // Count what the player spins, never faster than the game's own speed cap
-      const fd=drag?pend:Math.abs(dU);rd.rev+=Math.min(fd,MAXV*dt)/360;
-      const left=Math.max(0,10-el);
-      const sec=Math.ceil(left);if(sec<rd.sec){rd.sec=sec;if(sec>=1&&sec<=3)fx.tick()}
-      // Record the head's angle 20 times a second for the next ghost, and play back the old one
-      const gi=Math.min(200,Math.floor(el*20));
-      while(rd.gs.length<=gi){rd.gs.push(Math.round(angU-rd.u0));rd.gr.push(Math.round(rd.rev*10))}
-      if(rd.ghost){const g=rd.ghost,x=Math.min(g.a.length-1,el*20),i=Math.floor(x),j=Math.min(g.a.length-1,i+1),ga=g.a[i]+(g.a[j]-g.a[i])*(x-i);
-        if(!quiet)gHead.setAttribute('transform',`rotate(${(ga%360).toFixed(1)})`);
-        ghostV.textContent=`Spöket ${fmt(g.r[i]/10)} varv`}
-      hudT.textContent=fmt(left)+' s';hudV.textContent=rd.mot?`${fmt(rd.rev)} av ${fmt(rd.mot.varv)} varv`:fmt(rd.rev)+' varv';
-      if(left<=0)finish();
-    }else if(rd.mode==='pricka'){
-      if(rd.paus){if(now>=rd.paus){rd.paus=0;countEl.hidden=true;countEl.classList.remove('small');
-          if(rd.res.length>=3)finishPricka();
-          else{rd.i++;const m=pickTarget(d);rd.mal.push(m);rd.ts=now;showMark(m);hudV.textContent=`Mål ${m} %`;live.textContent=`Nästa mål: ${m} procent.`;fx.count()}}}
-      else{const left=Math.max(0,15-(now-rd.ts)/1000);hudT.textContent=fmt(left)+' s';if(left<=0)stopTarget(true)}
-    }else{
-      const left=Math.max(0,30-el),c=bandAt(rd,el),inne=Math.abs(d-c)<=10;
-      showBand(c);
-      if(inne)rd.in+=dt;
-      if(inne!==rd.inne){if(rd.inne!==null)fx.band(inne);rd.inne=inne;meterEl.classList.toggle('out',!inne)}
-      if(d>=99.5)unlock('krans',rd.nya);
-      hudT.textContent=fmt(left)+' s';hudV.textContent=`I bandet ${fmt(rd.in)} s`;
-      if(left<=0)finishLagom();
-    }
-  }
-  // Whole turns in each direction: a sound, and the counts behind the collection
-  spunM+=Math.max(0,dU);spunW+=Math.max(0,-dU);
+// Spelet går i fasta steg om 1/60 sekund, samma steg som servern räknar med. Rörelsen i varje steg
+// är ett helt antal tiondels grader och aldrig mer än taket. Bilder och ljud följer skärmen.
+const DEC=Math.exp(-.55/F.STEG),DEC_CALM=Math.exp(-4/F.STEG);
+function stepOnce(share){
+  const rd=round,cd=rd&&rd.phase==='cd';
+  let raw;
+  if(cd){vel=0;raw=0}
+  else if(drag)raw=share;
+  else{vel*=calm?DEC_CALM:DEC;raw=vel/F.STEG}
+  const x=Math.max(-F.TAK,Math.min(F.TAK,Math.round(raw*10))),deg=x/10;
+  angPrev=ang;ang+=deg;angU+=deg;
+  if(ang>=360||ang<=-360){const w=ang-ang%360;ang-=w;angPrev-=w}
+  // Hela varv åt varje håll: ett ljud, och det som samlingen räknar
+  spunM+=Math.max(0,deg);spunW+=Math.max(0,-deg);
   if(spunM>=360){spunM%=360;fx.turn();onTurn(1)}
   if(spunW>=360){spunW%=360;fx.turn();onTurn(-1)}
-  pend=0;pendS=0;
-  ang%=360;
-  const rps=Math.abs(vel)/360;
-  // Pricka and Lagom yr use a calmer meter, so it can be steered: about 6 % per turn and second instead of 22
-  const soft=rd&&rd.phase!=='done'&&rd.mode!=='rekord';
-  d+=(soft?rps*6-(rps<.3?7:1.5):rps*22-(rps<.3?9:2)-(calm?18:0))*dt;d=Math.max(0,Math.min(100,d));
+  if(rd&&rd.phase==='run'){runStep(rd,x);return}
+  if(cd&&rd.mode!=='rekord'){d=0;sF=0;return}
+  sF=F.fart(sF,x);d=F.matare(d,sF,false,calm);
   if(calm&&d<1)calm=0;
+}
+function runStep(rd,x){
+  const S=rd.sim,h=F.steg(S,x,rd.stopReq);
+  rd.stopReq=false;d=S.d;sF=S.s;
+  if(rd.mode==='rekord'){
+    // Huvudets vinkel 20 gånger i sekunden blir nästa spöke
+    if(S.n%3===0){rd.gs.push(Math.round(angU-rd.u0));rd.gr.push(Math.floor(S.summa/360))}
+    const sec=Math.ceil((F.LANGD.rekord-S.n)/F.STEG);if(sec<rd.sec){rd.sec=sec;if(sec>=1&&sec<=3)fx.tick()}
+    if(S.klar)finish();
+  }else if(rd.mode==='pricka'){
+    if(h&&h.typ==='stopp')showStop(h);
+    else if(h&&h.typ==='mal')showTarget(h.mal);
+    if(S.klar)finishPricka();
+  }else{
+    if(S.i!==rd.inne){if(rd.inne!=null)fx.band(S.i);rd.inne=S.i;meterEl.classList.toggle('out',!S.i)}
+    if(S.d>=99.5)unlock('krans',rd.nya);
+    if(S.klar)finishLagom();
+  }
+}
+function frame(now){
+  // Tiden går bara framåt, och högst en tiondels sekund per bild
+  const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=Math.max(last,now);t+=dt;
+  if(drag&&now-drag.time>60)vel*=Math.exp(-dt*8);
+  const rc=round;
+  if(rc&&rc.phase==='cd'){
+    if(now-rc.t0>=3000){rc.phase='run';rc.sec=10;rc.u0=angU;if(!rc.sim)prepare(rc);countEl.textContent='Kör!';fx.go();
+      if(rc.mode==='pricka'){goBtn.disabled=false;goBtn.textContent='Stopp!'}
+      setTimeout(()=>{if(round===rc&&rc.phase==='run'&&rc.sim.fas!=='paus')countEl.hidden=true},700)}
+    else{const c=String(3-Math.floor((now-rc.t0)/1000));if(countEl.textContent!==c){countEl.textContent=c;fx.count()}}}
+  // Fasta steg. En långsam eller dold flik tar högst sex steg åt gången, så spelet väntar i stället för att hoppa.
+  acc+=dt*F.STEG;let n=Math.floor(acc);acc-=n;if(n>6){n=6;acc=0}
+  if(n){const share=pendS/n;pendS=0;for(let i=0;i<n;i++)stepOnce(share)}
+  const rd=round;
+  if(rd&&rd.phase==='run'){
+    const S=rd.sim;
+    if(rd.mode==='rekord'){
+      const left=Math.max(0,(F.LANGD.rekord-S.n)/F.STEG),rev=Math.floor(S.summa/360)/10;
+      if(rd.ghost){const g=rd.ghost,x=Math.min(g.a.length-1,(S.n+acc)/3),i=Math.floor(x),j=Math.min(g.a.length-1,i+1),ga=g.a[i]+(g.a[j]-g.a[i])*(x-i);
+        if(!quiet)gHead.setAttribute('transform',`rotate(${(ga%360).toFixed(1)})`);
+        ghostV.textContent=`Spöket ${fmt(g.r[i]/10)} varv`}
+      hudT.textContent=fmt(left)+' s';hudV.textContent=rd.mot?`${fmt(rev)} av ${fmt(rd.mot.varv)} varv`:fmt(rev)+' varv';
+    }else if(rd.mode==='pricka'){if(S.fas==='mal')hudT.textContent=fmt(Math.max(0,(F.MAL_STEG-S.t)/F.STEG))+' s'}
+    else{showBand(S.c);hudT.textContent=fmt(Math.max(0,(F.LANGD.lagom-S.n)/F.STEG))+' s';hudV.textContent=`I bandet ${fmt(S.inne/F.STEG)} s`}
+  }
+  const rps=sF/60;
+  const soft=rd&&rd.phase!=='done'&&rd.mode!=='rekord';
   const k=d/100,still=quiet;
   if(!drag&&!busy()&&Math.abs(vel)<1&&d<.5&&!document.hidden){stillT+=dt;if(stillT>=20)unlock('still')}else stillT=0;
   if(d>=40&&!hats.har.includes('mossa'))unlock('mossa',busy()?round.nya:null);
@@ -1281,7 +1349,7 @@ function frame(now){
     if(p>=1){popT=-1;popEls.forEach(s=>s.setAttribute('opacity','0'))}}
   fx.frame(Math.min(1,Math.abs(vel)/MAXV),k);
 
-  head.setAttribute('transform',`rotate(${ang.toFixed(2)} 300 300)`);
+  head.setAttribute('transform',`rotate(${(angPrev+(ang-angPrev)*acc).toFixed(2)} 300 300)`);
   burst.setAttribute('transform',`rotate(${bAng.toFixed(2)})`);
   sway.setAttribute('transform',still?'':`rotate(${(Math.sin(t*1.7)*k*7).toFixed(2)} 300 600)`);
 

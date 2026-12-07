@@ -1,34 +1,49 @@
-// Topplista för yr.nu: flest varv på 10 sekunder.
+// Topplistor för yr.nu: Rekord (flest varv på 10 sekunder), Pricka (minst sammanlagt avstånd
+// till tre mål) och Lagom yr (flest sekunder i bandet av 30).
 // Körs som en Vercel-funktion och sparar i Upstash Redis via dess REST-API.
+//
+// Sidan skickar inte ett färdigt resultat utan huvudets rörelse steg för steg. Servern spelar
+// om rundan med samma fysik som sidan (../fysik.js) och räknar själv fram resultatet.
+// Rörelsespåret kontrolleras och kastas direkt; det sparas aldrig.
 //
 // Miljövariabler (sätts i Vercel):
 //   UPSTASH_REDIS_REST_URL och UPSTASH_REDIS_REST_TOKEN
 //     (eller KV_REST_API_URL och KV_REST_API_TOKEN, som Vercels Upstash-koppling kan sätta)
 //   TOPPLISTA_SECRET  lång slumpad sträng som signerar rundor
-//   TOPPLISTA_ADMIN   lång slumpad sträng för ägarens borttagning och anmälningar
+//   TOPPLISTA_ADMIN   lång slumpad sträng för ägarens borttagning, anmälningar och granskning
 //
-// Sparas: förnamn, antal varv och datum. Inga IP-adresser sparas.
+// Sparas: förnamn, resultat och datum. Inga IP-adresser sparas.
 // En gång per dygn raderas namn vars rekord på Alla tider är äldre än ett år,
 // och namn som inte längre finns på någon lista.
 
+import '../fysik.js';
+
+const F = globalThis.YrFysik;
+
 export const config = { runtime: 'edge' };
 
-const MAX_VARV = 75;          // spelet tillåter högst 2600 grader/s, alltså cirka 72,2 varv på 10 s
-const RUNDA_MS = 10000;       // en runda är 10 sekunder lång
 const RUNDA_MAX_MS = 30 * 60 * 1000;
 const BEHALL = 200;           // så många namn sparas per lista
 const VISA = 10;
 const PER_MINUT = 6;          // inskick per anonym nyckel och minut
 const PER_TIMME = 3000;       // inskick totalt per timme
 const SPARA_DAGAR = 365;      // ett namn på Alla tider raderas ett år efter sitt senaste rekord
+const GRANSKA_MAX = 100;      // så många misstänkta rundor sparas för ägaren att titta på
+const GRANSKA_DAGAR = 30;
+
+// Rekord behåller sina gamla nycklar. I Pricka vinner lägst; poängen sparas som heltal.
+const LAGEN = {
+  rekord: { alla: 'yr:alla', dag: (d) => 'yr:dag:' + d, datum: 'yr:datum', hogre: true, skala: 100 },
+  pricka: { alla: 'yr:pricka:alla', dag: (d) => 'yr:pricka:dag:' + d, datum: 'yr:pricka:datum', hogre: false, skala: 10 },
+  lagom: { alla: 'yr:lagom:alla', dag: (d) => 'yr:lagom:dag:' + d, datum: 'yr:lagom:datum', hogre: true, skala: 10 },
+};
+const LISTOR = Object.entries(LAGEN);
 
 const K = {
-  alla: 'yr:alla',
-  dag: (d) => 'yr:dag:' + d,
   namn: 'yr:namn',
-  datum: 'yr:datum',
   agare: 'yr:agare',
   anmalda: 'yr:anmalda',
+  granska: 'yr:granska',
   runda: (id) => 'yr:runda:' + id,
   takt: (h) => 'yr:takt:' + h,
   timme: (h) => 'yr:timme:' + h,
@@ -89,6 +104,7 @@ function lika(a, b) {
 }
 
 const datum = (ms = Date.now()) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm' }).format(new Date(ms));
+const lasJson = (x) => { try { return JSON.parse(x); } catch { return null; } };
 
 const arBokstav = (c) => /\p{L}/u.test(c) && /\p{Script=Latin}/u.test(c);
 export { stada };
@@ -120,24 +136,34 @@ async function takt(req) {
   return null;
 }
 
-async function lista(key, withDate) {
-  const r = await redis([['ZRANGE', key, '0', String(VISA - 1), 'REV', 'WITHSCORES']]);
-  const flat = r[0] || [];
-  const rows = [];
-  for (let i = 0; i < flat.length; i += 2) rows.push({ key: flat[i], varv: Number(flat[i + 1]) / 100 });
-  if (!rows.length) return rows;
-  const keys = rows.map((x) => x.key);
-  const cmds = [['HMGET', K.namn, ...keys]];
-  if (withDate) cmds.push(['HMGET', K.datum, ...keys]);
-  const [namn, dat] = await redis(cmds);
-  return rows.map((x, i) => ({ namn: namn[i] || x.key, key: x.key, varv: x.varv, ...(withDate ? { datum: dat[i] || '' } : {}) }));
-}
-
-// Listan sparas 30 sekunder i Vercels cache, så att de flesta besök inte kostar något i databasen.
-// Sidan lägger själv in det spelaren just sparat eller tagit bort.
+// Alla sex listor i två anrop till databasen (tio kommandon).
+// Listorna sparas 60 sekunder i Vercels cache, så att de flesta besök inte kostar något i databasen
+// och gratisnivån i Upstash räcker även med besökare dygnet runt. Sidan lägger själv in det
+// spelaren just sparat eller tagit bort.
 async function hamta() {
-  const [idag, alla] = await Promise.all([lista(K.dag(datum()), false), lista(K.alla, true)]);
-  return json({ dag: datum(), idag, alla }, 200, { 'Cache-Control': 'public, s-maxage=30, stale-while-revalidate=30' });
+  const d = datum();
+  const r = await redis(LISTOR.flatMap(([, l]) => [l.dag(d), l.alla].map((key) =>
+    ['ZRANGE', key, '0', String(VISA - 1), ...(l.hogre ? ['REV'] : []), 'WITHSCORES'])));
+  const rader = r.map((flat, i) => {
+    const l = LISTOR[i >> 1][1], ut = [];
+    for (let j = 0; j < (flat || []).length; j += 2) ut.push({ key: flat[j], v: Number(flat[j + 1]) / l.skala });
+    return ut;
+  });
+  const keys = [...new Set(rader.flat().map((x) => x.key))];
+  const extra = keys.length ? await redis([['HMGET', K.namn, ...keys], ...LISTOR.map(([, l]) => ['HMGET', l.datum, ...keys])]) : [];
+  const plats = new Map(keys.map((k, i) => [k, i]));
+  const namn = (k) => extra[0][plats.get(k)] || k;
+  const listor = {};
+  LISTOR.forEach(([lage], j) => {
+    listor[lage] = {
+      idag: rader[j * 2].map((x) => ({ namn: namn(x.key), key: x.key, v: x.v })),
+      alla: rader[j * 2 + 1].map((x) => ({ namn: namn(x.key), key: x.key, v: x.v, datum: extra[j + 1][plats.get(x.key)] || '' })),
+    };
+  });
+  // idag och alla på toppnivå är rekordlistan i det gamla formatet, för sidor som inte hunnit laddas om
+  const gammal = (x) => ({ ...x, varv: x.v });
+  return json({ dag: d, idag: listor.rekord.idag.map(gammal), alla: listor.rekord.alla.map(gammal), listor }, 200,
+    { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=60' });
 }
 
 async function start() {
@@ -147,16 +173,25 @@ async function start() {
   return json({ token: `${id}.${t}.${sig}` });
 }
 
+const varvFor = (lage, v) => (lage === 'rekord' ? { varv: v } : {});
+
 async function spara(req, body) {
   const [id, t, sig] = String(body.token || '').split('.');
-  const alder = Date.now() - Number(t);
   if (!id || !t || !lika(sig, await hmac(`runda:${id}.${t}`))) return fel('Rundan kunde inte kontrolleras. Kör en ny runda.');
-  if (!(alder >= RUNDA_MS)) return fel('Rundan hann inte bli klar. Kör en ny runda.');
+  const alder = Date.now() - Number(t);
   if (alder > RUNDA_MAX_MS) return fel('Rundan är för gammal. Kör en ny runda.');
+  if (body.version !== F.VERSION || !Array.isArray(body.spar)) return fel('Sidan har uppdaterats. Ladda om sidan och kör en ny runda.', 409);
+  const lage = Object.hasOwn(LAGEN, body.lage) ? body.lage : null;
+  if (!lage) return fel('Okänt läge.');
+  const l = LAGEN[lage];
 
-  const varv = Number(body.varv);
-  if (!Number.isFinite(varv) || varv <= 0 || varv > MAX_VARV) return fel('Det resultatet går inte att spara.');
-  const poang = Math.round(varv * 100);
+  // Spela om rundan: rörelsen får aldrig gå fortare än spelets tak och spåret ska vara lika långt som rundan
+  const k = F.kontrollera(lage, F.fro(id), body.spar, body.stopp);
+  if (k.fel) return fel('Rundan kunde inte kontrolleras. Kör en ny runda.');
+  if (!(alder >= k.R.n * 1000 / F.STEG)) return fel('Rundan hann inte bli klar. Kör en ny runda.');
+  const v = k.v;
+  if (lage !== 'pricka' && !(v > 0)) return fel('Det resultatet går inte att spara.');
+  const poang = Math.round(v * l.skala);
 
   const n = kollaNamn(body.namn);
   if (n.fel) return fel(n.fel);
@@ -169,81 +204,101 @@ async function spara(req, body) {
   if (forst !== 'OK') return fel('Den här rundan är redan sparad.', 409);
 
   const d = datum();
-  const dagKey = K.dag(d);
+
+  // En runda som ser ut som ett skript hamnar hos ägaren i stället för på listan
+  if (F.misstankt(body.spar)) {
+    const post = JSON.stringify({ id: id.slice(0, 8), lage, key: n.key, namn: n.namn, v, datum: d });
+    await redis([
+      ['LPUSH', K.granska, post],
+      ['LTRIM', K.granska, '0', String(GRANSKA_MAX - 1)],
+      ['EXPIRE', K.granska, String(GRANSKA_DAGAR * 86400)],
+    ]);
+    return json({ ok: true, lage, namn: n.namn, key: n.key, v, ...varvFor(lage, v), dold: true, forbattrad: false, platsAlla: null, platsIdag: null, nyckel: null });
+  }
+
+  const dagKey = l.dag(d);
+  const flagga = l.hogre ? 'GT' : 'LT';
   const [chAlla, chDag] = await redis([
-    ['ZADD', K.alla, 'GT', 'CH', String(poang), n.key],
-    ['ZADD', dagKey, 'GT', 'CH', String(poang), n.key],
+    ['ZADD', l.alla, flagga, 'CH', String(poang), n.key],
+    ['ZADD', dagKey, flagga, 'CH', String(poang), n.key],
     ['EXPIRE', dagKey, String(3 * 86400)],
     ['HSET', K.namn, n.key, n.namn],
   ]);
 
   let nyckel = null;
   const cmds = [];
-  if (chAlla) cmds.push(['HSET', K.datum, n.key, d]);
+  if (chAlla) cmds.push(['HSET', l.datum, n.key, d]);
   if (chAlla || chDag) {
     nyckel = b64u(crypto.getRandomValues(new Uint8Array(18)));
     cmds.push(['HSET', K.agare, n.key, await hmac('agare:' + nyckel)]);
   }
-  cmds.push(
-    ['ZREMRANGEBYRANK', K.alla, '0', String(-(BEHALL + 1))],
-    ['ZREMRANGEBYRANK', dagKey, '0', String(-(BEHALL + 1))],
-    ['ZREVRANK', K.alla, n.key],
-    ['ZREVRANK', dagKey, n.key],
-    ['ZSCORE', dagKey, n.key],
-  );
+  const trim = (key) => (l.hogre ? ['ZREMRANGEBYRANK', key, '0', String(-(BEHALL + 1))] : ['ZREMRANGEBYRANK', key, String(BEHALL), '-1']);
+  const rank = (key) => [l.hogre ? 'ZREVRANK' : 'ZRANK', key, n.key];
+  cmds.push(trim(l.alla), trim(dagKey), rank(l.alla), rank(dagKey), ['ZSCORE', dagKey, n.key]);
   const r = await redis(cmds);
   const [rankAlla, rankDag, bastaDag] = r.slice(-3);
   await stada().catch((e) => console.error('städning', e));
 
   return json({
     ok: true,
+    lage,
     namn: n.namn,
     key: n.key,
+    v,
+    ...varvFor(lage, v),
     forbattrad: Boolean(chAlla || chDag),
     platsAlla: rankAlla === null ? null : rankAlla + 1,
     platsIdag: rankDag === null ? null : rankDag + 1,
-    bastaIdag: bastaDag === null ? null : Number(bastaDag) / 100,
+    bastaIdag: bastaDag === null ? null : Number(bastaDag) / l.skala,
     nyckel,
   });
 }
 
 // Körs högst en gång per dygn, i samband med att någon sparar ett resultat.
+// Hämtar alla listor hela (högst 200 namn var) i stället för att fråga om varje namn.
 async function stada() {
   const idag = datum();
   const [forst] = await redis([['SET', K.stadat(idag), '1', 'EX', String(2 * 86400), 'NX']]);
   if (forst !== 'OK') return 0;
   const grans = datum(Date.now() - SPARA_DAGAR * 86400000);
   const igar = datum(Date.now() - 86400000);
-  const [datumAlla, namnKeys] = await redis([['HGETALL', K.datum], ['HKEYS', K.namn]]);
-  const gamla = new Set();
-  for (let i = 0; i < (datumAlla || []).length; i += 2) if (datumAlla[i + 1] < grans) gamla.add(datumAlla[i]);
-  const keys = [...new Set([...(namnKeys || []), ...gamla])];
-  if (!keys.length) return 0;
-  const finns = await redis(keys.flatMap((k) => [['ZSCORE', K.alla, k], ['ZSCORE', K.dag(idag), k], ['ZSCORE', K.dag(igar), k]]));
-  const cmds = [];
-  let raderade = 0;
-  keys.forEach((k, i) => {
-    const iAlla = finns[i * 3] !== null && !gamla.has(k);
-    const iDag = finns[i * 3 + 1] !== null || finns[i * 3 + 2] !== null;
-    if (gamla.has(k)) cmds.push(['ZREM', K.alla, k], ['HDEL', K.datum, k]);
-    // Namnet behövs så länge det står på någon lista; annars tas allt om det bort
-    if (!iAlla && !iDag) { cmds.push(['HDEL', K.namn, k], ['HDEL', K.datum, k], ['HDEL', K.agare, k]); raderade++; }
+  const svar = await redis([
+    ['HKEYS', K.namn],
+    ['LRANGE', K.granska, '0', '-1'],
+    ...LISTOR.flatMap(([, l]) => [['HGETALL', l.datum], ['ZRANGE', l.alla, '0', '-1'], ['ZRANGE', l.dag(idag), '0', '-1'], ['ZRANGE', l.dag(igar), '0', '-1']]),
+  ]);
+  const alla = new Set(svar[0] || []), kvar = new Set(), cmds = [];
+  for (const x of svar[1] || []) { const p = lasJson(x); if (p) kvar.add(p.key); }
+  LISTOR.forEach(([, l], j) => {
+    const [dat, iAlla, dag1, dag2] = svar.slice(2 + j * 4, 6 + j * 4);
+    const gamla = new Set();
+    for (let i = 0; i < (dat || []).length; i += 2) if (dat[i + 1] < grans) gamla.add(dat[i]);
+    for (const k of gamla) { cmds.push(['ZREM', l.alla, k], ['HDEL', l.datum, k]); alla.add(k); }
+    for (const k of iAlla || []) if (!gamla.has(k)) kvar.add(k);
+    for (const k of [...(dag1 || []), ...(dag2 || [])]) kvar.add(k);
   });
+  // Namnet behövs så länge det står på någon lista; annars tas allt om det bort
+  let raderade = 0;
+  for (const k of alla) {
+    if (kvar.has(k)) continue;
+    cmds.push(['HDEL', K.namn, k], ['HDEL', K.agare, k], ...LISTOR.map(([, l]) => ['HDEL', l.datum, k]));
+    raderade++;
+  }
   if (cmds.length) await redis(cmds);
   return raderade;
 }
 
 async function taBortNamn(key) {
-  const igar = datum(Date.now() - 86400000);
-  await redis([
-    ['ZREM', K.alla, key],
-    ['ZREM', K.dag(datum()), key],
-    ['ZREM', K.dag(igar), key],
+  const idag = datum(), igar = datum(Date.now() - 86400000);
+  const svar = await redis([
+    ...LISTOR.flatMap(([, l]) => [['ZREM', l.alla, key], ['ZREM', l.dag(idag), key], ['ZREM', l.dag(igar), key], ['HDEL', l.datum, key]]),
     ['HDEL', K.namn, key],
-    ['HDEL', K.datum, key],
     ['HDEL', K.agare, key],
     ['SREM', K.anmalda, key],
+    ['LRANGE', K.granska, '0', '-1'],
   ]);
+  const bort = (svar[svar.length - 1] || []).filter((x) => lasJson(x)?.key === key);
+  if (bort.length) await redis(bort.map((x) => ['LREM', K.granska, '0', x]));
 }
 
 async function taBort(body) {
@@ -264,6 +319,21 @@ async function anmal(req, body) {
   return json({ ok: true });
 }
 
+// Ägaren släpper in en granskad runda på listorna
+async function godkann(body) {
+  const [lista] = await redis([['LRANGE', K.granska, '0', '-1']]);
+  const rad = (lista || []).find((x) => lasJson(x)?.id === String(body.id || ''));
+  if (!rad) return fel('Hittar ingen sådan runda.', 404);
+  const p = lasJson(rad), l = LAGEN[p.lage];
+  if (!l) return fel('Okänt läge.');
+  const flagga = l.hogre ? 'GT' : 'LT', poang = String(Math.round(p.v * l.skala));
+  const cmds = [['ZADD', l.alla, flagga, 'CH', poang, p.key], ['HSET', K.namn, p.key, p.namn], ['LREM', K.granska, '0', rad]];
+  if (p.datum >= datum(Date.now() - 86400000)) cmds.push(['ZADD', l.dag(p.datum), flagga, poang, p.key], ['EXPIRE', l.dag(p.datum), String(3 * 86400)]);
+  const [ch] = await redis(cmds);
+  if (ch) await redis([['HSET', l.datum, p.key, p.datum]]);
+  return json({ ok: true });
+}
+
 function arAdmin(token) {
   const { admin } = env();
   return admin.length >= 16 && lika(String(token || ''), admin);
@@ -276,8 +346,12 @@ export default async function handler(req) {
   try {
     if (req.method === 'GET') {
       const q = new URL(req.url).searchParams;
-      if (q.has('anmalda')) {
+      if (q.has('anmalda') || q.has('granska')) {
         if (!arAdmin(req.headers.get('x-admin'))) return fel('Ingen behörighet.', 403);
+        if (q.has('granska')) {
+          const [lista] = await redis([['LRANGE', K.granska, '0', '-1']]);
+          return json({ granska: (lista || []).map(lasJson).filter(Boolean) });
+        }
         const [lista] = await redis([['SMEMBERS', K.anmalda]]);
         return json({ anmalda: lista || [] });
       }
@@ -295,6 +369,9 @@ export default async function handler(req) {
         if (!arAdmin(req.headers.get('x-admin'))) return fel('Ingen behörighet.', 403);
         await taBortNamn(String(body.namn || '').toLocaleLowerCase('sv'));
         return json({ ok: true });
+      case 'admin-godkann':
+        if (!arAdmin(req.headers.get('x-admin'))) return fel('Ingen behörighet.', 403);
+        return await godkann(body);
       default: return fel('Okänd åtgärd.');
     }
   } catch (err) {

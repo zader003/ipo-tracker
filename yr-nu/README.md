@@ -1,9 +1,10 @@
 # yr.nu – Yr i bollen
 
-En lekfull sida där man snurrar ett huvud tills man blir yr i bollen. Har tre lägen (Rekord, Pricka och Lagom yr), en gemensam topplista för rekordrundan där man skriver sitt förnamn, ett spöke av ens egen bästa runda och en samling hattar, tröjor och märken. Sidan går att installera som app och fungerar utan nät.
+En lekfull sida där man snurrar ett huvud tills man blir yr i bollen. Har tre lägen (Rekord, Pricka och Lagom yr) med var sin gemensam topplista där man skriver sitt förnamn, ett spöke av ens egen bästa runda och en samling hattar, tröjor och märken. Sidan går att installera som app och fungerar utan nät.
 
 - `index.html` – hela sidan. Fungerar på egen hand; utan server visas en topplista som bara finns på den egna enheten.
-- `api/topplista.js` – Vercel-funktion som sparar topplistan i Upstash Redis.
+- `api/topplista.js` – Vercel-funktion som kontrollerar rundor och sparar topplistorna i Upstash Redis.
+- `fysik.js` – spelets fysik: fasta tidssteg, yrselmätaren, målen i Pricka och bandet i Lagom yr. Både sidan och servern använder filen, så att servern kan räkna om varje runda.
 - `fonts/` – typsnitten Shrikhand och Nunito (SIL Open Font License). De ligger här så att inga besökare skickas till Google.
 - `dela.png` – bilden som chattappar visar när någon delar en länk till yr.nu (1200 × 630, 145 kB).
 - `favicon.svg` – ikonen i webbläsarens flik.
@@ -17,7 +18,8 @@ Fler funktioner:
 - **Ljud och vibration.** Ljudet skapas i webbläsaren (inga ljudfiler): ett sus som följer farten, en ton som stiger med yrseln, ett pling per varv och små melodier vid ny nivå och ny hatt. Det startar först när spelaren rör sidan, och en iPhone på ljudlöst förblir tyst. Vibration finns bara i Chrome och liknande på Android; på iPhone visas ingen vibrationsknapp. Båda är på från början utom i lugnt läge, och spelarens val sparas.
 - **Delning.** Utmaningslänken skickas med en kort rad med emojier som visar resultatet, ungefär som Wordle. Sidan har Open Graph-taggar, så WhatsApp, Snapchat, iMessage och andra visar `dela.png` som förhandsbild. Bilden visar inget namn eller resultat.
 - **Paus.** Efter fem rundor i rad föreslår sidan en paus.
-- **Tre lägen.** *Rekord* är flest varv på 10 sekunder och det enda läget med topplista. I *Pricka* visas tre mål mellan 25 och 85 %; spelaren snurrar och stoppar mätaren så nära målet som möjligt (knappen Stopp, mellanslag eller ett tryck på huvudet). Lägst sammanlagd skillnad vinner. I *Lagom yr* ska yrseln hållas inom ett band i 30 sekunder medan bandet sakta flyttar sig; i lugnt läge står bandet still. I Pricka och Lagom yr stiger yrseln långsammare, och de går att spela med tangentbordet. Resultaten i dem sparas bara i webbläsaren.
+- **Tre lägen.** *Rekord* är flest varv på 10 sekunder. I *Pricka* visas tre mål mellan 25 och 85 %; spelaren snurrar och stoppar mätaren så nära målet som möjligt (knappen Stopp, mellanslag eller ett tryck på huvudet). Lägst sammanlagd skillnad vinner. I *Lagom yr* ska yrseln hållas inom ett band i 30 sekunder medan bandet sakta flyttar sig; i lugnt läge står bandet still. I Pricka och Lagom yr stiger yrseln långsammare, och de går att spela med tangentbordet.
+- **Topplistor i alla lägen.** Varje läge har en lista för idag och en för alla tider, och fliken ovanför listan väljer läge. I Pricka vinner lägst. Lagom yr i lugnt läge, där bandet står still, kan inte sparas i topplistan; sidan förklarar det i rutan efter rundan.
 - **Spöket.** Spelarens bästa rekordrunda sparas som ett halvgenomskinligt huvud i hörnet som snurrar likadant nästa gång, med antal varv bredvid. Knappen *Spöke* stänger av det. I lugnt läge visas bara siffran.
 - **Samlingen.** 12 hattar, 4 tröjor och 9 märken (två av dem hemliga) låses upp genom att snurra, pricka, hålla lagom, spela flera dagar och snurra många varv sammanlagt. Fyra hattar hör till högtider: Luciakronan 1–13 december, Tomteluvan 14 december–6 januari, Semlan i februari och Midsommarkransen i juni. Var och en går också att få på ett hemligt sätt resten av året:
   - Luciakronan: stanna mätaren på 13 % i Pricka.
@@ -27,7 +29,7 @@ Fler funktioner:
 
   Det spelaren har låst upp försvinner aldrig. Avsnittet *Samlingen* på sidan visar allt, och där väljer man hatt och tröja.
 - **Återställningskod.** Under Samlingen kan spelaren skapa en kod som `YR1-7Q8LJ-4-3A-HJ-1-16-1-7-1R-GI` och skriva in den i en annan webbläsare för att få tillbaka samling, bästa resultat och dagar. Koden räknas fram i webbläsaren och innehåller inget namn. Den har en kontrollsumma, så en felskriven kod avvisas. Den går att fuska fram, men den påverkar bara den egna samlingen, aldrig topplistan.
-- **Installera som app.** På Android och i Chrome på datorn erbjuder webbläsaren att installera sidan. På iPhone lägger man till den via Dela → Lägg till på hemskärmen. Service workern registreras bara på `yr.nu` och `localhost`. Den hämtar sidan från nätet i första hand, så att ändringar i `index.html` syns direkt, och använder den sparade kopian när nätet saknas. Typsnitt och ikoner tas från den sparade kopian. **Byt `CACHE = 'yr-v1'` i `sw.js` till `yr-v2` (och så vidare) när typsnitt eller ikoner ändras**, annars kan gamla filer ligga kvar. Topplistan (`/api/`) går alltid via nätet.
+- **Installera som app.** På Android och i Chrome på datorn erbjuder webbläsaren att installera sidan. På iPhone lägger man till den via Dela → Lägg till på hemskärmen. Service workern registreras bara på `yr.nu` och `localhost`. Den hämtar sidan och `fysik.js` från nätet i första hand, så att ändringar syns direkt och sidan alltid räknar likadant som servern, och använder den sparade kopian när nätet saknas. Typsnitt och ikoner tas från den sparade kopian. **Byt `CACHE = 'yr-v2'` i `sw.js` till `yr-v3` (och så vidare) när typsnitt eller ikoner ändras**, annars kan gamla filer ligga kvar. Topplistan (`/api/`) går alltid via nätet.
 
 ## Lägga ut sidan på yr.nu
 
@@ -35,12 +37,12 @@ Fler funktioner:
 2. **Databas.** I projektet: Storage (eller Marketplace) → Upstash for Redis → gratisplanen, region **Frankfurt (eu-central-1)** → koppla till projektet. Vercel sätter då `KV_REST_API_URL` och `KV_REST_API_TOKEN` (eller `UPSTASH_REDIS_REST_URL` och `UPSTASH_REDIS_REST_TOKEN`). Båda varianterna fungerar.
 3. **Två hemliga nycklar.** Settings → Environment Variables:
    - `TOPPLISTA_SECRET` – en lång slumpad sträng (minst 16 tecken), t.ex. från `openssl rand -base64 32`.
-   - `TOPPLISTA_ADMIN` – en annan lång slumpad sträng. Den använder du för att ta bort namn.
+   - `TOPPLISTA_ADMIN` – en annan lång slumpad sträng. Den använder du för att ta bort namn och granska misstänkta rundor.
    Deploya om efteråt så att nycklarna kommer med.
 4. **Domänen.** Settings → Domains → lägg till `yr.nu` och `www.yr.nu`. Vercel visar vilka DNS-poster som ska in hos registraren för yr.nu (normalt en A-post för `yr.nu` och en CNAME för `www`).
 5. **Testa.** Öppna yr.nu, kör en rekordrunda och spara. Under topplistan ska det stå "Listan är gemensam för alla som snurrar på yr.nu".
 
-Vercels gratisplan (Hobby) är för icke-kommersiellt bruk. Upstash gratisplan räcker gott för tusentals rundor per dag. Topplistan sparas 30 sekunder i Vercels cache, så att de flesta besök inte kostar något i databasen; sidan lägger själv in det spelaren just sparat eller tagit bort.
+Vercels gratisplan (Hobby) är för icke-kommersiellt bruk. Upstash gratisplan räcker gott för tusentals rundor per dag: att spara en runda kostar omkring 16 kommandon, och att hämta alla sex listorna kostar 10. Listorna sparas därför en minut i Vercels cache, så att de flesta besök inte kostar något i databasen; sidan lägger själv in det spelaren just sparat eller tagit bort.
 
 Förhandsbilden pekar på `https://yr.nu/dela.png`. Ligger sidan på en annan adress, byt `og:url` och `og:image` i `index.html`.
 
@@ -61,17 +63,36 @@ curl -X POST -H "x-admin: DIN_ADMIN_NYCKEL" -H "Content-Type: application/json" 
   -d '{"typ":"admin-ta-bort","namn":"exempelnamn"}' https://yr.nu/api/topplista
 ```
 
+Rundor som ser ut att vara gjorda av ett program (se nedan) hamnar inte på listan utan i en granskningslista. Den sparar högst 100 rundor och raderas 30 dagar efter den senaste. Se dem:
+
+```sh
+curl -H "x-admin: DIN_ADMIN_NYCKEL" "https://yr.nu/api/topplista?granska=1"
+```
+
+Släpp in en runda på listorna med dess `id`:
+
+```sh
+curl -X POST -H "x-admin: DIN_ADMIN_NYCKEL" -H "Content-Type: application/json" \
+  -d '{"typ":"admin-godkann","id":"1f4200ea"}' https://yr.nu/api/topplista
+```
+
+Vill du i stället bli av med den gör du ingenting, eller tar bort namnet med `admin-ta-bort` som ovan.
+
 Spärrlistan för olämpliga namn finns överst i `api/topplista.js` (`SPARR_DEL`, `SPARR_HELA` och `UNDANTAG`). Lägg till ord där vid behov.
 
 ## Hur fusk begränsas
 
-- Farten i spelet har ett tak på 2600 grader per sekund, så en runda kan ge högst cirka 72 varv. Servern avvisar allt över 75.
-- Bara det spelaren själv drar räknas under rundan; knappar och tangenter är låsta.
-- Varje runda får en signerad biljett från servern när den startar. Ett resultat godtas bara om biljetten är äkta, minst 10 sekunder gammal och inte redan använd.
-- Högst 6 godkända inskick per minut från samma anonyma nyckel (en hash av IP-adress och datum som försvinner efter en minut), och högst 3000 per timme totalt.
+- **Servern räknar själv.** Sidan skickar inte ett resultat utan huvudets rörelse i varje steg om 1/60 sekund: 600 tal i Rekord, 1800 i Lagom yr och högst 2952 i Pricka, plus när spelaren tryckte Stopp. Servern spelar om rundan med `fysik.js` och räknar fram resultatet. Spåret sparas aldrig.
+- **Taket.** Varje steg får vara högst 43,3 grader (2600 grader per sekund), så en rekordrunda kan ge högst 72,1 varv. Ett enda steg över taket, ett spår med fel längd eller decimaler där det ska vara heltal gör att rundan avvisas.
+- **Fasta steg.** Spelet räknar i fasta steg i stället för per bildruta. Samma rörelse ger därför samma resultat på en snabb och en långsam skärm, och servern får exakt samma svar som spelaren såg. Fysiken använder bara vanliga räknesätt, så att alla webbläsare räknar likadant.
+- **Biljetten.** Varje runda får en signerad biljett från servern när den startar. Ett resultat godtas bara om biljetten är äkta, inte redan använd och minst så gammal som rundan är lång. I Pricka och Lagom yr bestämmer biljetten också målen och bandets väg, så spelaren kan inte välja dem. Kommer biljetten inte före Kör! spelas rundan bara på enheten.
+- **Misstänkta rundor döljs.** Människor rör sig ryckigt. En runda med helt jämn fart i minst två sekunder, som inte heller saktar in som när man släpper huvudet, hamnar i granskningslistan i stället för på topplistan. Spelaren får veta att rundan syns när den har kollats. Ingen får ett felmeddelande, så ingen straffas av misstag.
+- **Gränser.** Högst 6 godkända inskick per minut från samma anonyma nyckel (en hash av IP-adress och datum som försvinner efter en minut), och högst 3000 per timme totalt.
 
-Den som verkligen vill fuska kan fortfarande skicka in ett påhittat resultat under taket. För en gratis leksak utan priser är det en rimlig nivå.
+Skyddet gör fusk dyrare, inte omöjligt. Den som läser `fysik.js` kan skriva ett program som tillverkar ryckiga rörelser som ser äkta ut. För en gratis leksak utan priser är det en rimlig nivå.
+
+`fysik.js` har ett versionsnummer (`VERSION`). Höj det när reglerna ändras, så ber servern sidor som inte hunnit laddas om att ladda om i stället för att räkna fel.
 
 ## Vad som sparas
 
-Förnamn, antal varv och datum. Varje lista behåller de 200 bästa namnen, dagslistor raderas efter tre dagar och namn på Alla tider raderas tolv månader efter sitt senaste rekord. Städningen körs högst en gång per dygn, när någon sparar ett resultat. Inga IP-adresser sparas. I spelarens webbläsare sparas bästa resultat i varje läge, senaste namnet, spöket, samlingen, antal dagar och varv, lugnt läge, ljud, vibration och spöke på eller av, en nyckel som låter spelaren ta bort sitt eget namn och en kopia av sidan för att den ska fungera utan nät. Knappen *Radera mina uppgifter* tömmer allt det utom kopian av sidan (som inte innehåller något om spelaren) och tar bort spelarens egna namn ur topplistan. Se `GDPR.md` för resten, och fyll i ditt namn och din kontaktadress där det står `FYLL I` i `index.html`.
+Förnamn, resultat och datum, i sex listor (idag och alla tider i tre lägen). Varje lista behåller de 200 bästa namnen, dagslistor raderas efter tre dagar och namn på Alla tider raderas tolv månader efter sitt senaste rekord. Städningen körs högst en gång per dygn, när någon sparar ett resultat. Inga IP-adresser och inga rörelsespår sparas. Misstänkta rundor sparas med förnamn, resultat och datum i högst 30 dagar för granskning. I spelarens webbläsare sparas bästa resultat i varje läge, senaste namnet, spöket, samlingen, antal dagar och varv, lugnt läge, ljud, vibration och spöke på eller av, en nyckel som låter spelaren ta bort sitt eget namn och en kopia av sidan för att den ska fungera utan nät. Knappen *Radera mina uppgifter* tömmer allt det utom kopian av sidan (som inte innehåller något om spelaren) och tar bort spelarens egna namn ur topplistan. Se `GDPR.md` för resten. Kontaktadressen joakim@b9.se står på sidan; fyll i ditt namn där det står `FYLL I` i `index.html`.

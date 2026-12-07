@@ -6,30 +6,32 @@ Det här dokumentet är för ägaren av yr.nu. Det innehåller en enkel förteck
 
 | | |
 |---|---|
-| **Personuppgiftsansvarig** | Ägaren av yr.nu (fyll i namn och e-post) |
-| **Behandling** | Offentlig topplista i spelet *Yr i bollen* |
-| **Ändamål** | Visa vilka som snurrat flest varv på 10 sekunder, idag och för alla tider |
+| **Personuppgiftsansvarig** | Ägaren av yr.nu (fyll i namn), kontakt joakim@b9.se |
+| **Behandling** | Offentliga topplistor i spelet *Yr i bollen*: Rekord, Pricka och Lagom yr |
+| **Ändamål** | Visa vilka som snurrat flest varv på 10 sekunder, kommit närmast målen i Pricka och hållit sig längst i bandet i Lagom yr, idag och för alla tider |
 | **Rättslig grund** | Berättigat intresse, artikel 6.1 f. Intresset är att visa en topplista i ett gratis spel. Det väger lätt för spelaren eftersom bara ett självvalt förnamn visas, och spelaren väljer själv att spara. |
 | **Registrerade** | Besökare som väljer att spara ett resultat, även barn och unga |
-| **Uppgifter i topplistan** | Förnamn (1 ord, 2–15 bokstäver), antal varv, datum för rekordet. En hashad nyckel som låter spelaren ta bort sitt eget namn. Anmälda namn. |
-| **Tillfälliga uppgifter** | IP-adressen görs om till en hash med hemlig nyckel och datum och används som räknare mot spam. Räknaren raderas efter 60 sekunder. IP-adressen sparas aldrig. |
+| **Uppgifter i topplistan** | Förnamn (1 ord, 2–15 bokstäver), resultat (varv, avstånd till målen eller sekunder i bandet), datum för rekordet. En hashad nyckel som låter spelaren ta bort sitt eget namn. Anmälda namn. |
+| **Tillfälliga uppgifter** | IP-adressen görs om till en hash med hemlig nyckel och datum och används som räknare mot spam. Räknaren raderas efter 60 sekunder. IP-adressen sparas aldrig. När ett resultat sparas skickas också huvudets rörelser under rundan (en lista med tal). Servern räknar om resultatet från dem och kastar dem direkt; de sparas aldrig. |
+| **Granskning** | En runda som ser ut att vara gjord av ett program (helt jämn fart) visas inte utan sparas med läge, förnamn, resultat och datum i en lista som bara ägaren ser. Högst 100 rundor; listan raderas 30 dagar efter den senaste. Ägaren kan släppa in en runda eller låta den försvinna. |
 | **I spelarens webbläsare** | Bästa resultat i varje läge, senast skrivna namn, spöket (hur huvudet snurrade i bästa rekordrundan), samlingen av hattar, tröjor och märken, antal dagar och varv, lugnt läge, val av ljud, vibration och spöke, nycklar för att ta bort eget namn, lokal topplista. En kopia av sidan, typsnitten och ikonerna sparas också, så att sidan fungerar utan nät; den innehåller inget om spelaren. Lämnar inte enheten utom när ett resultat sparas. Återställningskoden räknas fram i webbläsaren, innehåller inget namn och skickas ingenstans; spelaren flyttar den själv. Undantaget i LEK 9 kap. 28 § gäller, eftersom allt detta behövs för funktioner spelaren själv använder. |
 | **Mottagare** | Alla som besöker sidan ser topplistan. Personuppgiftsbiträden: Vercel (drift av sidan och funktionen) och Upstash (databas, region Frankfurt). |
 | **Överföring till tredje land** | Vercel och Upstash är amerikanska bolag. Skyddas genom deras databehandlingsavtal (standardavtalsklausuler och, om bolaget är certifierat, EU–USA Data Privacy Framework). Kontrollera certifieringen på dataprivacyframework.gov. |
-| **Lagringstid** | Dagslistor raderas efter 3 dygn. Varje lista behåller högst 200 namn. Ett namn på Alla tider raderas 12 månader efter sitt senaste rekord. Namn som inte längre finns på någon lista raderas vid den dagliga städningen. |
-| **Säkerhet** | HTTPS. Databasen nås bara från serverfunktionen med en hemlig nyckel. Rundor signeras, resultat och namn kontrolleras på servern, inskick begränsas per minut och timme. Namn visas som ren text på sidan. |
-| **Spelarens rättigheter** | Knappen *Ta bort* på den egna raden, *Anmäl* vid andra namn, *Radera mina uppgifter* för allt i webbläsaren och egna namn i listan. Förfrågningar besvaras inom en månad. Eftersom listan bara har förnamn behöver ingen identitet kontrolleras; det är bättre att ta bort ett namn för mycket. |
+| **Lagringstid** | Dagslistor raderas efter 3 dygn. Granskade rundor raderas efter högst 30 dagar. Varje lista behåller högst 200 namn. Ett namn på Alla tider raderas 12 månader efter sitt senaste rekord. Namn som inte längre finns på någon lista raderas vid den dagliga städningen. |
+| **Säkerhet** | HTTPS. Databasen nås bara från serverfunktionen med en hemlig nyckel. Rundor signeras och spelas om på servern, resultat och namn kontrolleras där, inskick begränsas per minut och timme. Namn visas som ren text på sidan. |
+| **Spelarens rättigheter** | Knappen *Ta bort* på den egna raden, *Anmäl* vid andra namn, *Radera mina uppgifter* för allt i webbläsaren och egna namn i listorna, eller e-post till joakim@b9.se. Förfrågningar besvaras inom en månad. Eftersom listan bara har förnamn behöver ingen identitet kontrolleras; det är bättre att ta bort ett namn för mycket. |
 
-Senast uppdaterad: 6 december 2026.
+Senast uppdaterad: 7 december 2026.
 
 ## Att göra för ägaren
 
-- [ ] **Namn och kontakt på sidan.** Sök efter `FYLL I` i `index.html` och skriv in ditt namn och en e-postadress i avsnittet *Om sidan och dina uppgifter*.
+- [x] **Kontakt på sidan.** E-postadressen joakim@b9.se står i avsnittet *Om sidan och dina uppgifter*.
+- [ ] **Namn på sidan.** Sök efter `FYLL I` i `index.html` och byt "en privatperson" mot ditt namn. Den som är personuppgiftsansvarig ska gå att identifiera (artikel 13).
 - [ ] **Region.** Välj Frankfurt (eu-central-1) när Upstash-databasen skapas. Ställ gärna in Vercel-funktionen på en EU-region också (Settings → Functions).
 - [ ] **Databehandlingsavtal.** Vercels och Upstashs avtal ingår i deras villkor. Läs igenom dem och spara en kopia eller länk tillsammans med det här dokumentet.
 - [ ] **Data Privacy Framework.** Sök upp Vercel och Upstash på dataprivacyframework.gov och notera om de är certifierade.
 - [ ] **Loggar.** Vercel sparar egna loggar över anrop. Lägg inte till egen loggning av IP-adresser, och använd inte Vercels betalda loggtjänster som sparar länge.
-- [ ] **Titta på anmälningar** någon gång i veckan, och oftare om sidan sprids. Ta bort uppenbart kränkande eller olagliga namn direkt (BBS-lagen 5 §). Kommandona finns i `README.md`.
+- [ ] **Titta på anmälningar och granskningslistan** någon gång i veckan, och oftare om sidan sprids. Ta bort uppenbart kränkande eller olagliga namn direkt (BBS-lagen 5 §). Kommandona finns i `README.md`.
 - [ ] **Om något läcker.** En läcka av förnamn och antal varv innebär sannolikt låg risk och behöver troligen inte anmälas till IMY. Skriv ändå ner vad som hände och vad du gjorde (artikel 33.5).
 - [ ] **Om sidan blir kommersiell** med reklam eller statistik: då behövs samtycke till kakor enligt PTS regler, och reglerna i EU:s DSA för värdtjänster gäller. Gå igenom det här dokumentet igen.
 
