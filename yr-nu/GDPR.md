@@ -6,7 +6,7 @@ Det här dokumentet är för ägaren av yr.nu. Det innehåller en enkel förteck
 
 | | |
 |---|---|
-| **Personuppgiftsansvarig** | Ägaren av yr.nu (fyll i namn), kontakt joakim@b9.se |
+| **Personuppgiftsansvarig** | Joakim Andersson, ägare av yr.nu, kontakt joakim@b9.se |
 | **Behandling** | Offentliga topplistor i spelet *Yr i bollen*: Rekord, Pricka och Lagom yr |
 | **Ändamål** | Visa vilka som snurrat flest varv på 10 sekunder, kommit närmast målen i Pricka och hållit sig längst i bandet i Lagom yr, idag och för alla tider |
 | **Rättslig grund** | Berättigat intresse, artikel 6.1 f. Intresset är att visa en topplista i ett gratis spel. Det väger lätt för spelaren eftersom bara ett självvalt förnamn visas, och spelaren väljer själv att spara. |
@@ -26,7 +26,7 @@ Senast uppdaterad: 7 december 2026.
 ## Att göra för ägaren
 
 - [x] **Kontakt på sidan.** E-postadressen joakim@b9.se står i avsnittet *Om sidan och dina uppgifter*.
-- [ ] **Namn på sidan.** Sök efter `FYLL I` i `index.html` och byt "en privatperson" mot ditt namn. Den som är personuppgiftsansvarig ska gå att identifiera (artikel 13).
+- [x] **Namn på sidan.** Joakim Andersson står som ansvarig i avsnittet *Om sidan och dina uppgifter*, så att den som är personuppgiftsansvarig går att identifiera (artikel 13).
 - [ ] **Region.** Välj Frankfurt (eu-central-1) när Upstash-databasen skapas. Ställ gärna in Vercel-funktionen på en EU-region också (Settings → Functions).
 - [ ] **Databehandlingsavtal.** Vercels och Upstashs avtal ingår i deras villkor. Läs igenom dem och spara en kopia eller länk tillsammans med det här dokumentet.
 - [ ] **Data Privacy Framework.** Sök upp Vercel och Upstash på dataprivacyframework.gov och notera om de är certifierade.
