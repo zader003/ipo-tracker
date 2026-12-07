@@ -44,7 +44,7 @@ Fler funktioner:
 
 Vercels gratisplan (Hobby) är för icke-kommersiellt bruk. Upstash gratisplan räcker gott för tusentals rundor per dag: att spara en runda kostar omkring 16 kommandon, och att hämta alla sex listorna kostar 10. Listorna sparas därför en minut i Vercels cache, så att de flesta besök inte kostar något i databasen; sidan lägger själv in det spelaren just sparat eller tagit bort.
 
-Förhandsbilden pekar på `https://yr.nu/dela.png`. Ligger sidan på en annan adress, byt `og:url` och `og:image` i `index.html`.
+Förhandsbilden pekar på `https://yr.nu/dela.png`. Ligger sidan på en annan adress, byt `canonical`, `og:url` och `og:image` i `index.html`.
 
 ## Moderera topplistan
 

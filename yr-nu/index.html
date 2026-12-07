@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yr i bollen</title>
+<title>Yr i bollen – snurra huvudet och slå rekordet</title>
 <meta name="description" content="yr.nu – ta tag i huvudet och snurra tills du blir yr i bollen.">
+<link rel="canonical" href="https://yr.nu/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="yr.nu">
 <meta property="og:locale" content="sv_SE">
@@ -401,7 +402,8 @@ footer .logo{font-size:26px;margin-right:0}
       <label><input type="radio" name="lista" value="lagom"><span>Lagom yr</span></label>
     </fieldset>
     <p class="intro" id="lIntro">Flest varv på 10 sekunder. Varje förnamn har ett rekord i varje läge, och det bästa resultatet står kvar.</p>
-    <div class="boards">
+    <!-- data-nosnippet: spelarnas förnamn ska inte visas i Googles sökutdrag -->
+    <div class="boards" data-nosnippet>
       <div class="board"><h3>Idag</h3><ol id="bToday"></ol><p class="empty" id="eToday">Ingen har snurrat idag än. Bli först!</p></div>
       <div class="board"><h3>Alla tider</h3><ol id="bAll"></ol><p class="empty" id="eAll">Listan är tom. Bli först!</p></div>
     </div>
