@@ -418,7 +418,7 @@ footer .logo{font-size:26px;margin-right:0}
         <p>För att resultatet ska gå att lita på skickas också hur huvudet rörde sig under rundan. Servern räknar om resultatet från rörelserna och kastar dem direkt. En runda som ser ut att vara gjord av ett program visas inte i listan förrän ägaren har tittat på den, och raderas efter högst 30 dagar.</p>
         <p>Servern ser din IP-adress när du skickar ett resultat, men den sparas inte. För att stoppa spam görs den om till en anonym nyckel som raderas efter en minut.</p>
         <h3>Besöksräkning</h3>
-        <p>När du öppnar sidan räknas besöket, så att ägaren ser hur många som kommer hit varje dag och om de kom från en annan webbplats. För att samma person inte ska räknas två gånger samma dag görs din IP-adress och webbläsarens namn om till en kod. Koden raderas när dygnet är slut, och IP-adressen sparas aldrig. Kvar blir bara antalet. Ingen kaka används. Räknaren finns på b9.se, som har samma ägare och körs hos det amerikanska bolaget Cloudflare med databasen i EU. Den rättsliga grunden är berättigat intresse av att veta hur mycket sidan används.</p>
+        <p>När du öppnar sidan räknas besöket, så att ägaren ser hur många som kommer hit varje dag. Då räknas också land och ungefärlig ort (efter IP-adressen), vilken webbplats du kom från, typ av enhet, webbläsare, operativsystem och vilken timme det var. Varje uppgift räknas för sig som ett antal per dag och sparas inte ihop med de andra. För att samma person inte ska räknas två gånger samma dag görs din IP-adress och webbläsarens namn om till en kod. Koden raderas när dygnet är slut, och IP-adressen sparas aldrig. Kvar blir bara antalen. Ingen kaka används. Räknaren finns på b9.se, som har samma ägare och körs hos det amerikanska bolaget Cloudflare med databasen i EU. Den rättsliga grunden är berättigat intresse av att veta hur mycket sidan används.</p>
         <h3>Var och hur länge</h3>
         <p>Sidan körs hos Vercel och topplistan lagras hos Upstash, med databasen i EU (Frankfurt). Båda är amerikanska bolag som behandlar uppgifterna för sidans räkning enligt sina databehandlingsavtal. Det finns en lista för idag och en för alla tider i vart och ett av de tre lägena, och varje lista sparar högst 200 namn. Dagens listor raderas efter tre dagar, och ett namn på Alla tider raderas tolv månader efter sitt senaste rekord.</p>
         <h3>I din webbläsare</h3>
@@ -1388,8 +1388,8 @@ if('serviceWorker' in navigator&&/(^|\.)yr\.nu$|^localhost$/.test(location.hostn
 }
 </script>
 <script>
-// Besöksräknare utan kakor, se "Besöksräkning" i integritetstexten. 1 = kom utifrån, 0 = från en annan sida här.
-if(/(^|\.)yr\.nu$/.test(location.hostname)&&navigator.sendBeacon)navigator.sendBeacon('https://b9.se/statistik/puls',document.referrer.startsWith(location.origin)?'0':'1');
+// Besöksräknare utan kakor, se "Besöksräkning" i integritetstexten. 1 = kom utifrån, 0 = från en annan sida här, och efter ettan webbplatsen besökaren kom från.
+if(/(^|\.)yr\.nu$/.test(location.hostname)&&navigator.sendBeacon)navigator.sendBeacon('https://b9.se/statistik/puls',document.referrer.startsWith(location.origin)?'0':'1'+(document.referrer&&new URL(document.referrer).hostname));
 </script>
 </body>
 </html>
