@@ -2,6 +2,10 @@
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" }
   ],
+  "functions": {
+    "api/scrape.js": { "maxDuration": 60 },
+    "api/debug.js": { "maxDuration": 60 }
+  },
   "crons": [
     {
       "path": "/api/scrape",
