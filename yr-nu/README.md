@@ -14,7 +14,8 @@ En lekfull sida där man snurrar ett huvud tills man blir yr i bollen. Har tre l
 
 Fler funktioner:
 
-- **Utmaningslänk.** Efter en runda skapar knappen *Utmana en kompis* en länk som `https://yr.nu/#utmaning-166-G100f6ran` (16,6 varv, namnet Göran). Den som öppnar länken får en utmaning högst upp och ser efter rundan om hen vann. Länken behöver ingen server.
+- **Utmaningslänk.** Efter en rekordrunda skapar knappen *Utmana en kompis* en länk som `https://yr.nu/#utmaning-166-G100f6ran` (16,6 varv, namnet Göran). Samma knapp finns bredvid *Starta rekordrunda* och utmanar då med spelarens bästa rekordrunda; den som inte har spelat någon rekordrunda ser *Dela yr.nu* där, som bara skickar sidan. Den som öppnar en utmaningslänk får en utmaning högst upp och ser efter rundan om hen vann. Länken behöver ingen server.
+- **Dela Pricka och Lagom yr.** Efter en runda i de lägena delar *Utmana en kompis* resultatet med en länk till `https://yr.nu/#pricka` eller `https://yr.nu/#lagom`, som öppnar sidan med det läget valt.
 - **Ljud och vibration.** Ljudet skapas i webbläsaren (inga ljudfiler): ett sus som följer farten, en ton som stiger med yrseln, ett pling per varv och små melodier vid ny nivå och ny hatt. Det startar först när spelaren rör sidan, och en iPhone på ljudlöst förblir tyst. Vibration finns bara i Chrome och liknande på Android; på iPhone visas ingen vibrationsknapp. Båda är på från början utom i lugnt läge, och spelarens val sparas.
 - **Delning.** Utmaningslänken skickas med en kort rad med emojier som visar resultatet, ungefär som Wordle. Sidan har Open Graph-taggar, så WhatsApp, Snapchat, iMessage och andra visar `dela.png` som förhandsbild. Bilden visar inget namn eller resultat.
 - **Paus.** Efter fem rundor i rad föreslår sidan en paus.

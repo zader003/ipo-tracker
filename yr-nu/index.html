@@ -373,6 +373,7 @@ footer .logo{font-size:26px;margin-right:0}
       </fieldset>
       <div class="round">
         <button class="go" id="go" type="button">Starta rekordrunda</button>
+        <button id="share" type="button">Dela yr.nu</button>
         <p id="modeTxt">Flest varv på 10 sekunder. Bara det du drar räknas.</p>
       </div>
       <p id="live" class="hint" aria-live="polite"></p>
@@ -742,9 +743,9 @@ $('#again').addEventListener('click',()=>{toTop();setTimeout(()=>kick(720),quiet
 
 // ---------- Rekordrunda och topplista ----------
 const API='/api/topplista';
-const hud=$('#hud'),hudT=$('#hudT'),hudV=$('#hudV'),countEl=$('#count'),live=$('#live'),goBtn=$('#go');
+const hud=$('#hud'),hudT=$('#hudT'),hudV=$('#hudV'),countEl=$('#count'),live=$('#live'),goBtn=$('#go'),shareBtn=$('#share');
 const dlg=$('#dlg'),form=$('#form'),namn=$('#namn'),dMsg=$('#dMsg'),dCopy=$('#dCopy'),modeEl=$('#mode');
-const LOCK=['#go','#spin','#back','#calm','#again'];
+const LOCK=['#go','#share','#spin','#back','#calm','#again'];
 const store={get(k,f){try{const v=localStorage.getItem(k);return v===null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const todayStr=()=>new Date().toLocaleDateString('sv-SE');
 let online=false,last$=null,myKeys=store.get('yr-nycklar',{}),lastName='';
@@ -782,7 +783,7 @@ const MODES={
   pricka:{knapp:'Starta Pricka',txt:()=>'Stanna mätaren så nära målet som möjligt, tre gånger. Tryck Stopp, mellanslag eller lätt på huvudet.'+(stat.pricka!=null?` Ditt bästa: ${fmt(stat.pricka)} ifrån.`:'')},
   lagom:{knapp:'Starta Lagom yr',txt:()=>'Håll yrseln inom bandet i 30 sekunder.'+(quiet?' I lugnt läge står bandet still, och då kommer rundan inte med på topplistan.':' Bandet flyttar sig sakta.')+(stat.lagom!=null?` Ditt bästa: ${fmt(stat.lagom)} s.`:'')}
 };
-function showMode(){goBtn.textContent=MODES[mode].knapp;modeTxt.textContent=MODES[mode].txt()}
+function showMode(){goBtn.textContent=MODES[mode].knapp;modeTxt.textContent=MODES[mode].txt();shareBtn.textContent=rec>0?'Utmana en kompis':'Dela yr.nu'}
 document.querySelectorAll('input[name=lage]').forEach(x=>x.addEventListener('change',()=>{if(x.checked){mode=x.value;showMode()}}));
 quietBtn.addEventListener('click',showMode);
 // Målen i Pricka och bandet i Lagom yr kommer från fysik.js, så att servern kan räkna fram samma runda
@@ -870,7 +871,7 @@ function endRound(best,res,txt){
   const rek=r.mode==='rekord';
   // Pricka och Lagom yr behöver serverns biljett från start, och Lagom yr räknas bara med ett band som rör sig
   r.why=!online?'':!rek&&r.lokal?'Rundan startade innan topplistan hann svara, så den kan inte sparas där. Kör en ny runda!':r.mode==='lagom'&&r.still?'I lugnt läge står bandet still, så rundan kan inte sparas i topplistan. Stäng av lugnt läge om du vill tävla där.':'';
-  $('#dName').hidden=!!r.why;$('#dSave').hidden=!!r.why;$('#dShare').hidden=!rek;
+  $('#dName').hidden=!!r.why;$('#dSave').hidden=!!r.why;
   $('#dSave').disabled=!(r.mode==='pricka'||r.v>0);$('#dSave').textContent='Spara i topplistan';
   $('#dRes').textContent=res;$('#dLvl').textContent=txt;
   if(r.nya.length)fx.hat();else fx.end(best);
@@ -976,6 +977,9 @@ function showChal(c,doneTxt){
 }
 function readHash(){
   if(location.hash==="#integritet"){openPriv();return}
+  // Delade resultat från Pricka och Lagom yr länkar till #pricka och #lagom, så att kompisen landar i samma läge
+  const l=/^#(pricka|lagom)$/.exec(location.hash);
+  if(l){if(!busy()){const x=document.querySelector(`input[name=lage][value="${l[1]}"]`);if(x){x.checked=true;mode=l[1];showMode()}}return}
   const m=/^#utmaning-(\d{1,3})(?:-([A-Za-z0-9]{1,90}))?$/.exec(location.hash);
   if(!m)return;
   const v=+m[1]/10;if(!(v>0&&v<=72.2))return;
@@ -986,17 +990,34 @@ $('#chalGo').addEventListener('click',()=>startRound('rekord'));
 $('#chalNo').addEventListener('click',()=>{chal=null;$('#chal').hidden=true;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}});
 addEventListener('hashchange',readHash);
 readHash();
-$('#dShare').addEventListener('click',async()=>{
-  const v=round?round.rev:0;if(!(v>0)){dMsg.textContent='Snurra minst ett varv först.';return}
+// ---------- Dela ----------
+// Delningsmenyn i mobilen, annars kopiering. Går inte det heller visas texten så att den kan kopieras för hand.
+async function dela(text,url,ut,ruta){
+  try{if(navigator.share){await navigator.share({title:'Yr i bollen',text,url});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+'\n'+url);ut.textContent='Länken är kopierad. Skicka den till en kompis!';return}catch(e){}
+  if(ruta){ruta.value=text+'\n'+url;ruta.hidden=false;ruta.select();ut.textContent='Kopiera länken här under och skicka den.'}
+  else ut.textContent=`Kopiera adressen och skicka den till en kompis: ${url}`;
+}
+// Utmaningslänken gäller alltid rekordläget: antal varv gånger tio och spelarens förnamn, om det finns
+function utmaning(v){
   const c=checkName(namn.value||store.get('yr-namn',''));
   const who=c.fel?'':c.namn;
   const url=`${BASE}#utmaning-${Math.round(v*10)}${who?'-'+encName(who):''}`;
   // En kort rad med emojier, som Wordle: syns i alla chattappar även när förhandsbilden inte gör det
   const n=Math.max(1,Math.min(5,Math.ceil(v/72*5)));
-  const text=`Yr i bollen 😵‍💫 ${fmt(v)} varv på 10 sekunder\n${'🟪'.repeat(n)}${'⬜'.repeat(5-n)}\nKan du slå det?`;
-  try{if(navigator.share){await navigator.share({title:'Yr i bollen',text,url});return}}catch(e){if(e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(text+'\n'+url);dMsg.textContent='Länken är kopierad. Skicka den till en kompis!';return}catch(e){}
-  dCopy.value=text+'\n'+url;dCopy.hidden=false;dCopy.select();dMsg.textContent='Kopiera länken här under och skicka den.';
+  return [`Yr i bollen 😵‍💫 ${fmt(v)} varv på 10 sekunder\n${'🟪'.repeat(n)}${'⬜'.repeat(5-n)}\nKan du slå det?`,url];
+}
+$('#dShare').addEventListener('click',()=>{
+  const r=round;if(!r)return;
+  if(r.mode==='rekord'){if(!(r.rev>0)){dMsg.textContent='Snurra minst ett varv först.';return}dela(...utmaning(r.rev),dMsg,dCopy);return}
+  if(r.mode==='lagom'&&!(r.v>0)){dMsg.textContent='Håll yrseln i bandet en stund först.';return}
+  const text=r.mode==='pricka'?`Yr i bollen 😵‍💫 Pricka: ${fmt(r.v)} ifrån målen sammanlagt\nKan du komma närmare?`:`Yr i bollen 😵‍💫 Lagom yr: ${fmt(r.v)} av 30 sekunder i bandet\nKan du slå det?`;
+  dela(text,`${BASE}#${r.mode}`,dMsg,dCopy);
+});
+// Knappen på startsidan: en utmaning med spelarens bästa rekordrunda, eller bara sidan om det inte finns någon
+shareBtn.addEventListener('click',()=>{
+  if(rec>0)dela(...utmaning(rec),live);
+  else dela('Yr i bollen 😵‍💫 Ta tag i huvudet och snurra. Hur många varv klarar du på 10 sekunder?',BASE,live);
 });
 
 // ---------- Samlingen ----------
