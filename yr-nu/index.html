@@ -102,7 +102,10 @@ button:active{transform:translateY(1px)}
 button:focus-visible{outline:4px solid var(--hot);outline-offset:3px}
 .go{background:var(--hot);color:#1d1222;font-size:20px}
 /* Inställningar som slås av och på: en prick som fylls i visar läget utan att bara lita på färgen */
-.opts{margin-top:10px}
+.opts{margin-top:12px;gap:8px}
+/* Inställningarna är mindre än spelknapparna, så att de inte tävlar med dem */
+.opts .tg{min-height:40px;padding:0 14px;font-size:15px;gap:7px}
+.opts .tg::before{width:10px;height:10px}
 .tg{background:transparent;display:inline-flex;align-items:center;gap:9px}
 .tg::before{content:'';width:12px;height:12px;border-radius:50%;border:3px solid currentColor;flex:none}
 .tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -382,7 +385,7 @@ footer .logo{font-size:26px;margin-right:0}
         <p id="lvld">Allt står still. Tråkigt, men tryggt.</p>
         <div class="stats"><span>Fart <b id="rps">0,0</b> varv/s</span><span>Bästa runda <b id="rec">0,0</b> varv</span></div>
       </div>
-      <fieldset class="modes">
+      <fieldset class="modes" id="lagen">
         <legend class="sr">Spelläge</legend>
         <label><input type="radio" name="lage" value="rekord" checked><span>Rekord</span></label>
         <label><input type="radio" name="lage" value="pricka"><span>Pricka</span></label>
@@ -811,7 +814,10 @@ const MODES={
   pricka:{knapp:'Starta Pricka',txt:()=>'Stanna mätaren så nära målet som möjligt, tre gånger. Tryck Stopp, mellanslag eller lätt på huvudet.'+(stat.pricka!=null?` Ditt bästa: ${fmt(stat.pricka)} ifrån.`:'')},
   lagom:{knapp:'Starta Lagom yr',txt:()=>'Håll yrseln inom bandet i 30 sekunder.'+(quiet?' I lugnt läge står bandet still, och då kommer rundan inte med på topplistan.':' Bandet flyttar sig sakta.')+(stat.lagom!=null?` Ditt bästa: ${fmt(stat.lagom)} s.`:'')}
 };
-function showMode(){goBtn.textContent=MODES[mode].knapp;modeTxt.textContent=MODES[mode].txt();shareBtn.textContent=rec>0?'Utmana en kompis':'Dela yr.nu'}
+function showMode(){goBtn.textContent=MODES[mode].knapp;modeTxt.textContent=MODES[mode].txt();shareBtn.textContent=rec>0?'Utmana en kompis':'Dela yr.nu';visaVal()}
+// En ny besökare ser bara Rekord och knappen Snurra!. Lägena och de andra knapparna visas efter första rundan,
+// eller direkt om en delad länk har valt Pricka eller Lagom yr.
+function visaVal(){const van=stat.lagen.length>0||mode!=='rekord';$('#lagen').hidden=!van;$('#back').hidden=!van;$('#calm').hidden=!van}
 document.querySelectorAll('input[name=lage]').forEach(x=>x.addEventListener('change',()=>{if(x.checked){mode=x.value;showMode()}}));
 quietBtn.addEventListener('click',showMode);
 // Målen i Pricka och bandet i Lagom yr kommer från fysik.js, så att servern kan räkna fram samma runda
@@ -894,6 +900,7 @@ function endRound(best,res,txt){
   markEl.hidden=true;bandEl.hidden=true;meterEl.classList.remove('out');ghostEl.hidden=true;
   streak++;lastEnd=performance.now();
   $('#dPaus').hidden=streak%5!==0;
+  const forsta=!stat.lagen.length;
   if(!stat.lagen.includes(r.mode))stat.lagen.push(r.mode);
   season(r.nya);checkStats(r.nya);saveStat();
   showMode();
@@ -905,7 +912,7 @@ function endRound(best,res,txt){
   $('#dRes').textContent=res;$('#dLvl').textContent=txt;
   if(r.nya.length)fx.hat();else fx.end(best);
   const hat=r.nya.filter(x=>x.typ==='hatt').pop();
-  $('#dHat').textContent=r.nya.map(x=>x.txt).join(' ')+(hat?` ${hat.namn} sitter redan på.`:'');
+  $('#dHat').textContent=r.nya.map(x=>x.txt).join(' ')+(hat?` ${hat.namn} sitter redan på.`:'')+(forsta&&r.mode==='rekord'?`${r.nya.length?' ':''}Nu finns två lägen till: Pricka och Lagom yr.`:'');
   dMsg.textContent=r.why;dCopy.hidden=true;
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
   if(!r.why&&!$('#dSave').disabled&&!namn.value)namn.focus();
