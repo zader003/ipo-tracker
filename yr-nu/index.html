@@ -50,6 +50,13 @@
 --head:#ff6b98;--headD:#db3a71;--headL:#ffb3cb}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
+/* Fem huvuden: färgen och det som sticker upp eller sitter i ansiktet. Hallon är grundfärgen ovan. */
+:root[data-huvud=apelsin]{--head:#ff9248;--headD:#dc6420;--headL:#ffc79c}
+:root[data-huvud=paron]{--head:#93d46c;--headD:#5ea23c;--headL:#cfeeb8}
+:root[data-huvud=blabar]{--head:#729fff;--headD:#416bd6;--headL:#bed3ff}
+:root[data-huvud=plommon]{--head:#b787ef;--headD:#8453cc;--headL:#ddc8fb}
+.hd{display:none}
+:root[data-huvud=hallon] .h-hallon,:root[data-huvud=apelsin] .h-apelsin,:root[data-huvud=paron] .h-paron,:root[data-huvud=blabar] .h-blabar,:root[data-huvud=plommon] .h-plommon{display:inline}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:20px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -235,6 +242,10 @@ footer .logo{font-size:26px;margin-right:0}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"chal" "title" "stage" "ctrl" "scale"}#levels{grid-template-columns:minmax(0,1fr)}#levels li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 10px;padding:8px 12px}#levels li b{padding-top:2px}#stage{min-height:clamp(340px,58vh,520px)}.dict,.cards,.hats,.badges{grid-template-columns:repeat(2,minmax(0,1fr))}.boards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.board{padding:14px}.board li{grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px}.board .rk,.board .nm{grid-row:1/3}.board .mini{grid-column:3;grid-row:2;justify-self:end}.dict,.cards,.badges{grid-template-columns:minmax(0,1fr)}nav{gap:4px 16px}nav a:not(.logo){font-size:15px}.lead{font-size:17px}}
 </style>
+<script>
+// Fem huvuden. Första gången slumpas ett fram, och sedan behåller besökaren det. Det sätts här, före bilden, så att rätt huvud syns direkt.
+(()=>{const H=['hallon','apelsin','paron','blabar','plommon'];let h=null;try{h=JSON.parse(localStorage.getItem('yr-huvud'))}catch(e){}if(!H.includes(h)){h=H[Math.floor(Math.random()*H.length)];try{localStorage.setItem('yr-huvud',JSON.stringify(h))}catch(e){}}document.documentElement.dataset.huvud=h})();
+</script>
 </head>
 <body>
 <header class="band" style="padding-bottom:0;padding-top:0">
@@ -347,7 +358,13 @@ footer .logo{font-size:26px;margin-right:0}
           <circle cx="282" cy="282" r="134" fill="var(--head)" clip-path="url(#hc)"/>
           <ellipse cx="236" cy="214" rx="46" ry="26" fill="var(--headL)" opacity=".75" transform="rotate(-35 236 214)"/>
           <g id="head">
-            <path id="curl" d="M300 162 C284 118 342 104 334 138 C328 160 298 152 308 132" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>
+            <g id="curl">
+              <path class="hd h-hallon" d="M300 162 C284 118 342 104 334 138 C328 160 298 152 308 132" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>
+              <path class="hd h-apelsin" d="M268 166 Q256 138 270 114 M300 161 Q296 128 312 104 M332 166 Q346 140 334 116" fill="none" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>
+              <g class="hd h-paron"><path d="M300 161 Q296 138 304 116" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path d="M304 122 C316 98 348 94 362 104 C352 124 324 136 304 122 Z" fill="#3f9a4a" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/></g>
+              <path class="hd h-blabar" d="M280 168 L284 146 L297 157 L300 138 L303 157 L316 146 L320 168" fill="var(--headD)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+              <g class="hd h-plommon"><path d="M262 168 Q252 134 234 116 M338 168 Q348 134 366 116" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><circle cx="231" cy="112" r="13" fill="#ffd23f" stroke="var(--ink)" stroke-width="4"/><circle cx="369" cy="112" r="13" fill="#ffd23f" stroke="var(--ink)" stroke-width="4"/></g>
+            </g>
             <ellipse cx="222" cy="334" rx="24" ry="14" fill="var(--headD)" opacity=".55"/>
             <ellipse cx="378" cy="334" rx="24" ry="14" fill="var(--headD)" opacity=".55"/>
             <circle cx="245" cy="278" r="34" fill="#fff" stroke="var(--ink)" stroke-width="5"/>
@@ -360,6 +377,8 @@ footer .logo{font-size:26px;margin-right:0}
               <path class="sp" fill="none" stroke="#1d1222" stroke-width="5" stroke-linecap="round"/>
               <path class="sp" fill="none" stroke="#1d1222" stroke-width="5" stroke-linecap="round"/>
             </g>
+            <g class="hd h-apelsin" fill="#a8461a"><circle cx="206" cy="328" r="4.5"/><circle cx="220" cy="340" r="4.5"/><circle cx="234" cy="328" r="4.5"/><circle cx="366" cy="328" r="4.5"/><circle cx="380" cy="340" r="4.5"/><circle cx="394" cy="328" r="4.5"/></g>
+            <g class="hd h-blabar" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"><circle cx="245" cy="278" r="45"/><circle cx="355" cy="278" r="45"/><path d="M290 270 Q300 260 310 270 M200 270 L172 258 M400 270 L428 258"/></g>
             <path d="M296 302 Q300 318 308 312" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
             <path id="tongue" d="M286 372 Q300 410 314 372 Z" fill="#ff8a7a" stroke="var(--ink)" stroke-width="4" style="display:none"/>
             <path id="mouth" d="" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -443,7 +462,7 @@ footer .logo{font-size:26px;margin-right:0}
         <h3>Var och hur länge</h3>
         <p>Sidan körs hos Vercel och topplistan lagras hos Upstash, med databasen i EU (Frankfurt). Båda är amerikanska bolag som behandlar uppgifterna för sidans räkning enligt sina databehandlingsavtal. Det finns en lista för idag och en för alla tider i vart och ett av de tre lägena, och varje lista sparar högst 200 namn. Dagens listor raderas efter tre dagar, och ett namn på Alla tider raderas tolv månader efter sitt senaste rekord.</p>
         <h3>I din webbläsare</h3>
-        <p>Här sparas dina bästa resultat i varje läge, en inspelning av hur huvudet rörde sig i din bästa rekordrunda (spöket), det namn du senast skrev, din samling, hur många dagar och varv du har snurrat, om du valt lugnt läge, ljud, vibration och spöke, och en nyckel som låter dig ta bort ditt eget namn. Det används bara till sådant du själv gör på sidan och skickas inte någonstans utom när du sparar ett resultat i topplistan. Webbläsaren kan också spara en kopia av själva sidan, så att den fungerar utan nät. Sidan har ingen reklam och inga spårningskakor, och typsnitten ligger på sidans egen server.</p>
+        <p>Här sparas dina bästa resultat i varje läge, en inspelning av hur huvudet rörde sig i din bästa rekordrunda (spöket), det namn du senast skrev, din samling, vilket av de fem huvudena du fick, hur många dagar och varv du har snurrat, om du valt lugnt läge, ljud, vibration och spöke, och en nyckel som låter dig ta bort ditt eget namn. Det används bara till sådant du själv gör på sidan och skickas inte någonstans utom när du sparar ett resultat i topplistan. Webbläsaren kan också spara en kopia av själva sidan, så att den fungerar utan nät. Sidan har ingen reklam och inga spårningskakor, och typsnitten ligger på sidans egen server.</p>
         <h3>Dina rättigheter</h3>
         <p>Du har rätt att få veta vad som sparas om dig, få fel rättat, få uppgifter raderade och invända mot behandlingen. Enklast är att trycka Ta bort på din egen rad eller Anmäl vid ett namn, eller mejla <a href="mailto:joakim@b9.se">joakim@b9.se</a>. Du kan också klaga hos Integritetsskyddsmyndigheten, imy.se.</p>
         <div class="btns"><button id="wipe" type="button">Radera mina uppgifter</button></div>
@@ -1319,7 +1338,7 @@ $('#wipe').addEventListener('click',async()=>{
     try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'ta-bort',namn:key,nyckel})});if(r.ok)gone.add(key);else if(r.status!==403)fail++}catch(e){fail++}
   }
   vel=0;d=0;myKeys={};mine.clear();rec=0;recEl.textContent=fmt(0);namn.value='';lastName='';hats={har:[],pa:null,troja:null};stat={...STAT0,lagen:[],kort:[]};ghost=null;ghostPref=true;syncGhost();applyLook();renderCol();setQuiet(RM.matches);showMode();
-  ['yr-basta','yr-namn','yr-hattar','yr-nycklar','yr-lista','yr-lugnt','yr-ljud','yr-vib','yr-stat','yr-spoke','yr-spoket','yr-rekord'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  ['yr-basta','yr-huvud','yr-namn','yr-hattar','yr-nycklar','yr-lista','yr-lugnt','yr-ljud','yr-vib','yr-stat','yr-spoke','yr-spoket','yr-rekord'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   fx.reset();
   await loadBoards();
   btn.disabled=false;btn.textContent='Radera mina uppgifter';
