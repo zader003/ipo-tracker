@@ -83,6 +83,10 @@ Vill du i stället bli av med den gör du ingenting, eller tar bort namnet med `
 
 Spärrlistan för olämpliga namn finns överst i `api/topplista.js` (`SPARR_DEL`, `SPARR_HELA` och `UNDANTAG`). Lägg till ord där vid behov.
 
+## Hur många som spelar
+
+Öppna https://yr.nu/api/topplista?rundor=1 i webbläsaren. Där står, för den här och förra månaden, hur många rundor som startats (`start`) och hur många resultat som sparats (`sparad`) per dag och spelläge. `okant` är rundor från sidor som laddades innan räkningen fanns. Siffrorna mellanlagras i fem minuter. Inget om spelarna sparas, och antalen ligger kvar i 400 dagar.
+
 ## Hur fusk begränsas
 
 - **Servern räknar själv.** Sidan skickar inte ett resultat utan huvudets rörelse i varje steg om 1/60 sekund: 600 tal i Rekord, 1800 i Lagom yr och högst 2952 i Pricka, plus när spelaren tryckte Stopp. Servern spelar om rundan med `fysik.js` och räknar fram resultatet. Spåret sparas aldrig.

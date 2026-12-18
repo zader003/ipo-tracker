@@ -436,6 +436,7 @@ footer .logo{font-size:26px;margin-right:0}
         <p>Servern ser din IP-adress när du skickar ett resultat, men den sparas inte. För att stoppa spam görs den om till en anonym nyckel som raderas efter en minut.</p>
         <h3>Besöksräkning</h3>
         <p>När du öppnar sidan räknas besöket, så att ägaren ser hur många som kommer hit varje dag. Då räknas också land och ungefärlig ort (efter IP-adressen), vilken webbplats du kom från, typ av enhet, webbläsare, operativsystem och vilken timme det var. Varje uppgift räknas för sig som ett antal per dag och sparas inte ihop med de andra. För att samma person inte ska räknas två gånger samma dag görs din IP-adress och webbläsarens namn om till en kod. Koden raderas när dygnet är slut, och IP-adressen sparas aldrig. Kvar blir bara antalen. Ingen kaka används. Räknaren finns på b9.se, som har samma ägare och körs hos det amerikanska bolaget Cloudflare med databasen i EU. Den rättsliga grunden är berättigat intresse av att veta hur mycket sidan används.</p>
+        <p>När en runda startar och när ett resultat sparas räknar servern också upp ett antal för dagen och spelläget, till exempel att tre rekordrundor startades en viss dag. Inget annat sparas med antalet: inte din IP-adress, ditt namn eller något från din webbläsare. Antalen är inga personuppgifter, går att se för alla och sparas i 400 dagar.</p>
         <h3>Var och hur länge</h3>
         <p>Sidan körs hos Vercel och topplistan lagras hos Upstash, med databasen i EU (Frankfurt). Båda är amerikanska bolag som behandlar uppgifterna för sidans räkning enligt sina databehandlingsavtal. Det finns en lista för idag och en för alla tider i vart och ett av de tre lägena, och varje lista sparar högst 200 namn. Dagens listor raderas efter tre dagar, och ett namn på Alla tider raderas tolv månader efter sitt senaste rekord.</p>
         <h3>I din webbläsare</h3>
@@ -839,7 +840,7 @@ function startRound(m){
   const r=round;
   // Varje runda får en signerad biljett från servern. I Pricka och Lagom yr bestämmer den också målen och bandet.
   if(online){
-    r.tokenP=fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'start'})}).then(x=>x.ok?x.json():null).then(j=>j&&j.token).catch(()=>null);
+    r.tokenP=fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ:'start',lage:m})}).then(x=>x.ok?x.json():null).then(j=>j&&j.token).catch(()=>null);
     r.tokenP.then(tok=>{r.token=tok;if(tok&&round===r&&r.phase==='cd'&&m!=='rekord')prepare(r)});
   }
   if(m==='rekord'){

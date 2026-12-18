@@ -30,6 +30,7 @@ const PER_TIMME = 3000;       // inskick totalt per timme
 const SPARA_DAGAR = 365;      // ett namn på Alla tider raderas ett år efter sitt senaste rekord
 const GRANSKA_MAX = 100;      // så många misstänkta rundor sparas för ägaren att titta på
 const GRANSKA_DAGAR = 30;
+const RAKNA_DAGAR = 400;       // så länge antalet startade och sparade rundor per månad sparas
 
 // Rekord behåller sina gamla nycklar. I Pricka vinner lägst; poängen sparas som heltal.
 const LAGEN = {
@@ -48,6 +49,7 @@ const K = {
   takt: (h) => 'yr:takt:' + h,
   timme: (h) => 'yr:timme:' + h,
   stadat: (d) => 'yr:stadat:' + d,
+  rakna: (manad) => 'yr:rakna:' + manad,
 };
 
 // Ord som inte får ingå i ett namn. Jämförs utan accenter och bindestreck.
@@ -166,7 +168,33 @@ async function hamta() {
     { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=60' });
 }
 
-async function start() {
+// Antal startade och sparade rundor per dag och läge, så att ägaren ser hur många som spelar.
+// Bara heltal: inget om spelaren, ingen IP-adress och ingen nyckel följer med. Ett objekt per månad.
+const raknaKommandon = (d, falt, lage) => [
+  ['HINCRBY', K.rakna(d.slice(0, 7)), `${d}:${falt}:${lage}`, '1'],
+  ['EXPIRE', K.rakna(d.slice(0, 7)), String(RAKNA_DAGAR * 86400)],
+];
+
+async function rundor() {
+  const nu = new Date();
+  const forra = datum(Date.UTC(nu.getUTCFullYear(), nu.getUTCMonth() - 1, 15)).slice(0, 7);
+  const svar = await redis([['HGETALL', K.rakna(forra)], ['HGETALL', K.rakna(datum().slice(0, 7))]]);
+  const dagar = {};
+  for (const lista of svar) {
+    for (let i = 0; i + 1 < (lista || []).length; i += 2) {
+      const [dag, falt, lage] = String(lista[i]).split(':');
+      ((dagar[dag] ||= {})[falt] ||= {})[lage] = Number(lista[i + 1]);
+    }
+  }
+  const sorterat = Object.fromEntries(Object.entries(dagar).sort(([a], [b]) => (a < b ? 1 : -1)));
+  return json({ forklaring: 'Startade rundor och sparade resultat per dag och spelläge. Inget om spelarna sparas.', dagar: sorterat }, 200,
+    { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=300' });
+}
+
+async function start(body) {
+  // Sidor som laddades före räkningen skickar inget läge
+  const lage = Object.hasOwn(LAGEN, body.lage) ? body.lage : 'okant';
+  await redis(raknaKommandon(datum(), 'start', lage)).catch((e) => console.error('räkning', e));
   const id = crypto.randomUUID();
   const t = Date.now();
   const sig = await hmac(`runda:${id}.${t}`);
@@ -223,6 +251,7 @@ async function spara(req, body) {
     ['ZADD', dagKey, flagga, 'CH', String(poang), n.key],
     ['EXPIRE', dagKey, String(3 * 86400)],
     ['HSET', K.namn, n.key, n.namn],
+    ...raknaKommandon(d, 'sparad', lage),
   ]);
 
   let nyckel = null;
@@ -346,6 +375,7 @@ export default async function handler(req) {
   try {
     if (req.method === 'GET') {
       const q = new URL(req.url).searchParams;
+      if (q.has('rundor')) return await rundor();
       if (q.has('anmalda') || q.has('granska')) {
         if (!arAdmin(req.headers.get('x-admin'))) return fel('Ingen behörighet.', 403);
         if (q.has('granska')) {
@@ -361,7 +391,7 @@ export default async function handler(req) {
 
     const body = await req.json().catch(() => ({}));
     switch (body.typ) {
-      case 'start': return await start();
+      case 'start': return await start(body);
       case 'spara': return await spara(req, body);
       case 'ta-bort': return await taBort(body);
       case 'anmal': return await anmal(req, body);
