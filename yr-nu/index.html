@@ -64,10 +64,23 @@ nav a:not(.logo):hover,nav a:not(.logo):focus-visible{border-color:var(--hot)}
 .hero{display:grid;gap:clamp(20px,3vw,44px);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"chal chal" "stage title" "stage ctrl" "scale scale";align-items:start;padding-top:20px}
 .ttl{grid-area:title}
 .ctrl{grid-area:ctrl}
-#stage{grid-area:stage;align-self:stretch;position:relative;min-height:clamp(380px,60vh,560px);border-radius:28px;overflow:hidden;border:3px solid var(--ink);touch-action:none;cursor:grab;outline:none}
+/* Scenen ligger i en ram, så att knappen Lugnt läge kan stå på bilden utan att vara en del av den */
+.scen{grid-area:stage;align-self:stretch;position:relative;display:flex}
+#stage{flex:1 1 auto;min-width:0;position:relative;min-height:clamp(380px,60vh,560px);border-radius:28px;overflow:hidden;border:3px solid var(--ink);touch-action:none;cursor:grab;outline:none}
 #stage:active{cursor:grabbing}
 #stage:focus-visible{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--hot)}
 #stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scen>#quiet{position:absolute;right:12px;bottom:12px;z-index:3;font-size:15px;padding:0 16px}
+.scen>#quiet:not([aria-pressed=true]){background:var(--bg)}
+/* Handen visar gesten tills besökaren rör huvudet första gången. I lugnt läge står den still. */
+#hint{position:absolute;inset:0;pointer-events:none;z-index:2;animation:hintIn .5s .8s both}
+#hint b{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 16px;font-weight:800;white-space:nowrap}
+#hint .orbit{position:absolute;left:50%;top:50%;width:0;height:0;animation:orbit 2.4s linear infinite}
+#hint .hand{position:absolute;left:var(--r,90px);top:0;transform:translate(-30%,-20%)}
+#hint .hand i{display:block;font-style:normal;font-size:46px;line-height:1;animation:orbit 2.4s linear infinite reverse;filter:drop-shadow(0 3px 0 var(--ink))}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes hintIn{from{opacity:0}}
+.lugn #hint,.lugn #hint .orbit,.lugn #hint .hand i{animation:none}
 #ch{overflow:visible}
 h1{font-size:clamp(52px,7vw,92px);display:inline-block}
 h1 .w{display:inline-block;white-space:nowrap}
@@ -239,9 +252,10 @@ footer .logo{font-size:26px;margin-right:0}
     </div>
     <div class="ttl">
       <h1 id="h1" aria-label="Yr i bollen">Yr i bollen</h1>
-      <p class="lead">Ta tag i huvudet och snurra. Ju fortare det går, desto yrare blir det. Släpp, så hämtar det sig långsamt.</p>
+      <p class="lead">Dra runt huvudet. Hur yr kan du göra det?</p>
     </div>
 
+    <div class="scen">
     <div id="stage" tabindex="0" role="img" aria-label="Ett runt huvud på ett randigt par axlar. Dra runt huvudet för att snurra det, eller använd piltangenterna.">
       <svg id="bg" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <rect x="-900" y="-900" width="1800" height="1800" fill="var(--b1)"/>
@@ -355,7 +369,10 @@ footer .logo{font-size:26px;margin-right:0}
       </svg>
       <div id="hud" hidden><span id="hudT">10,0 s</span><span id="hudV">0,0 varv</span></div>
       <div id="count" hidden aria-hidden="true">3</div>
+      <div id="hint" hidden aria-hidden="true"><b>Dra runt huvudet!</b><div class="orbit"><span class="hand"><i>👆</i></span></div></div>
       <div id="ghost" hidden><svg viewBox="-62 -62 124 124" aria-hidden="true"><g id="gHead"><circle r="52" fill="var(--head)" stroke="var(--ink)" stroke-width="5"/><circle cx="-18" cy="-10" r="13" fill="#fff" stroke="var(--ink)" stroke-width="3.5"/><circle cx="18" cy="-10" r="13" fill="#fff" stroke="var(--ink)" stroke-width="3.5"/><circle cx="-18" cy="-9" r="5.5" fill="#1d1222"/><circle cx="18" cy="-9" r="5.5" fill="#1d1222"/><path d="M-15 20 Q0 32 15 20" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/></g></svg><span id="ghostV">Spöket</span></div>
+    </div>
+    <button class="tg" id="quiet" type="button" aria-pressed="false">Lugnt läge</button>
     </div>
 
     <div class="ctrl">
@@ -386,7 +403,6 @@ footer .logo{font-size:26px;margin-right:0}
         <button class="tg" id="snd" type="button" aria-pressed="false">Ljud</button>
         <button class="tg" id="vib" type="button" aria-pressed="false" hidden>Vibration</button>
         <button class="tg" id="ghostBtn" type="button" aria-pressed="true" hidden>Spöke</button>
-        <button class="tg" id="quiet" type="button" aria-pressed="false">Lugnt läge</button>
       </div>
     </div>
     <ol id="levels" aria-label="Yrselskalan"></ol>
@@ -690,18 +706,28 @@ const fx=(()=>{
   };
 })();
 
-const setQuiet=q=>{quiet=q;quietBtn.setAttribute('aria-pressed',q?'true':'false');try{localStorage.setItem('yr-lugnt',q?'1':'0')}catch(e){}fx.sync()};
+const setQuiet=q=>{quiet=q;document.documentElement.classList.toggle('lugn',q);quietBtn.setAttribute('aria-pressed',q?'true':'false');try{localStorage.setItem('yr-lugnt',q?'1':'0')}catch(e){}fx.sync()};
 setQuiet(quiet);
 quietBtn.addEventListener('click',()=>setQuiet(!quiet));
 try{rec=parseFloat(localStorage.getItem('yr-basta'))||0}catch(e){}
 recEl.textContent=fmt(rec);
+// Handen visas för den som aldrig har rört huvudet och inte har något rekord. Radien följer scenens storlek.
+{let vant=null;try{vant=localStorage.getItem('yr-dragit')}catch(e){}
+  $('#hint').hidden=!!vant||rec>0;
+  const sz=()=>stage.style.setProperty('--r',Math.round(Math.min(stage.clientWidth,stage.clientHeight)*.2)+'px');
+  sz();if(window.ResizeObserver)new ResizeObserver(sz).observe(stage);else addEventListener('resize',sz)}
 let round=null,pendS=0,angU=0,spunM=0,spunW=0,bounce=0,bt=9,streak=0,lastEnd=0,taps=0,lastTap=0,stillT=0;
 const busy=()=>round&&round.phase!=='done';
+// Inget räknas och inget låses upp förrän besökaren själv har rört huvudet eller en knapp:
+// startsnurret ska locka, inte dela ut hattar till den som bara tittar. Bakgrunden står också still till dess.
+let rort=false;
+function rorde(){if(rort)return;rort=true;$('#hint').hidden=true;try{localStorage.setItem('yr-dragit','1')}catch(e){}}
 
 const centre=()=>{const p=ch.createSVGPoint();p.x=300;p.y=300;return p.matrixTransform(ch.getScreenCTM())};
 const angleAt=e=>{const c=centre();return Math.atan2(e.clientY-c.y,e.clientX-c.x)};
 
-stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);const n=performance.now();drag={a:angleAt(e),time:n,t0:n,mv:0};vel*=.5});
+// Att ta tag i huvudet bromsar det, så att man kan fånga det. Blir det bara ett tryck återställs farten i up().
+stage.addEventListener('pointerdown',e=>{rorde();stage.setPointerCapture(e.pointerId);const n=performance.now();drag={a:angleAt(e),time:n,t0:n,mv:0,v0:vel};vel*=.5});
 stage.addEventListener('pointermove',e=>{
   if(!drag)return;
   const now=performance.now(),a=angleAt(e);
@@ -711,9 +737,9 @@ stage.addEventListener('pointermove',e=>{
   drag.a=a;drag.time=now;
 });
 // Släpper man ett snabbt snurr studsar huvudet till. Ett kort tryck utan snurr är ett tryck:
-// i Pricka stoppar det mätaren, och tio i rad låser upp något hemligt.
+// utanför en runda får huvudet en knuff, i Pricka stoppar det mätaren, och tio i rad låser upp något hemligt.
 const up=()=>{
-  if(drag){const n=performance.now();if(n-drag.t0<300&&drag.mv<8)tap(n);
+  if(drag){const n=performance.now();if(n-drag.t0<300&&drag.mv<8){tap(n);if(!busy()){vel=drag.v0;kick(540)}}
     if(!quiet&&Math.abs(vel)>300){bounce=.03+Math.min(1,Math.abs(vel)/MAXV)*.07;bt=0}}
   drag=null};
 function tap(n){
@@ -723,6 +749,7 @@ function tap(n){
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',()=>{drag=null});
 stage.addEventListener('keydown',e=>{
   // In the record round only dragging counts; Pricka and Lagom yr can be played with the keyboard
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key===' '||e.key==='Enter')rorde();
   const r=busy()?round:null;
   if(r&&(r.mode==='rekord'||r.phase!=='run'))return;
   if(e.key==='ArrowRight'){vel=clampV(vel+180);e.preventDefault()}
@@ -730,10 +757,10 @@ stage.addEventListener('keydown',e=>{
   else if(e.key===' '||e.key==='Enter'){if(!r)kick(540);else if(r.mode==='pricka')stopTarget();e.preventDefault()}
 });
 
-function kick(v){if(busy())return;calm=0;vel=clampV(vel+(vel<0?-v:v))}
+function kick(v){if(busy())return;rorde();calm=0;vel=clampV(vel+(vel<0?-v:v))}
 $('#spin').addEventListener('click',()=>kick(540));
-$('#back').addEventListener('click',()=>{if(busy())return;calm=0;vel=clampV(-(Math.abs(vel)+360)*Math.sign(vel||1))});
-$('#calm').addEventListener('click',()=>{if(busy())return;vel=0;calm=1});
+$('#back').addEventListener('click',()=>{if(busy())return;rorde();calm=0;vel=clampV(-(Math.abs(vel)+360)*Math.sign(vel||1))});
+$('#calm').addEventListener('click',()=>{if(busy())return;rorde();vel=0;calm=1});
 const toTop=()=>$('#snurra').scrollIntoView({behavior:quiet?'auto':'smooth'});
 $('#cards').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;
   const i=[...document.querySelectorAll('#cards button')].indexOf(b);if(i>=0&&!stat.kort.includes(i)){stat.kort.push(i);saveStat();checkStats()}
@@ -801,6 +828,7 @@ syncGhost();
 
 function startRound(m){
   if(busy())return;
+  rorde();
   m=MODES[m]?m:mode;
   if(m!==mode){mode=m;const x=document.querySelector(`input[name=lage][value="${m}"]`);if(x)x.checked=true;showMode()}
   if(dlg.open)dlg.close();
@@ -1303,8 +1331,8 @@ function stepOnce(share){
   if(ang>=360||ang<=-360){const w=ang-ang%360;ang-=w;angPrev-=w}
   // Hela varv åt varje håll: ett ljud, och det som samlingen räknar
   spunM+=Math.max(0,deg);spunW+=Math.max(0,-deg);
-  if(spunM>=360){spunM%=360;fx.turn();onTurn(1)}
-  if(spunW>=360){spunW%=360;fx.turn();onTurn(-1)}
+  if(spunM>=360){spunM%=360;fx.turn();if(rort)onTurn(1)}
+  if(spunW>=360){spunW%=360;fx.turn();if(rort)onTurn(-1)}
   if(rd&&rd.phase==='run'){runStep(rd,x);return}
   if(cd&&rd.mode!=='rekord'){d=0;sF=0;return}
   sF=F.fart(sF,x);d=F.matare(d,sF,false,calm);
@@ -1356,13 +1384,13 @@ function frame(now){
   const rps=sF/60;
   const soft=rd&&rd.phase!=='done'&&rd.mode!=='rekord';
   const k=d/100,still=quiet;
-  if(!drag&&!busy()&&Math.abs(vel)<1&&d<.5&&!document.hidden){stillT+=dt;if(stillT>=20)unlock('still')}else stillT=0;
-  if(d>=40&&!hats.har.includes('mossa'))unlock('mossa',busy()?round.nya:null);
-  if(d>=80&&!hats.har.includes('propeller'))unlock('propeller',busy()?round.nya:null);
+  if(rort&&!drag&&!busy()&&Math.abs(vel)<1&&d<.5&&!document.hidden){stillT+=dt;if(stillT>=20)unlock('still')}else stillT=0;
+  if(rort&&d>=40&&!hats.har.includes('mossa'))unlock('mossa',busy()?round.nya:null);
+  if(rort&&d>=80&&!hats.har.includes('propeller'))unlock('propeller',busy()?round.nya:null);
   if(hats.pa==='propeller')blades.setAttribute('transform',still?'':`translate(300 0) scale(${Math.cos(t*14).toFixed(2)} 1) translate(-300 0)`);
   // Background always turns the same way and never faster than 30 deg/s: 14 stripe pairs then pass a point
   // at most 1.2 times a second, well under WCAG's 3, and a pattern that never reverses is the safer kind
-  if(!still)bAng+=Math.min(30,6+Math.abs(vel)*.08)*dt;
+  if(!still&&rort)bAng+=Math.min(30,6+Math.abs(vel)*.08)*dt;
 
   // The head flattens a little at speed and bounces when let go; never in calm mode
   bt+=dt;
