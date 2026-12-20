@@ -24,12 +24,20 @@
   // Det jämnar ut ryck från musen eller fingret.
   const fart = (s, x) => s * 0.85 + Math.abs(x) * 0.15;
 
-  // Yrseln i procent. Rekord fylls på fort. Pricka och Lagom yr har en lugnare kurva
-  // som går att styra: omkring 6 procentenheter per varv och sekund i stället för 22.
+  // Yrseln i procent.
+  // Pricka och Lagom yr har en lugn kurva som går att styra: omkring 6 procentenheter per varv och sekund.
+  // I Rekord och när man snurrar fritt drar mätaren mot en nivå som farten bestämmer, 30 procent per
+  // varv och sekund. Den stiger med halva avståndet dit per sekund och sjunker med 0,3 av det, så
+  // 100 % kräver omkring 3,5 varv per sekund i sex sekunder, och mätaren sjunker när man saktar ner.
+  // Resultatet i Rekord räknas i varv och beror inte på mätaren.
   function matare(d, s, mjuk, lugna) {
     const rps = s / 60;   // tiondels grader per steg till varv per sekund
-    const r = mjuk ? rps * 6 - (rps < 0.3 ? 7 : 1.5) : rps * 22 - (rps < 0.3 ? 9 : 2) - (lugna ? 18 : 0);
-    const x = d + r / STEG;
+    let x;
+    if (mjuk) x = d + (rps * 6 - (rps < 0.3 ? 7 : 1.5)) / STEG;
+    else {
+      const mal = rps < 0.3 ? 0 : rps * 30;
+      x = d + (mal - d) * (mal > d ? 0.5 : 0.3) / STEG - (lugna ? 18 / STEG : 0);
+    }
     return x < 0 ? 0 : x > 100 ? 100 : x;
   }
 
