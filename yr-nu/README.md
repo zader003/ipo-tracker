@@ -6,9 +6,10 @@ En lekfull sida där man snurrar ett huvud tills man blir yr i bollen. Har tre l
 - `api/topplista.js` – Vercel-funktion som kontrollerar rundor och sparar topplistorna i Upstash Redis.
 - `fysik.js` – spelets fysik: fasta tidssteg, yrselmätaren, målen i Pricka och bandet i Lagom yr. Både sidan och servern använder filen, så att servern kan räkna om varje runda.
 - `fonts/` – typsnitten Shrikhand och Nunito (SIL Open Font License). De ligger här så att inga besökare skickas till Google.
-- `dela.png` – bilden som chattappar visar när någon delar en länk till yr.nu (1200 × 630, 145 kB).
-- `favicon.svg` – ikonen i webbläsarens flik.
-- `manifest.webmanifest`, `icon-192.png`, `icon-512.png` och `apple-touch-icon.png` – gör att sidan kan läggas på hemskärmen som en app.
+- `dela-2.png` – bilden som chattappar visar när någon delar en länk till yr.nu (1200 × 630, 18 kB). Den har nytt namn så att chattapparna inte visar den gamla bilden från sitt minne.
+- `logga/` – källfilerna till loggan Snurrhuvudet i SVG: symbolen, liggande logga, sidhuvudet, app-ikonerna, delningsbilden och faviconen i 16 px. Bokstäverna är Shrikhand omgjord till konturer (licens i `fonts/OFL-Shrikhand.txt`). PNG-filerna och `favicon.ico` är renderade från dem.
+- `favicon.svg` och `favicon.ico` – ikonen i webbläsarens flik. SVG-filen är ritad för 32 px och ICO-filen har en egen, enklare ritning för 16 px. Båda har en ljus kant så att huvudet syns i mörka flikar.
+- `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` och `apple-touch-icon.png` – gör att sidan kan läggas på hemskärmen som en app. Den maskbara ikonen har huvudet mindre, så att det får plats när Android beskär ikonen till en cirkel.
 - `sw.js` – service worker som sparar en kopia av sidan så att den startar utan nät.
 - `GDPR.md` – förteckning över vad som behandlas och vad ägaren behöver göra.
 
@@ -17,8 +18,9 @@ Fler funktioner:
 - **Utmaningslänk.** Efter en rekordrunda skapar knappen *Utmana en kompis* en länk som `https://yr.nu/#utmaning-166-G100f6ran` (16,6 varv, namnet Göran). Samma knapp finns bredvid *Starta rekordrunda* och utmanar då med spelarens bästa rekordrunda; den som inte har spelat någon rekordrunda ser *Dela yr.nu* där, som bara skickar sidan. Den som öppnar en utmaningslänk får en utmaning högst upp och ser efter rundan om hen vann. Länken behöver ingen server.
 - **Dela Pricka och Lagom yr.** Efter en runda i de lägena delar *Utmana en kompis* resultatet med en länk till `https://yr.nu/#pricka` eller `https://yr.nu/#lagom`, som öppnar sidan med det läget valt.
 - **Ljud och vibration.** Ljudet skapas i webbläsaren (inga ljudfiler): ett sus som följer farten, en ton som stiger med yrseln, ett pling per varv och små melodier vid ny nivå och ny hatt. Det startar först när spelaren rör sidan, och en iPhone på ljudlöst förblir tyst. Vibration finns bara i Chrome och liknande på Android; på iPhone visas ingen vibrationsknapp. Båda är på från början utom i lugnt läge, och spelarens val sparas.
-- **Delning.** Utmaningslänken skickas med en kort rad med emojier som visar resultatet, ungefär som Wordle. Sidan har Open Graph-taggar, så WhatsApp, Snapchat, iMessage och andra visar `dela.png` som förhandsbild. Bilden visar inget namn eller resultat.
+- **Delning.** Utmaningslänken skickas med en kort rad med emojier som visar resultatet, ungefär som Wordle. Sidan har Open Graph-taggar, så WhatsApp, Snapchat, iMessage och andra visar `dela-2.png` som förhandsbild. Bilden visar inget namn eller resultat.
 - **Första sekunderna.** En hand ritar en cirkel runt huvudet med texten *Dra runt huvudet!* tills besökaren rör huvudet första gången, och sedan aldrig mer i den webbläsaren. Den visas inte för den som har ett rekord. Ett kort tryck på huvudet ger det en knuff utanför rundorna. Innan besökaren har rört huvudet eller en knapp räknas inga varv eller dagar, inget låses upp och bakgrunden står still, så att startsnurret inte delar ut hattar till den som bara tittar.
+- **Loggan Snurrhuvudet.** Det rosa huvudet (alltid Hallon) med en fartbåge, och "Yr i bollen" bredvid. "yr.nu" står bara som adress. Loggan ska aldrig visa "yr" ensamt, i en cirkel eller i blått, eftersom NRK har varumärket YR (även för underhållning) och yr.no har en blå cirkel med "yr". Panelens underlag finns i rapporten *Logotyper för Yr i bollen*.
 - **Fem huvuden.** Hallon (rosa med lock), Apelsin (orange med fräknar och tre hårstrån), Päron (grönt med blad), Blåbär (blått med glasögon och krona) och Plommon (lila med antenner). Första besöket slumpar fram ett, som sparas i `yr-huvud` och behålls. Färgen ligger i CSS-variablerna `--head`, `--headD` och `--headL`, så spöket och samlingens bilder följer med. Det som sticker upp göms under hattar, precis som locken.
 - **Enkel första skärm.** En ny besökare ser bara Rekord, *Starta rekordrunda*, *Dela yr.nu* och *Snurra!*. Valet av läge och knapparna *Åt andra hållet* och *Lugna ner* visas efter första rundan, och rutan efter den rundan berättar att Pricka och Lagom yr finns. De visas direkt om en delad länk har valt Pricka eller Lagom yr. Ljud, Vibration och Spöke står i en mindre rad.
 - **Lugnt läge** ligger som knapp i hörnet av bilden, så att rörelsen går att stoppa direkt där den syns. Det följer också webbläsarens inställning för minskad rörelse.
@@ -50,7 +52,7 @@ Fler funktioner:
 
 Vercels gratisplan (Hobby) är för icke-kommersiellt bruk. Upstash gratisplan räcker gott för tusentals rundor per dag: att spara en runda kostar omkring 16 kommandon, och att hämta alla sex listorna kostar 10. Listorna sparas därför en minut i Vercels cache, så att de flesta besök inte kostar något i databasen; sidan lägger själv in det spelaren just sparat eller tagit bort.
 
-Förhandsbilden pekar på `https://yr.nu/dela.png`. Ligger sidan på en annan adress, byt `canonical`, `og:url` och `og:image` i `index.html`.
+Förhandsbilden pekar på `https://yr.nu/dela-2.png`. Byt namn på filen nästa gång bilden ändras, och räkna upp `CACHE` i `sw.js` när ikonerna ändras. Ligger sidan på en annan adress, byt `canonical`, `og:url` och `og:image` i `index.html`.
 
 ## Moderera topplistan
 

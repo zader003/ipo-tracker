@@ -3,7 +3,7 @@
 // fysik.js hämtas också från nätet i första hand, eftersom servern räknar med samma fil.
 // Typsnitt och bilder hämtas från den sparade kopian. Topplistan (/api/) går alltid via nätet.
 // Byt namnet nedan när typsnitt eller bilder ändras, så rensas den gamla kopian.
-const CACHE = 'yr-v2';
+const CACHE = 'yr-v3';
 const SKAL = [
   '/',
   '/fysik.js',
