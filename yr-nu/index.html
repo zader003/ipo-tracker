@@ -76,12 +76,6 @@ nav .logo svg{display:block;height:40px;width:auto}
 @media(max-width:370px){nav .logo svg{height:22px}}
 /* På de allra smalaste skärmarna får bara huvudet plats bredvid menyn */
 @media(max-width:340px){nav .logo{width:30px;overflow:hidden}nav .logo svg{height:28px}}
-/* Loggans huvud snurrar ett varv när man pekar på eller trycker på loggan, men aldrig av sig självt och inte i lugnt läge */
-nav .logo .snurr{transform-origin:0 0}
-nav .logo .snurr.kor{animation:loggaSnurr .8s cubic-bezier(.3,.05,.25,1)}
-@keyframes loggaSnurr{to{transform:rotate(360deg)}}
-.lugn nav .logo .snurr{animation:none}
-@media(prefers-reduced-motion:reduce){nav .logo .snurr{animation:none}}
 nav a:not(.logo){font-weight:800;text-decoration:none;padding:10px 2px;border-bottom:3px solid transparent}
 nav a:not(.logo):hover,nav a:not(.logo):focus-visible{border-color:var(--hot)}
 .hero{display:grid;gap:clamp(20px,3vw,44px);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"chal chal" "stage title" "stage ctrl" "scale scale";align-items:start;padding-top:20px}
@@ -1480,11 +1474,17 @@ if('serviceWorker' in navigator&&/(^|\.)yr\.nu$|^localhost$/.test(location.hostn
 }
 </script>
 <script>
-// Loggans huvud snurrar ett varv när pekaren kommer in över loggan, vid tryck och när loggan får fokus
+// Loggans huvud snurrar ett varv: en gång strax efter att sidan laddats, och när man pekar på, trycker på eller tabbar till loggan.
+// Vinkeln sätts som SVG-attribut i stället för med CSS, eftersom Safari kan vrida SVG-grupper kring fel punkt med CSS.
+// Inget snurr i lugnt läge eller när systemet ber om mindre rörelse.
 {const g=document.querySelector('nav .logo .snurr'),a=g&&g.closest('a');
-if(g){const snurra=()=>{if(document.documentElement.classList.contains('lugn')||g.classList.contains('kor'))return;g.classList.add('kor')};
+if(g){let igang=false;
+const stilla=()=>document.documentElement.classList.contains('lugn')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const snurra=()=>{if(igang||stilla())return;igang=true;const t0=performance.now();
+const steg=t=>{const x=Math.min(1,Math.max(0,(t-t0)/900)),e=1-Math.pow(1-x,3);g.setAttribute('transform','rotate('+(e*360).toFixed(1)+')');
+if(x<1)requestAnimationFrame(steg);else{g.removeAttribute('transform');igang=false}};requestAnimationFrame(steg)};
 a.addEventListener('pointerenter',snurra);a.addEventListener('pointerdown',snurra);a.addEventListener('focus',snurra);
-g.addEventListener('animationend',()=>g.classList.remove('kor'))}}
+setTimeout(snurra,800)}}
 </script>
 <script>
 // Besöksräknare utan kakor, se "Besöksräkning" i integritetstexten. 1 = kom utifrån, 0 = från en annan sida här, och efter ettan webbplatsen besökaren kom från.
