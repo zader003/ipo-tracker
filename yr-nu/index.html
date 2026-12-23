@@ -30,7 +30,7 @@
 /* VOICE occasion: a toy and a playful one-page site for the Swedish word "yr"
    IDEA a fairground spinning ride: sunburst canvas, striped tee, a ball-head you spin yourself
    PICTURE a big head on shoulders that spins when dragged; eyes turn to spirals and stars circle as dizziness rises
-   COLOUR sunflower yellow ground, hot pink head and band, sea cyan tee and meter; night is deep plum
+   COLOUR sunflower yellow ground, hot pink head and band, plum leaderboard band and meter; night is deep plum. No blue or cyan as a main colour (keeps clear of the weather service yr.no)
    TYPE Shrikhand for the fairground lettering + Nunito for text
    LAYOUT laptop: stage left, title + meter + scale right; phone: title, stage, controls */
 /* Typsnitten ligger på sidans egen server, så inga besökare skickas till Google. Licens: SIL OFL 1.1, se fonts/. */
@@ -46,8 +46,8 @@
 --b1:light-dark(#ffdc5e,#24143d);
 --b2:light-dark(#ffcf3d,#301b52);
 --band:light-dark(#ff4f8b,#3a1433);
---band2:light-dark(#3cc4d6,#10343d);
---hot:#ff4f8b;--sea:#16a9bd;--seaL:#86dde8;
+--band2:light-dark(#cdacf8,#3c2761);
+--hot:#ff4f8b;--mat:#8453cc;--matL:#b787ef;
 --head:#ff6b98;--headD:#db3a71;--headL:#ffb3cb}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -63,6 +63,8 @@ html{scroll-padding-top:20px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.logo{font-family:Shrikhand,Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
 a{color:inherit}
+/* Fokusramen har två linjer, en i bakgrundsfärgen och en i textfärgen, så att minst en av dem syns mot varje botten */
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--bg)}
 .band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:18px;padding-bottom:0}
@@ -77,15 +79,15 @@ nav .logo svg{display:block;height:40px;width:auto}
 /* På de allra smalaste skärmarna får bara huvudet plats bredvid menyn */
 @media(max-width:340px){nav .logo{width:30px;overflow:hidden}nav .logo svg{height:28px}}
 nav a:not(.logo){font-weight:800;text-decoration:none;padding:10px 2px;border-bottom:3px solid transparent}
-nav a:not(.logo):hover,nav a:not(.logo):focus-visible{border-color:var(--hot)}
+nav a:not(.logo):hover{border-color:var(--hot)}
 .hero{display:grid;gap:clamp(20px,3vw,44px);grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"chal chal" "stage title" "stage ctrl" "scale scale";align-items:start;padding-top:20px}
 .ttl{grid-area:title}
 .ctrl{grid-area:ctrl}
 /* Scenen ligger i en ram, så att knappen Lugnt läge kan stå på bilden utan att vara en del av den */
 .scen{grid-area:stage;align-self:stretch;position:relative;display:flex}
-#stage{flex:1 1 auto;min-width:0;position:relative;min-height:clamp(380px,60vh,560px);border-radius:28px;overflow:hidden;border:3px solid var(--ink);touch-action:none;cursor:grab;outline:none}
+#stage{flex:1 1 auto;min-width:0;position:relative;min-height:clamp(380px,60vh,560px);border-radius:28px;overflow:hidden;border:3px solid var(--ink);touch-action:none;cursor:grab;outline:none;-webkit-user-select:none;user-select:none}
 #stage:active{cursor:grabbing}
-#stage:focus-visible{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--hot)}
+#stage:focus-visible{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--ink)}
 #stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scen>#quiet{position:absolute;right:12px;bottom:12px;z-index:3;font-size:15px;padding:0 16px}
 .scen>#quiet:not([aria-pressed=true]){background:var(--bg)}
@@ -105,10 +107,11 @@ h1 .l{display:inline-block}
 .lead{font-size:18px;max-width:34em;margin:14px 0 0}
 .meter{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:18px 20px}
 .mtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
-.big{font:400 clamp(40px,5vw,56px)/1 Shrikhand,Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Shrikhand saknar siffror med fast bredd, så talet får en minsta bredd och nivån bredvid står still */
+.big{font:400 clamp(40px,5vw,56px)/1 Shrikhand,Georgia,serif;white-space:nowrap;display:inline-block;min-width:3.1em}
 #lvl{font-weight:800;font-size:20px}
 .bar{height:22px;border:3px solid var(--ink);border-radius:99px;margin:12px 0 10px;overflow:hidden;background:var(--bg)}
-.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--sea) 0 12px,var(--seaL) 12px 24px);border-right:3px solid var(--ink)}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--mat) 0 12px,var(--matL) 12px 24px);border-right:3px solid var(--ink)}
 #lvld{margin:0;color:var(--soft);min-height:3.1em}
 .stats{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px;font-size:15px}
 .stats b{font-variant-numeric:tabular-nums}
@@ -116,7 +119,6 @@ h1 .l{display:inline-block}
 button{font:800 17px/1 Nunito,system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:99px;border:3px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;transition:transform .12s}
 button:hover{transform:translateY(-2px)}
 button:active{transform:translateY(1px)}
-button:focus-visible{outline:4px solid var(--hot);outline-offset:3px}
 .go{background:var(--hot);color:#1d1222;font-size:20px}
 /* Inställningar som slås av och på: en prick som fylls i visar läget utan att bara lita på färgen */
 .opts{margin-top:12px;gap:8px}
@@ -137,13 +139,13 @@ button:focus-visible{outline:4px solid var(--hot);outline-offset:3px}
 .modes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .modes span{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:3px solid var(--ink);font-weight:800}
 .modes input:checked+span{background:var(--ink);color:var(--bg)}
-.modes input:focus-visible+span{outline:4px solid var(--hot);outline-offset:3px}
+.modes input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--bg)}
 .modes input:disabled+span{opacity:.45}
 .modes input:disabled{cursor:not-allowed}
 .bar{position:relative}
 #mark{position:absolute;top:-3px;bottom:-3px;width:8px;margin-left:-4px;background:var(--hot);border:2px solid var(--ink);border-radius:4px}
 #bandM{position:absolute;top:0;bottom:0;width:20%;background:color-mix(in srgb,var(--hot) 45%,transparent);border-inline:3px solid var(--ink)}
-.meter.out{box-shadow:0 0 0 5px var(--hot)}
+.meter.out{box-shadow:0 0 0 4px var(--hot),0 0 0 7px var(--ink)}
 #count.small{font-size:clamp(40px,7vw,68px);text-align:center;padding:0 16px}
 #ghost{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:8px;z-index:2;pointer-events:none}
 #stage #ghost svg{position:static;inset:auto;width:72px;height:72px;flex:none;opacity:.55}
@@ -151,7 +153,7 @@ button:focus-visible{outline:4px solid var(--hot);outline-offset:3px}
 .round{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:16px}
 .round p{margin:0;flex:1 1 14em;font-size:15px;color:var(--soft)}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-#chal{grid-area:chal;background:var(--band);border:3px solid var(--ink);border-radius:22px;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+#chal{grid-area:chal;background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
 #chal h2{font-size:clamp(26px,3vw,34px)}
 #chal p{margin:4px 0 0}
 #chal .txt{flex:1 1 18em}
@@ -171,7 +173,6 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .restore summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
 .restore p{margin:6px 0 0}
 .restore input{font:700 16px Nunito,system-ui,sans-serif;width:100%;min-height:48px;padding:0 14px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);margin-top:10px}
-.restore input:focus-visible{outline:4px solid var(--hot);outline-offset:2px}
 .restore label{display:block;font-weight:800;margin:18px 0 0}
 .codeRow{display:flex;flex-wrap:wrap;gap:0 10px;align-items:end}
 .codeRow input{flex:1 1 14em}
@@ -180,7 +181,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .hat h3{font-size:clamp(19px,5vw,24px);overflow-wrap:break-word}
 .hat p{margin:0;flex:1;font-size:15px;color:var(--soft)}
 .hat button{align-self:flex-start;margin-top:6px}
-.hat.on{background:var(--bg);box-shadow:inset 0 0 0 3px var(--hot)}
+.hat.on{background:var(--bg);box-shadow:inset 0 0 0 3px var(--ink)}
 .tag{font-weight:800;font-size:15px;min-height:44px;display:flex;align-items:center}
 #toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);border-radius:20px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);font-weight:800}
 #toast button{min-height:44px;border-color:var(--bg);background:var(--hot);color:#1d1222}
@@ -224,7 +225,6 @@ dialog h2{font-size:30px}
 dialog label{display:block;font-weight:800;margin:18px 0 6px}
 dialog input,dialog textarea{font:700 18px Nunito,system-ui,sans-serif;width:100%;min-height:50px;padding:0 14px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink)}
 dialog textarea{font-size:16px;padding:10px 14px;resize:none;line-height:1.4}
-dialog input:focus-visible,dialog textarea:focus-visible{outline:4px solid var(--hot);outline-offset:2px}
 .hint{font-size:14px;color:var(--soft);margin:6px 0 0}
 .msg{min-height:1.6em;font-weight:800;margin:12px 0 0}
 .dbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -250,7 +250,7 @@ footer{background:var(--ink);color:var(--bg);border-top:2px solid color-mix(in s
 footer .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
 footer .logo{font-size:26px;margin-right:0}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"chal" "title" "stage" "ctrl" "scale"}#levels{grid-template-columns:minmax(0,1fr)}#levels li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 10px;padding:8px 12px}#levels li b{padding-top:2px}#stage{min-height:clamp(340px,58vh,520px)}.dict,.cards,.hats,.badges{grid-template-columns:repeat(2,minmax(0,1fr))}.boards{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.board{padding:14px}.board li{grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px}.board .rk,.board .nm{grid-row:1/3}.board .mini{grid-column:3;grid-row:2;justify-self:end}.dict,.cards,.badges{grid-template-columns:minmax(0,1fr)}nav{gap:4px 16px}nav a:not(.logo){font-size:15px}.lead{font-size:17px}}
+@media(max-width:600px){#ghost{bottom:66px}.board{padding:14px}.board li{grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px}.board .rk,.board .nm{grid-row:1/3}.board .mini{grid-column:3;grid-row:2;justify-self:end}.dict,.cards,.badges{grid-template-columns:minmax(0,1fr)}nav{gap:4px 16px}nav a:not(.logo){font-size:15px}.lead{font-size:17px}}
 </style>
 <script>
 // Fem huvuden. Första gången slumpas ett fram, och sedan behåller besökaren det. Det sätts här, före bilden, så att rätt huvud syns direkt.
@@ -287,34 +287,34 @@ footer .logo{font-size:26px;margin-right:0}
       </svg>
       <svg id="ch" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs>
-          <pattern id="tee" width="40" height="44" patternUnits="userSpaceOnUse"><rect width="40" height="44" fill="var(--sea)"/><rect y="22" width="40" height="22" fill="var(--seaL)"/></pattern>
+          <pattern id="tee" width="40" height="44" patternUnits="userSpaceOnUse"><rect width="40" height="44" fill="#8453cc"/><rect y="22" width="40" height="22" fill="#fff1cc"/></pattern>
           <pattern id="tee-rosa" width="40" height="44" patternUnits="userSpaceOnUse"><rect width="40" height="44" fill="#ff4f8b"/><rect y="22" width="40" height="22" fill="#ffb3cb"/></pattern>
-          <pattern id="tee-prick" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="48" height="48" fill="#16a9bd"/><circle cx="12" cy="12" r="7" fill="#ffd23f"/><circle cx="36" cy="36" r="7" fill="#ffd23f"/></pattern>
+          <pattern id="tee-prick" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="48" height="48" fill="#5ea23c"/><circle cx="12" cy="12" r="7" fill="#ffd23f"/><circle cx="36" cy="36" r="7" fill="#ffd23f"/></pattern>
           <pattern id="tee-rut" width="48" height="48" patternUnits="userSpaceOnUse"><rect width="48" height="48" fill="#ffe27a"/><rect width="24" height="24" fill="#ff8fb1"/><rect x="24" y="24" width="24" height="24" fill="#ff8fb1"/></pattern>
           <clipPath id="hc"><circle cx="300" cy="300" r="140"/></clipPath>
           <path id="star" d=""/>
           <clipPath id="coneClip"><path d="M232 196 L300 36 L368 196 Z"/></clipPath>
           <g id="hat-mossa">
-            <path d="M182 214 C176 96 424 96 418 214 Z" fill="#16a9bd" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
-            <path d="M232 132 C228 160 230 190 234 212 M300 122 L300 212 M368 132 C372 160 370 190 366 212" fill="none" stroke="#0d7f8f" stroke-width="5" stroke-linecap="round"/>
-            <path d="M168 200 Q300 168 432 200 L432 238 Q300 206 168 238 Z" fill="#86dde8" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M182 214 C176 96 424 96 418 214 Z" fill="#8453cc" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M232 132 C228 160 230 190 234 212 M300 122 L300 212 M368 132 C372 160 370 190 366 212" fill="none" stroke="#5f35a3" stroke-width="5" stroke-linecap="round"/>
+            <path d="M168 200 Q300 168 432 200 L432 238 Q300 206 168 238 Z" fill="#ddc8fb" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
             <circle cx="300" cy="104" r="24" fill="#ff4f8b" stroke="var(--ink)" stroke-width="6"/>
           </g>
           <g id="hat-keps">
             <path d="M196 206 C190 112 410 112 404 206 Z" fill="#ffc21f" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
             <path d="M300 124 L300 204" stroke="#c98f00" stroke-width="5" stroke-linecap="round"/>
             <path d="M372 192 Q470 176 512 212 Q448 228 372 214 Z" fill="#ffc21f" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
-            <circle cx="300" cy="120" r="10" fill="#16a9bd" stroke="var(--ink)" stroke-width="4"/>
+            <circle cx="300" cy="120" r="10" fill="#ff4f8b" stroke="var(--ink)" stroke-width="4"/>
           </g>
           <g id="hat-propeller">
-            <path d="M186 214 C180 104 420 104 414 214 Z" fill="#16a9bd" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
+            <path d="M186 214 C180 104 420 104 414 214 Z" fill="#93d46c" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
             <path d="M262 214 C258 124 342 124 338 214 Z" fill="#ffd23f" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
             <rect x="294" y="92" width="12" height="40" rx="4" fill="var(--ink)"/>
             <g id="blades"><ellipse cx="260" cy="92" rx="42" ry="11" fill="#ff4f8b" stroke="var(--ink)" stroke-width="4"/><ellipse cx="340" cy="92" rx="42" ry="11" fill="#ff4f8b" stroke="var(--ink)" stroke-width="4"/></g>
             <circle cx="300" cy="92" r="9" fill="#ffd23f" stroke="var(--ink)" stroke-width="4"/>
           </g>
           <g id="hat-party">
-            <path d="M232 196 L300 36 L368 196 Z" fill="#16a9bd"/>
+            <path d="M232 196 L300 36 L368 196 Z" fill="#8453cc"/>
             <g clip-path="url(#coneClip)" fill="#ffd23f"><rect x="180" y="150" width="240" height="22" transform="rotate(-18 300 160)"/><rect x="180" y="98" width="240" height="22" transform="rotate(-18 300 108)"/><rect x="180" y="46" width="240" height="22" transform="rotate(-18 300 56)"/></g>
             <path d="M232 196 L300 36 L368 196 Z" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
             <path d="M224 190 Q300 212 376 190 L376 204 Q300 226 224 204 Z" fill="#ff4f8b" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
@@ -323,7 +323,7 @@ footer .logo{font-size:26px;margin-right:0}
           <g id="hat-krona">
             <path d="M212 196 L204 104 L254 144 L300 84 L346 144 L396 104 L388 196 Z" fill="#ffc21f" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
             <path d="M210 172 L390 172 L388 196 L212 196 Z" fill="#e8a400" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
-            <circle cx="300" cy="184" r="9" fill="#ff4f8b" stroke="var(--ink)" stroke-width="4"/><circle cx="250" cy="184" r="7" fill="#16a9bd" stroke="var(--ink)" stroke-width="4"/><circle cx="350" cy="184" r="7" fill="#16a9bd" stroke="var(--ink)" stroke-width="4"/>
+            <circle cx="300" cy="184" r="9" fill="#ff4f8b" stroke="var(--ink)" stroke-width="4"/><circle cx="250" cy="184" r="7" fill="#b787ef" stroke="var(--ink)" stroke-width="4"/><circle cx="350" cy="184" r="7" fill="#b787ef" stroke="var(--ink)" stroke-width="4"/>
             <circle cx="204" cy="104" r="9" fill="#fff3a0" stroke="var(--ink)" stroke-width="4"/><circle cx="300" cy="84" r="10" fill="#fff3a0" stroke="var(--ink)" stroke-width="4"/><circle cx="396" cy="104" r="9" fill="#fff3a0" stroke="var(--ink)" stroke-width="4"/>
           </g>
           <g id="hat-cylinder">
@@ -357,7 +357,7 @@ footer .logo{font-size:26px;margin-right:0}
             <path d="M222 150 C228 92 372 92 378 150 C340 160 260 160 222 150 Z" fill="#e3a25e" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>
             <g fill="#fff"><circle cx="262" cy="122" r="5"/><circle cx="300" cy="110" r="5"/><circle cx="338" cy="124" r="5"/><circle cx="284" cy="136" r="4"/><circle cx="320" cy="138" r="4"/><circle cx="300" cy="128" r="3"/></g>
           </g>
-          <g id="hat-krans"><path d="M182 196 Q300 156 418 196" fill="none" stroke="#3f9a4a" stroke-width="18" stroke-linecap="round"/><circle cx="196" cy="187" r="14" fill="#ff4f8b" stroke="var(--ink)" stroke-width="3"/><circle cx="196" cy="187" r="5" fill="#e8a400"/><circle cx="229" cy="179" r="14" fill="#ffd23f" stroke="var(--ink)" stroke-width="3"/><circle cx="229" cy="179" r="5" fill="#e8a400"/><circle cx="265" cy="174" r="14" fill="#86dde8" stroke="var(--ink)" stroke-width="3"/><circle cx="265" cy="174" r="5" fill="#e8a400"/><circle cx="300" cy="172" r="14" fill="#fff" stroke="var(--ink)" stroke-width="3"/><circle cx="300" cy="172" r="5" fill="#e8a400"/><circle cx="335" cy="174" r="14" fill="#b98cf0" stroke="var(--ink)" stroke-width="3"/><circle cx="335" cy="174" r="5" fill="#e8a400"/><circle cx="371" cy="179" r="14" fill="#ff4f8b" stroke="var(--ink)" stroke-width="3"/><circle cx="371" cy="179" r="5" fill="#e8a400"/><circle cx="404" cy="187" r="14" fill="#ffd23f" stroke="var(--ink)" stroke-width="3"/><circle cx="404" cy="187" r="5" fill="#e8a400"/></g>
+          <g id="hat-krans"><path d="M182 196 Q300 156 418 196" fill="none" stroke="#3f9a4a" stroke-width="18" stroke-linecap="round"/><circle cx="196" cy="187" r="14" fill="#ff4f8b" stroke="var(--ink)" stroke-width="3"/><circle cx="196" cy="187" r="5" fill="#e8a400"/><circle cx="229" cy="179" r="14" fill="#ffd23f" stroke="var(--ink)" stroke-width="3"/><circle cx="229" cy="179" r="5" fill="#e8a400"/><circle cx="265" cy="174" r="14" fill="#ff9248" stroke="var(--ink)" stroke-width="3"/><circle cx="265" cy="174" r="5" fill="#e8a400"/><circle cx="300" cy="172" r="14" fill="#fff" stroke="var(--ink)" stroke-width="3"/><circle cx="300" cy="172" r="5" fill="#e8a400"/><circle cx="335" cy="174" r="14" fill="#b98cf0" stroke="var(--ink)" stroke-width="3"/><circle cx="335" cy="174" r="5" fill="#e8a400"/><circle cx="371" cy="179" r="14" fill="#ff4f8b" stroke="var(--ink)" stroke-width="3"/><circle cx="371" cy="179" r="5" fill="#e8a400"/><circle cx="404" cy="187" r="14" fill="#ffd23f" stroke="var(--ink)" stroke-width="3"/><circle cx="404" cy="187" r="5" fill="#e8a400"/></g>
         </defs>
         <g id="sway">
           <path id="body" d="M140 1400 L140 575 C140 480 210 432 300 432 C390 432 460 480 460 575 L460 1400 Z" fill="url(#tee)" stroke="var(--ink)" stroke-width="6"/>
@@ -377,8 +377,8 @@ footer .logo{font-size:26px;margin-right:0}
             </g>
             <ellipse cx="222" cy="334" rx="24" ry="14" fill="var(--headD)" opacity=".55"/>
             <ellipse cx="378" cy="334" rx="24" ry="14" fill="var(--headD)" opacity=".55"/>
-            <circle cx="245" cy="278" r="34" fill="#fff" stroke="var(--ink)" stroke-width="5"/>
-            <circle cx="355" cy="278" r="34" fill="#fff" stroke="var(--ink)" stroke-width="5"/>
+            <circle cx="245" cy="278" r="34" fill="#fff" stroke="#1d1222" stroke-width="5"/>
+            <circle cx="355" cy="278" r="34" fill="#fff" stroke="#1d1222" stroke-width="5"/>
             <g id="eyesN">
               <g class="pupil"><circle cx="245" cy="280" r="14" fill="#1d1222"/><circle cx="250" cy="274" r="4.5" fill="#fff"/></g>
               <g class="pupil"><circle cx="355" cy="280" r="14" fill="#1d1222"/><circle cx="360" cy="274" r="4.5" fill="#fff"/></g>
@@ -388,10 +388,10 @@ footer .logo{font-size:26px;margin-right:0}
               <path class="sp" fill="none" stroke="#1d1222" stroke-width="5" stroke-linecap="round"/>
             </g>
             <g class="hd h-apelsin" fill="#a8461a"><circle cx="206" cy="328" r="4.5"/><circle cx="220" cy="340" r="4.5"/><circle cx="234" cy="328" r="4.5"/><circle cx="366" cy="328" r="4.5"/><circle cx="380" cy="340" r="4.5"/><circle cx="394" cy="328" r="4.5"/></g>
-            <g class="hd h-blabar" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"><circle cx="245" cy="278" r="45"/><circle cx="355" cy="278" r="45"/><path d="M290 270 Q300 260 310 270 M200 270 L172 258 M400 270 L428 258"/></g>
-            <path d="M296 302 Q300 318 308 312" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
-            <path id="tongue" d="M286 372 Q300 410 314 372 Z" fill="#ff8a7a" stroke="var(--ink)" stroke-width="4" style="display:none"/>
-            <path id="mouth" d="" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="hd h-blabar" fill="none" stroke="#1d1222" stroke-width="7" stroke-linecap="round"><circle cx="245" cy="278" r="45"/><circle cx="355" cy="278" r="45"/><path d="M290 270 Q300 260 310 270 M200 270 L172 258 M400 270 L428 258"/></g>
+            <path d="M296 302 Q300 318 308 312" fill="none" stroke="#1d1222" stroke-width="5" stroke-linecap="round"/>
+            <path id="tongue" d="M286 372 Q300 410 314 372 Z" fill="#ff8a7a" stroke="#1d1222" stroke-width="4" style="display:none"/>
+            <path id="mouth" d="" fill="none" stroke="#1d1222" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
             <use id="hat" href="#hat-mossa" style="display:none"/>
           </g>
           </g>
@@ -402,7 +402,7 @@ footer .logo{font-size:26px;margin-right:0}
       <div id="hud" hidden><span id="hudT">10,0 s</span><span id="hudV">0,0 varv</span></div>
       <div id="count" hidden aria-hidden="true">3</div>
       <div id="hint" hidden aria-hidden="true"><b>Dra runt huvudet!</b><div class="orbit"><span class="hand"><i>👆</i></span></div></div>
-      <div id="ghost" hidden><svg viewBox="-62 -62 124 124" aria-hidden="true"><g id="gHead"><circle r="52" fill="var(--head)" stroke="var(--ink)" stroke-width="5"/><circle cx="-18" cy="-10" r="13" fill="#fff" stroke="var(--ink)" stroke-width="3.5"/><circle cx="18" cy="-10" r="13" fill="#fff" stroke="var(--ink)" stroke-width="3.5"/><circle cx="-18" cy="-9" r="5.5" fill="#1d1222"/><circle cx="18" cy="-9" r="5.5" fill="#1d1222"/><path d="M-15 20 Q0 32 15 20" fill="none" stroke="var(--ink)" stroke-width="4.5" stroke-linecap="round"/></g></svg><span id="ghostV">Spöket</span></div>
+      <div id="ghost" hidden><svg viewBox="-62 -62 124 124" aria-hidden="true"><g id="gHead"><circle r="52" fill="var(--head)" stroke="var(--ink)" stroke-width="5"/><circle cx="-18" cy="-10" r="13" fill="#fff" stroke="#1d1222" stroke-width="3.5"/><circle cx="18" cy="-10" r="13" fill="#fff" stroke="#1d1222" stroke-width="3.5"/><circle cx="-18" cy="-9" r="5.5" fill="#1d1222"/><circle cx="18" cy="-9" r="5.5" fill="#1d1222"/><path d="M-15 20 Q0 32 15 20" fill="none" stroke="#1d1222" stroke-width="4.5" stroke-linecap="round"/></g></svg><span id="ghostV">Spöket</span></div>
     </div>
     <button class="tg" id="quiet" type="button" aria-pressed="false">Lugnt läge</button>
     </div>
@@ -1100,7 +1100,7 @@ const ITEMS=[
   {id:'lucia',typ:'hatt',namn:'Lucia\u00adkronan',krav:'Snurra någon gång 1–13 december. Eller hitta det hemliga sättet.'},
   {id:'tomte',typ:'hatt',namn:'Tomte\u00adluvan',krav:'Snurra någon gång 14 december–6 januari. Eller hitta det hemliga sättet.'},
   {id:'semla',typ:'hatt',namn:'Semlan',krav:'Snurra någon gång i februari. Eller hitta det hemliga sättet.'},
-  {id:'krans',typ:'hatt',namn:'Midsommar\u00adkransen',krav:'Snurra någon gång i juni. Eller hitta det hemliga sättet.'},
+  {id:'krans',typ:'hatt',namn:'Mid\u00adsommar\u00adkransen',krav:'Snurra någon gång i juni. Eller hitta det hemliga sättet.'},
   {id:'rosa',typ:'troja',namn:'Rosa ränder',krav:'Snurra tre olika dagar.'},
   {id:'prick',typ:'troja',namn:'Prickig',krav:'Pricka: kom sammanlagt under 6 ifrån.'},
   {id:'rut',typ:'troja',namn:'Rutig',krav:'Snurra 500 varv sammanlagt.'},
@@ -1172,13 +1172,13 @@ function onTurn(dir){
 const T=(s,size)=>`<text y="${(size*.36).toFixed(1)}" text-anchor="middle" font-family="Shrikhand,Georgia,serif" font-size="${size}" fill="#1d1222">${s}</text>`;
 const BADGE={
   mitt:'<circle r="29" fill="#ff4f8b"/><circle r="19" fill="#fff" stroke="#1d1222" stroke-width="3"/><circle r="9" fill="#ff4f8b" stroke="#1d1222" stroke-width="3"/>',
-  lagom:'<circle r="29" fill="#86dde8"/><rect x="-21" y="-9" width="42" height="18" rx="5" fill="#ff4f8b" stroke="#1d1222" stroke-width="3"/>',
+  lagom:'<circle r="29" fill="#ddc8fb"/><rect x="-21" y="-9" width="42" height="18" rx="5" fill="#ff4f8b" stroke="#1d1222" stroke-width="3"/>',
   spoke:'<circle r="29" fill="#c9b8f2"/><path d="M-14 18V-3A14 14 0 0 1 14-3V18L9 13 4 18 0 13-4 18-9 13Z" fill="#fff" stroke="#1d1222" stroke-width="3" stroke-linejoin="round"/><circle cx="-5" cy="-2" r="2.6" fill="#1d1222"/><circle cx="5" cy="-2" r="2.6" fill="#1d1222"/>',
   alla:'<circle r="29" fill="#ffd23f"/>'+T('3',30),
-  bada:'<circle r="29" fill="#16a9bd"/><path d="M-15-6H13M7-12L13-6 7 0M15 7H-13M-7 1-13 7-7 13" fill="none" stroke="#1d1222" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  bada:'<circle r="29" fill="#93d46c"/><path d="M-15-6H13M7-12L13-6 7 0M15 7H-13M-7 1-13 7-7 13" fill="none" stroke="#1d1222" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
   tusen:'<circle r="29" fill="#ff4f8b"/>'+T('1000',15),
   tio:'<circle r="29" fill="#ffd23f"/>'+T('10',26),
-  still:'<circle r="29" fill="#86dde8"/><path d="M-15-2Q-9 4-3-2M3-2Q9 4 15-2M-6 12H6" fill="none" stroke="#1d1222" stroke-width="3" stroke-linecap="round"/>',
+  still:'<circle r="29" fill="#cfeeb8"/><path d="M-15-2Q-9 4-3-2M3-2Q9 4 15-2M-6 12H6" fill="none" stroke="#1d1222" stroke-width="3" stroke-linecap="round"/>',
   karusell:'<circle r="29" fill="#ffd23f"/><path d="M-17-4L0-18 17-4Z" fill="#ff4f8b" stroke="#1d1222" stroke-width="3" stroke-linejoin="round"/><path d="M-11-4V14M0-4V14M11-4V14M-16 14H16" stroke="#1d1222" stroke-width="3" stroke-linecap="round"/>'
 };
 const medal=(id,show)=>`<svg viewBox="-32 -32 64 64" aria-hidden="true">${show?BADGE[id]:'<circle r="29" fill="#d9cbe8"/>'+T('?',30)}<circle r="29" fill="none" stroke="var(--ink)" stroke-width="3"/></svg>`;
