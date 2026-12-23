@@ -50,6 +50,7 @@
 --hot:#ff4f8b;--mat:#8453cc;--matL:#b787ef;
 /* Hård skugga utan oskärpa, som ett klistermärke: på scenen, startknappen och resultatarket */
 --skugga:light-dark(#1d1222,#5a3d8a);
+--vag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 16' preserveAspectRatio='none'%3E%3Cpath d='M0 16V8Q24-8 48 8T96 8V16Z'/%3E%3C/svg%3E");
 /* Typskalan: sju steg. Brödtexten är steg 3. */
 --f1:.875rem;--f2:.9375rem;--f3:1.0625rem;--f4:1.25rem;--f5:clamp(1.625rem,3vw,2rem);--f6:clamp(2.125rem,4.4vw,3.25rem);--f7:clamp(3.25rem,7vw,5.75rem);
 --head:#ff6b98;--headD:#db3a71;--headL:#ffb3cb}
@@ -180,16 +181,24 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 #chal .txt{flex:1 1 18em}
 #chal .bt{display:flex;flex-wrap:wrap;gap:10px}
 .hats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.hat{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.hat{position:relative;background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px}
 .hat svg{width:100%;height:110px;display:block}
 .subh{font-size:var(--f5);margin:34px 0 14px}
 .subh small{font:800 var(--f3) Nunito,system-ui,sans-serif;color:var(--soft);margin-left:10px}
 .badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .badge{display:flex;gap:14px;align-items:center;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:12px 14px}
-.badge svg{width:64px;height:64px;flex:none}
+.badge>svg{width:64px;height:64px;flex:none}
 .badge h4{margin:0;font:800 var(--f3)/1.3 Nunito,system-ui,sans-serif}
 .badge p{margin:2px 0 0;font-size:var(--f1);color:var(--soft)}
-.badge.lockd svg{opacity:.35;filter:grayscale(1)}
+.badge.lockd>svg{opacity:.35;filter:grayscale(1)}
+/* Låsta hattar och tröjor är låga rader med hänglås, så att det upplåsta får platsen */
+.badge.sak>svg{width:84px;height:50px}
+.badge.lockd{border-color:color-mix(in srgb,var(--ink) 45%,transparent);background:color-mix(in srgb,var(--card) 60%,transparent)}
+.las{width:13px;height:15px;display:inline-block;vertical-align:-1px;margin-right:6px;opacity:.75}
+.hats+.lasta{margin-top:14px}
+.prog{height:18px;max-width:46em;border:3px solid var(--ink);border-radius:99px;background:var(--card);overflow:hidden;margin-top:14px}
+.prog i{display:block;height:100%;width:0;background:var(--hot);border-right:3px solid var(--ink);transition:width .4s}
+.lugn .prog i{transition:none}
 .restore{margin-top:28px;max-width:46em}
 .restore summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
 .restore p{margin:6px 0 0}
@@ -203,6 +212,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .hat p{margin:0;flex:1;font-size:var(--f2);color:var(--soft)}
 .hat button{align-self:flex-start;margin-top:6px}
 .hat.on{background:var(--bg);box-shadow:inset 0 0 0 3px var(--ink)}
+.hat.on::after{content:"";position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:3px solid var(--ink);background:var(--hot) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%231d1222' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
 .tag{font-weight:800;font-size:var(--f2);min-height:44px;display:flex;align-items:center}
 #toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);border-radius:20px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);font-weight:800}
 #toast button{min-height:44px;border-color:var(--bg);background:var(--hot);color:#1d1222;flex:none;white-space:nowrap}
@@ -228,11 +238,16 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .board li:first-child{border-top:0}
 .board li.me{background:var(--card);border-radius:14px}
 .rk{font:400 var(--f4)/1 Shrikhand,Georgia,serif;font-variant-numeric:tabular-nums}
+.rk svg{display:block;width:100%;max-width:32px;height:auto;margin-left:-4px}
+.nm .fj{display:inline-block;width:24px;height:24px;vertical-align:-6px;margin-right:6px}
 .nm{font-weight:800;overflow-wrap:anywhere}
-.nm small{display:block;font-weight:400;font-size:var(--f1);color:var(--soft);white-space:nowrap}
+.nm small{display:block;font-weight:400;font-size:var(--f1);color:var(--soft)}
 .vv{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
 .mini{min-height:44px;padding:0 12px;font-size:var(--f1);border-width:2px;background:transparent}
-.empty{color:var(--soft);margin:12px 0 0}
+.empty{color:var(--soft);margin:12px 0 0;display:flex;align-items:center;gap:12px}
+.empty svg{width:54px;height:54px;flex:none}
+/* Anmäl är en lågmäld textknapp. Tryckytan är fortfarande 44 pixlar. */
+.mini[data-act=anmal]{border-color:transparent;padding:0 4px;min-width:44px;color:var(--soft);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .mode{margin:18px 0 0;font-size:var(--f2)}
 .top details{margin-top:12px;max-width:52em;font-size:var(--f2)}
 .top summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
@@ -281,21 +296,29 @@ dialog textarea{font-size:var(--f3);padding:10px 14px;resize:none;line-height:1.
 .dict div{background:var(--bg);border:3px solid var(--ink);border-radius:20px;padding:16px 18px}
 .dict dt{font:400 var(--f5)/1.1 Shrikhand,Georgia,serif}
 .dict dt small{font:700 var(--f1) Nunito,system-ui,sans-serif;color:var(--soft);margin-left:8px}
-.dict dd{margin:6px 0 0}
+.dict dd{margin:6px 0 0;overflow:hidden}
+.dict dt svg{float:left;width:60px;height:60px;margin:-2px 14px 0 -4px}
 .dict q{font-style:italic}
 .things .intro{margin:12px 0 26px;max-width:40em}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .card{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
 .card h3{font-size:var(--f5)}
+.card>svg{width:60px;height:60px;align-self:flex-start;margin:-2px 0 2px -4px}
 .card p{margin:0;flex:1}
 .card button{align-self:flex-start;margin-top:6px}
 .cta{background:var(--ink);color:var(--bg)}
+/* Vågkant där ett färgat band möter den gula bakgrunden */
+.top,.word,.cta{position:relative}
+.top::before,.word::before,.cta::before,.top::after,.word::after{content:"";position:absolute;left:0;right:0;height:16px;background:inherit;pointer-events:none;-webkit-mask:var(--vag) repeat-x 50% 0/96px 16px;mask:var(--vag) repeat-x 50% 0/96px 16px}
+.top::before,.word::before,.cta::before{bottom:calc(100% - 1px)}
+.top::after,.word::after{top:calc(100% - 1px);transform:scaleY(-1)}
 .cta .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}
 .cta p{margin:8px 0 0;font-size:var(--f3)}
 .cta button{background:var(--hot);color:#1d1222;border-color:var(--bg);font-size:var(--f4)}
 footer{background:var(--ink);color:var(--bg);border-top:2px solid color-mix(in srgb,var(--bg) 25%,transparent);font-size:var(--f2)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
-footer .logo{font-size:26px;margin-right:0}
+footer .logo{font-size:26px;margin-right:0;--ink:var(--bg);align-self:center}
+footer .logo svg{display:block}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"chal" "title" "stage" "ctrl" "scale"}#levels{grid-template-columns:minmax(0,1fr)}#levels li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 10px;padding:8px 12px}#levels li b{padding-top:2px}#stage{min-height:clamp(340px,58vh,520px);min-height:clamp(340px,58svh,520px)}.dict,.cards,.hats,.badges{grid-template-columns:repeat(2,minmax(0,1fr))}.boards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){#ghost{bottom:66px}.board{padding:14px}.board li{grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px}.board .rk,.board .nm{grid-row:1/3}.board .mini{grid-column:3;grid-row:2;justify-self:end}.dict,.cards,.badges{grid-template-columns:minmax(0,1fr)}nav{gap:4px 16px}nav a:not(.logo){font-size:var(--f2)}.lead{font-size:var(--f3);margin-top:6px}h1{font-size:clamp(2.5rem,12vw,3.25rem)}.hero{padding-top:8px;gap:14px}#stage{min-height:clamp(300px,calc(100vh - 262px),520px);min-height:clamp(300px,calc(100svh - 262px),520px)}#chal{padding:12px 14px;gap:8px 12px}#chal h2{font-size:var(--f4)}#chal p{font-size:var(--f2);margin-top:2px}#chal button{min-height:44px;font-size:var(--f3);padding:0 16px}}
 @media(max-width:900px){#toast{bottom:auto;top:max(10px,env(safe-area-inset-top,0px))}}
@@ -308,7 +331,7 @@ footer .logo{font-size:26px;margin-right:0}
 <body>
 <header class="band" style="padding-bottom:0;padding-top:0">
   <nav class="wrap" aria-label="Huvudmeny">
-    <a class="logo" href="#snurra" aria-label="Yr.nu – till spelet"><svg viewBox="0 0 142 40" width="142" height="40" aria-hidden="true" focusable="false"><g transform="translate(24 21) scale(1.2)"><path d="M-12.3 8.6 A14.6 14.6 0 0 1 -13.1 -7.4" fill="none" stroke="#fff1cc" stroke-width="4.4" stroke-linecap="round"/><path d="M-12.3 8.6 A14.6 14.6 0 0 1 -13.1 -7.4" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><g transform="rotate(-10)"><g class="snurr"><path d="M1 -11.2 C0.6 -15.4 5.4 -17.2 8.6 -15" fill="none" stroke="#fff1cc" stroke-width="4.2" stroke-linecap="round"/><circle r="11.5" fill="#fff1cc" stroke="#fff1cc" stroke-width="4"/><path d="M1 -11.2 C0.6 -15.4 5.4 -17.2 8.6 -15" fill="none" stroke="#1d1222" stroke-width="2.2" stroke-linecap="round"/><circle r="11.5" fill="#ff6b98" stroke="#1d1222" stroke-width="2"/><circle cx="-5" cy="-1.8" r="4.4" fill="#fff"/><path d="M-5.2 -1.8 A1.1 1.1 0 0 1 -3.0 -1.8 A2.2 2.2 0 0 1 -7.4 -1.8" fill="none" stroke="#1d1222" stroke-width="1.8" stroke-linecap="round"/><circle cx="5" cy="-1.8" r="4.4" fill="#fff"/><path d="M4.8 -1.8 A1.1 1.1 0 0 1 7.0 -1.8 A2.2 2.2 0 0 1 2.6 -1.8" fill="none" stroke="#1d1222" stroke-width="1.8" stroke-linecap="round"/><path d="M-3.2 4.6 Q0 5.8 3.2 4.6 Q2.5 8.6 0 8.6 Q-2.5 8.6 -3.2 4.6 Z" fill="#1d1222" stroke="#1d1222" stroke-width="1" stroke-linejoin="round"/></g></g></g><path transform="translate(48 30) scale(0.3)" d="M79.80 -67.00Q84.20 -67.00 87.00 -64.15Q89.80 -61.30 89.80 -56.90Q89.80 -56.30 89.60 -54.70Q88.80 -49.90 85.85 -47.60Q82.90 -45.30 79.00 -45.30Q76.40 -45.30 74.60 -46.10Q72.80 -46.90 71.20 -48.80L54.70 -27.30L50.10 -11.80Q49.90 -11.20 49.90 -10.20Q49.90 -8.80 50.60 -7.85Q51.30 -6.90 52.60 -5.80Q53.70 -4.80 54.20 -4.10Q54.70 -3.40 54.40 -2.50Q54.00 -1.10 52.45 -0.55Q50.90 -0.00 48.20 -0.00L23.00 -0.00Q20.40 -0.00 19.15 -0.95Q17.90 -1.90 18.30 -3.60Q18.50 -4.50 19.05 -5.05Q19.60 -5.60 20.80 -6.40Q22.30 -7.30 23.30 -8.45Q24.30 -9.60 25.00 -11.80L29.60 -27.40L20.40 -53.60Q19.40 -56.50 18.05 -58.05Q16.70 -59.60 14.90 -61.10Q13.80 -61.90 13.30 -62.50Q12.80 -63.10 12.80 -63.90Q12.80 -65.10 13.85 -65.85Q14.90 -66.60 16.90 -66.60L43.60 -66.60Q47.10 -66.60 48.40 -66.00Q49.70 -65.40 49.80 -63.90Q49.80 -63.00 49.40 -62.35Q49.00 -61.70 48.20 -60.80Q47.30 -59.60 46.85 -58.85Q46.40 -58.10 46.40 -57.00Q46.40 -56.70 46.60 -55.70L51.20 -38.10L63.90 -56.20Q68.00 -62.00 71.65 -64.50Q75.30 -67.00 79.80 -67.00ZM128.00 -52.90Q133.60 -52.90 136.95 -49.50Q140.30 -46.10 140.30 -41.10Q140.30 -39.20 139.90 -37.60Q138.90 -33.50 136.10 -31.30Q133.30 -29.10 129.40 -29.10Q125.60 -29.10 123.65 -30.90Q121.70 -32.70 120.20 -35.70Q119.40 -37.40 118.70 -38.20Q118.00 -39.00 117.10 -39.00Q116.10 -39.00 115.35 -38.20Q114.60 -37.40 114.00 -35.40L106.30 -10.40Q106.10 -9.90 106.10 -8.90Q106.10 -7.60 106.85 -6.75Q107.60 -5.90 108.90 -5.10Q110.10 -4.30 110.50 -3.80Q110.90 -3.30 110.80 -2.50Q110.60 -1.20 109.35 -0.60Q108.10 -0.00 105.10 -0.00L79.50 -0.00Q76.90 -0.00 75.75 -0.85Q74.60 -1.70 74.90 -3.10Q75.30 -4.30 77.00 -5.20Q78.50 -6.00 79.50 -7.10Q80.50 -8.20 81.20 -10.60L90.10 -39.50Q90.30 -40.00 90.30 -40.90Q90.30 -42.00 89.85 -42.60Q89.40 -43.20 88.40 -44.10Q87.40 -44.90 87.00 -45.50Q86.60 -46.10 86.90 -47.10Q87.50 -49.40 93.20 -51.15Q98.90 -52.90 105.10 -52.90Q109.20 -52.90 111.90 -51.05Q114.60 -49.20 115.40 -45.80Q120.20 -52.90 128.00 -52.90ZM148.70 -20.20Q152.70 -20.20 155.45 -17.50Q158.20 -14.80 158.20 -10.90Q158.20 -8.20 156.75 -5.60Q155.30 -3.00 152.75 -1.35Q150.20 0.30 147.00 0.30Q143.10 0.30 140.40 -2.40Q137.70 -5.10 137.60 -9.00Q137.60 -11.70 139.00 -14.30Q140.40 -16.90 142.95 -18.55Q145.50 -20.20 148.70 -20.20ZM228.40 -13.80Q228.20 -13.40 228.20 -12.60Q228.20 -11.90 228.55 -11.50Q228.90 -11.10 229.50 -11.10Q230.70 -11.10 231.55 -12.15Q232.40 -13.20 232.70 -13.20Q233.20 -13.20 233.50 -12.55Q233.80 -11.90 233.80 -11.00Q233.90 -8.10 231.90 -5.35Q229.90 -2.60 226.05 -0.85Q222.20 0.90 216.80 0.90Q210.20 0.90 206.30 -2.15Q202.40 -5.20 202.30 -10.30Q202.30 -14.00 204.10 -18.60L209.60 -33.00Q210.10 -34.30 210.10 -35.10Q210.10 -36.40 209.25 -37.15Q208.40 -37.90 207.20 -37.90Q205.00 -37.90 203.00 -35.85Q201.00 -33.80 200.10 -30.80L193.90 -10.40Q193.50 -9.30 193.50 -8.30Q193.50 -7.10 194.00 -6.35Q194.50 -5.60 195.40 -4.80Q196.10 -4.20 196.40 -3.70Q196.70 -3.20 196.50 -2.50Q196.10 -1.20 194.60 -0.60Q193.10 -0.00 189.90 -0.00L167.10 -0.00Q164.50 -0.00 163.35 -0.85Q162.20 -1.70 162.50 -3.10Q162.90 -4.30 164.60 -5.20Q166.10 -6.00 167.10 -7.10Q168.10 -8.20 168.80 -10.60L177.70 -39.50Q177.90 -40.00 177.90 -40.90Q177.90 -42.00 177.45 -42.60Q177.00 -43.20 176.00 -44.10Q175.00 -44.90 174.60 -45.50Q174.20 -46.10 174.50 -47.10Q175.10 -49.40 180.80 -51.15Q186.50 -52.90 192.70 -52.90Q197.70 -52.90 200.60 -50.15Q203.50 -47.40 203.20 -42.50Q207.30 -48.40 211.90 -50.65Q216.50 -52.90 221.90 -52.90Q228.00 -52.90 231.75 -49.20Q235.50 -45.50 235.50 -39.60Q235.50 -36.50 234.50 -33.50ZM297.50 -13.80Q297.30 -13.00 297.30 -12.60Q297.30 -11.90 297.65 -11.50Q298.00 -11.10 298.60 -11.10Q299.80 -11.10 300.65 -12.15Q301.50 -13.20 301.80 -13.20Q302.30 -13.20 302.65 -12.55Q303.00 -11.90 303.00 -11.00Q303.10 -8.20 301.00 -5.45Q298.90 -2.70 295.10 -0.90Q291.30 0.90 286.60 0.90Q280.70 0.90 277.20 -1.50Q273.70 -3.90 272.70 -7.80Q269.10 -3.80 264.75 -1.75Q260.40 0.30 255.90 0.30Q248.90 0.30 244.15 -3.15Q239.40 -6.60 239.40 -12.80Q239.40 -15.60 240.40 -18.60L246.80 -39.50Q247.10 -40.40 247.10 -41.00Q247.10 -42.10 246.60 -42.75Q246.10 -43.40 245.10 -44.10Q244.10 -44.90 243.70 -45.50Q243.30 -46.10 243.60 -47.10Q244.20 -49.40 249.90 -51.15Q255.60 -52.90 261.80 -52.90Q267.60 -52.90 270.30 -50.70Q273.00 -48.50 273.00 -44.70Q273.00 -42.40 272.30 -40.30L266.00 -19.50Q265.60 -18.40 265.60 -17.40Q265.60 -16.00 266.40 -15.30Q267.20 -14.60 268.50 -14.60Q270.40 -14.60 271.60 -15.70Q272.80 -16.80 274.00 -19.40L280.10 -39.50Q280.40 -40.40 280.40 -41.00Q280.40 -42.10 279.90 -42.75Q279.40 -43.40 278.50 -44.10Q277.50 -44.90 277.10 -45.50Q276.70 -46.10 277.00 -47.10Q277.50 -49.40 283.20 -51.15Q288.90 -52.90 295.10 -52.90Q300.90 -52.90 303.65 -50.70Q306.40 -48.50 306.40 -44.80Q306.40 -42.90 305.60 -40.30Z" fill="var(--ink)"/></svg></a>
+    <a class="logo" href="#snurra" aria-label="Yr.nu – till spelet"><svg viewBox="0 0 142 40" width="142" height="40" aria-hidden="true" focusable="false"><g id="lg"><g transform="translate(24 21) scale(1.2)"><path d="M-12.3 8.6 A14.6 14.6 0 0 1 -13.1 -7.4" fill="none" stroke="#fff1cc" stroke-width="4.4" stroke-linecap="round"/><path d="M-12.3 8.6 A14.6 14.6 0 0 1 -13.1 -7.4" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><g transform="rotate(-10)"><g class="snurr"><path d="M1 -11.2 C0.6 -15.4 5.4 -17.2 8.6 -15" fill="none" stroke="#fff1cc" stroke-width="4.2" stroke-linecap="round"/><circle r="11.5" fill="#fff1cc" stroke="#fff1cc" stroke-width="4"/><path d="M1 -11.2 C0.6 -15.4 5.4 -17.2 8.6 -15" fill="none" stroke="#1d1222" stroke-width="2.2" stroke-linecap="round"/><circle r="11.5" fill="#ff6b98" stroke="#1d1222" stroke-width="2"/><circle cx="-5" cy="-1.8" r="4.4" fill="#fff"/><path d="M-5.2 -1.8 A1.1 1.1 0 0 1 -3.0 -1.8 A2.2 2.2 0 0 1 -7.4 -1.8" fill="none" stroke="#1d1222" stroke-width="1.8" stroke-linecap="round"/><circle cx="5" cy="-1.8" r="4.4" fill="#fff"/><path d="M4.8 -1.8 A1.1 1.1 0 0 1 7.0 -1.8 A2.2 2.2 0 0 1 2.6 -1.8" fill="none" stroke="#1d1222" stroke-width="1.8" stroke-linecap="round"/><path d="M-3.2 4.6 Q0 5.8 3.2 4.6 Q2.5 8.6 0 8.6 Q-2.5 8.6 -3.2 4.6 Z" fill="#1d1222" stroke="#1d1222" stroke-width="1" stroke-linejoin="round"/></g></g></g><path transform="translate(48 30) scale(0.3)" d="M79.80 -67.00Q84.20 -67.00 87.00 -64.15Q89.80 -61.30 89.80 -56.90Q89.80 -56.30 89.60 -54.70Q88.80 -49.90 85.85 -47.60Q82.90 -45.30 79.00 -45.30Q76.40 -45.30 74.60 -46.10Q72.80 -46.90 71.20 -48.80L54.70 -27.30L50.10 -11.80Q49.90 -11.20 49.90 -10.20Q49.90 -8.80 50.60 -7.85Q51.30 -6.90 52.60 -5.80Q53.70 -4.80 54.20 -4.10Q54.70 -3.40 54.40 -2.50Q54.00 -1.10 52.45 -0.55Q50.90 -0.00 48.20 -0.00L23.00 -0.00Q20.40 -0.00 19.15 -0.95Q17.90 -1.90 18.30 -3.60Q18.50 -4.50 19.05 -5.05Q19.60 -5.60 20.80 -6.40Q22.30 -7.30 23.30 -8.45Q24.30 -9.60 25.00 -11.80L29.60 -27.40L20.40 -53.60Q19.40 -56.50 18.05 -58.05Q16.70 -59.60 14.90 -61.10Q13.80 -61.90 13.30 -62.50Q12.80 -63.10 12.80 -63.90Q12.80 -65.10 13.85 -65.85Q14.90 -66.60 16.90 -66.60L43.60 -66.60Q47.10 -66.60 48.40 -66.00Q49.70 -65.40 49.80 -63.90Q49.80 -63.00 49.40 -62.35Q49.00 -61.70 48.20 -60.80Q47.30 -59.60 46.85 -58.85Q46.40 -58.10 46.40 -57.00Q46.40 -56.70 46.60 -55.70L51.20 -38.10L63.90 -56.20Q68.00 -62.00 71.65 -64.50Q75.30 -67.00 79.80 -67.00ZM128.00 -52.90Q133.60 -52.90 136.95 -49.50Q140.30 -46.10 140.30 -41.10Q140.30 -39.20 139.90 -37.60Q138.90 -33.50 136.10 -31.30Q133.30 -29.10 129.40 -29.10Q125.60 -29.10 123.65 -30.90Q121.70 -32.70 120.20 -35.70Q119.40 -37.40 118.70 -38.20Q118.00 -39.00 117.10 -39.00Q116.10 -39.00 115.35 -38.20Q114.60 -37.40 114.00 -35.40L106.30 -10.40Q106.10 -9.90 106.10 -8.90Q106.10 -7.60 106.85 -6.75Q107.60 -5.90 108.90 -5.10Q110.10 -4.30 110.50 -3.80Q110.90 -3.30 110.80 -2.50Q110.60 -1.20 109.35 -0.60Q108.10 -0.00 105.10 -0.00L79.50 -0.00Q76.90 -0.00 75.75 -0.85Q74.60 -1.70 74.90 -3.10Q75.30 -4.30 77.00 -5.20Q78.50 -6.00 79.50 -7.10Q80.50 -8.20 81.20 -10.60L90.10 -39.50Q90.30 -40.00 90.30 -40.90Q90.30 -42.00 89.85 -42.60Q89.40 -43.20 88.40 -44.10Q87.40 -44.90 87.00 -45.50Q86.60 -46.10 86.90 -47.10Q87.50 -49.40 93.20 -51.15Q98.90 -52.90 105.10 -52.90Q109.20 -52.90 111.90 -51.05Q114.60 -49.20 115.40 -45.80Q120.20 -52.90 128.00 -52.90ZM148.70 -20.20Q152.70 -20.20 155.45 -17.50Q158.20 -14.80 158.20 -10.90Q158.20 -8.20 156.75 -5.60Q155.30 -3.00 152.75 -1.35Q150.20 0.30 147.00 0.30Q143.10 0.30 140.40 -2.40Q137.70 -5.10 137.60 -9.00Q137.60 -11.70 139.00 -14.30Q140.40 -16.90 142.95 -18.55Q145.50 -20.20 148.70 -20.20ZM228.40 -13.80Q228.20 -13.40 228.20 -12.60Q228.20 -11.90 228.55 -11.50Q228.90 -11.10 229.50 -11.10Q230.70 -11.10 231.55 -12.15Q232.40 -13.20 232.70 -13.20Q233.20 -13.20 233.50 -12.55Q233.80 -11.90 233.80 -11.00Q233.90 -8.10 231.90 -5.35Q229.90 -2.60 226.05 -0.85Q222.20 0.90 216.80 0.90Q210.20 0.90 206.30 -2.15Q202.40 -5.20 202.30 -10.30Q202.30 -14.00 204.10 -18.60L209.60 -33.00Q210.10 -34.30 210.10 -35.10Q210.10 -36.40 209.25 -37.15Q208.40 -37.90 207.20 -37.90Q205.00 -37.90 203.00 -35.85Q201.00 -33.80 200.10 -30.80L193.90 -10.40Q193.50 -9.30 193.50 -8.30Q193.50 -7.10 194.00 -6.35Q194.50 -5.60 195.40 -4.80Q196.10 -4.20 196.40 -3.70Q196.70 -3.20 196.50 -2.50Q196.10 -1.20 194.60 -0.60Q193.10 -0.00 189.90 -0.00L167.10 -0.00Q164.50 -0.00 163.35 -0.85Q162.20 -1.70 162.50 -3.10Q162.90 -4.30 164.60 -5.20Q166.10 -6.00 167.10 -7.10Q168.10 -8.20 168.80 -10.60L177.70 -39.50Q177.90 -40.00 177.90 -40.90Q177.90 -42.00 177.45 -42.60Q177.00 -43.20 176.00 -44.10Q175.00 -44.90 174.60 -45.50Q174.20 -46.10 174.50 -47.10Q175.10 -49.40 180.80 -51.15Q186.50 -52.90 192.70 -52.90Q197.70 -52.90 200.60 -50.15Q203.50 -47.40 203.20 -42.50Q207.30 -48.40 211.90 -50.65Q216.50 -52.90 221.90 -52.90Q228.00 -52.90 231.75 -49.20Q235.50 -45.50 235.50 -39.60Q235.50 -36.50 234.50 -33.50ZM297.50 -13.80Q297.30 -13.00 297.30 -12.60Q297.30 -11.90 297.65 -11.50Q298.00 -11.10 298.60 -11.10Q299.80 -11.10 300.65 -12.15Q301.50 -13.20 301.80 -13.20Q302.30 -13.20 302.65 -12.55Q303.00 -11.90 303.00 -11.00Q303.10 -8.20 301.00 -5.45Q298.90 -2.70 295.10 -0.90Q291.30 0.90 286.60 0.90Q280.70 0.90 277.20 -1.50Q273.70 -3.90 272.70 -7.80Q269.10 -3.80 264.75 -1.75Q260.40 0.30 255.90 0.30Q248.90 0.30 244.15 -3.15Q239.40 -6.60 239.40 -12.80Q239.40 -15.60 240.40 -18.60L246.80 -39.50Q247.10 -40.40 247.10 -41.00Q247.10 -42.10 246.60 -42.75Q246.10 -43.40 245.10 -44.10Q244.10 -44.90 243.70 -45.50Q243.30 -46.10 243.60 -47.10Q244.20 -49.40 249.90 -51.15Q255.60 -52.90 261.80 -52.90Q267.60 -52.90 270.30 -50.70Q273.00 -48.50 273.00 -44.70Q273.00 -42.40 272.30 -40.30L266.00 -19.50Q265.60 -18.40 265.60 -17.40Q265.60 -16.00 266.40 -15.30Q267.20 -14.60 268.50 -14.60Q270.40 -14.60 271.60 -15.70Q272.80 -16.80 274.00 -19.40L280.10 -39.50Q280.40 -40.40 280.40 -41.00Q280.40 -42.10 279.90 -42.75Q279.40 -43.40 278.50 -44.10Q277.50 -44.90 277.10 -45.50Q276.70 -46.10 277.00 -47.10Q277.50 -49.40 283.20 -51.15Q288.90 -52.90 295.10 -52.90Q300.90 -52.90 303.65 -50.70Q306.40 -48.50 306.40 -44.80Q306.40 -42.90 305.60 -40.30Z" fill="var(--ink)"/></g></svg></a>
     <a href="#topplistan">Topplistan</a>
     <a href="#samling">Samlingen</a>
     <a href="#ordet">Ordet</a>
@@ -452,7 +475,7 @@ footer .logo{font-size:26px;margin-right:0}
       <div id="hud" hidden><span id="hudT">10,0 s</span><span id="hudV">0,0 varv</span></div>
       <div id="minim" hidden aria-hidden="true"><i id="minF"></i><b class="bm" id="minB" hidden></b><b class="mk" id="minM" hidden></b></div>
       <div id="count" hidden aria-hidden="true">3</div>
-      <div id="hint" hidden aria-hidden="true"><b>Dra runt huvudet!</b><div class="orbit"><span class="hand"><svg viewBox="0 0 48 62"><g stroke="#1d1222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(0 3.500)" fill="#1d1222"><path id="hnd" d="M16 33V9.5a5.5 5.5 0 0 1 11 0V25a4.5 4.5 0 0 1 8 1.5a4.5 4.5 0 0 1 8 2.5V41c0 9.5-6.500 16-16 16h-3c-6.500 0-10.500-3.500-13.500-9.500L5.500 38c-2-4 3.500-7 6.500-3l4 5.500Z"/></g><use href="#hnd" fill="#fff1cc"/><path d="M27 25v8M35 27v7" fill="none"/></g></svg></span></div></div>
+      <div id="hint" hidden aria-hidden="true"><b>Dra runt huvudet!</b><div class="orbit"><span class="hand"><svg viewBox="0 0 48 62"><g stroke="#1d1222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(0 3.5)" fill="#1d1222"><path id="hnd" d="M16 33V9.5a5.5 5.5 0 0 1 11 0V25a4.5 4.5 0 0 1 8 1.5a4.5 4.5 0 0 1 8 2.5V41c0 9.5-6.5 16-16 16h-3c-6.5 0-10.5-3.5-13.5-9.5L5.5 38c-2-4 3.5-7 6.5-3l4 5.5Z"/></g><use href="#hnd" fill="#fff1cc"/><path d="M27 25v8M35 27v7" fill="none"/></g></svg></span></div></div>
       <div id="konf" aria-hidden="true"></div>
       <div id="ghost" hidden><svg viewBox="-62 -62 124 124" aria-hidden="true"><g id="gHead"><circle r="52" fill="var(--head)" stroke="var(--ink)" stroke-width="5"/><circle cx="-18" cy="-10" r="13" fill="#fff" stroke="#1d1222" stroke-width="3.5"/><circle cx="18" cy="-10" r="13" fill="#fff" stroke="#1d1222" stroke-width="3.5"/><circle cx="-18" cy="-9" r="5.5" fill="#1d1222"/><circle cx="18" cy="-9" r="5.5" fill="#1d1222"/><path d="M-15 20 Q0 32 15 20" fill="none" stroke="#1d1222" stroke-width="4.5" stroke-linecap="round"/></g></svg><span id="ghostV">Spöket</span></div>
     </div>
@@ -538,10 +561,11 @@ footer .logo{font-size:26px;margin-right:0}
   <div class="wrap">
     <h2 style="font-size:var(--f6)">Samlingen</h2>
     <p class="intro" style="margin:12px 0 0;max-width:46em">Hattar, tröjor och märken låses upp genom att snurra, pricka och hålla lagom. Det du har låst upp kan aldrig försvinna. <strong id="colCount">0 av 25</strong> upplåsta. <span id="days"></span></p>
+    <div class="prog" aria-hidden="true"><i id="colBar"></i></div>
     <h3 class="subh">Hattar <small id="hatCount"></small></h3>
-    <div class="hats" id="hats"></div>
+    <div id="hats"></div>
     <h3 class="subh">Tröjor <small id="teeCount"></small></h3>
-    <div class="hats" id="tees"></div>
+    <div id="tees"></div>
     <h3 class="subh">Märken <small id="badgeCount"></small></h3>
     <div class="badges" id="badges"></div>
     <details class="restore">
@@ -614,7 +638,7 @@ footer .logo{font-size:26px;margin-right:0}
 
 <footer class="band" style="padding-block:28px">
   <div class="wrap">
-    <span class="logo">yr.nu</span>
+    <span class="logo"><svg viewBox="0 0 142 40" width="114" height="32" aria-hidden="true" focusable="false"><use href="#lg"/></svg><span class="sr">yr.nu</span></span>
     <span>Ingen väderprognos här, bara yrsel.</span>
     <span>Topplistan sparar bara förnamn, resultat och datum. <a href="#integritet">Om sidan och dina uppgifter</a></span>
     <span>© 2026 yr.nu</span>
@@ -652,9 +676,39 @@ const THINGS=[
   ['Att resa sig för fort','Två sekunder av ingenting.',250]
 ];
 
+// Små huvuden med olika miner, ritade med samma penna som spelhuvudet. De får besökarens huvudfärg.
+const face=typ=>{
+  const o='fill="#fff" stroke="#1d1222" stroke-width="2.5"',l='fill="none" stroke="#1d1222" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"';
+  const vita=(y=-3)=>`<circle cx="-10" cy="${y}" r="7.5" ${o}/><circle cx="10" cy="${y}" r="7.5" ${o}/>`;
+  const pup=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#1d1222"/>`;
+  const snurr=`<g ${l} stroke-width="2"><circle cx="-10" cy="-3" r="4"/><circle cx="10" cy="-3" r="4"/></g><circle cx="-10" cy="-3" r="1.3" fill="#1d1222"/><circle cx="10" cy="-3" r="1.3" fill="#1d1222"/>`;
+  const M={
+    glad:vita()+`<path d="M-14-2Q-10-8-6-2M6-2Q10-8 14-2" ${l}/><path d="M-10 9Q0 22 10 9Z" fill="#1d1222" stroke="#1d1222" stroke-width="2.5" stroke-linejoin="round"/>`,
+    yr:vita()+snurr+`<path d="M-11 12q5.5-6 11 0t11 0" ${l}/>`,
+    yrsel:vita()+snurr+`<ellipse cx="0" cy="13" rx="6" ry="6.5" fill="#1d1222"/><path d="M-3.5 15.5Q0 24 3.5 15.5Z" fill="#ff8a7a" stroke="#1d1222" stroke-width="2" stroke-linejoin="round"/>`,
+    yrvaken:vita()+pup(-10,0)+pup(10,0)+`<path d="M-17.5-3a7.5 7.5 0 0 1 15 0ZM2.5-3a7.5 7.5 0 0 1 15 0Z" fill="var(--head)" stroke="#1d1222" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="0" cy="13" rx="4" ry="5" fill="#1d1222"/>`,
+    yra:vita()+pup(-12.5,-5.5)+pup(12.5,-.500)+`<path d="M-9 9Q0 5 9 9Q8 21 0 21Q-8 21-9 9Z" fill="#1d1222" stroke="#1d1222" stroke-width="2" stroke-linejoin="round"/><ellipse cx="0" cy="17.5" rx="4" ry="2.5" fill="#ff8a7a"/>`,
+    yrhatta:`<path d="M-26.5-6A27.2 27.2 0 0 1 26.5-6Q0-20-26.5-6Z" fill="#fff1cc" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><path d="M-21-11.5l-3.5-8M-10-15.5l-1.5-9M2-16.5l1-9M13-14.5l3.5-8M22-10.5l5-6.5" ${l} stroke="var(--ink)" stroke-width="2.4"/>`+vita(3)+pup(-8.5,3.5)+pup(11.5,3.5)+`<path d="M-9 14Q0 23 9 14Z" fill="#1d1222" stroke="#1d1222" stroke-width="2.5" stroke-linejoin="round"/>`,
+    nu:`<circle cx="-10" cy="-3" r="7.5" ${o}/>`+pup(-8.5,-2.5)+`<path d="M5-2Q10-8 15-2M-9 10Q0 18 9 10" ${l}/>`,
+    sov:`<path d="M-15-4Q-10 2-5-4M5-4Q10 2 15-4M-4 11Q0 13.5 4 11" ${l}/>`
+  };
+  return `<svg class="fj" viewBox="-32 -32 64 64" aria-hidden="true"><circle r="27" fill="var(--head)"/><path d="M19.1-19.1A27 27 0 0 1-19.1 19.1A27.9 27.9 0 0 0 19.1-19.1Z" fill="var(--headD)"/><ellipse cx="-12" cy="-16" rx="8" ry="4.5" fill="var(--headL)" opacity=".75" transform="rotate(-35 -12 -16)"/><circle r="27" fill="none" stroke="var(--ink)" stroke-width="3"/>${M[typ]}</svg>`;
+};
+const MIN=['yr','yrsel','yrvaken','yra','yrhatta','nu'];
+// En bild till var och en av sakerna som gör en yr, i samma ordning som THINGS
+const SAK=[
+  '<path d="M-23-6L0-25 23-6Z" fill="#ff4f8b"/><path d="M-15-6V15M0-6V15M15-6V15" fill="none"/><rect x="-24" y="15" width="48" height="8" rx="4" fill="#b787ef"/><circle cx="0" cy="-26" r="3" fill="#ffd23f"/>',
+  '<rect x="-11" y="-26" width="22" height="22" rx="7" fill="#b787ef"/><rect x="-16" y="-3" width="32" height="9" rx="4.5" fill="#ff4f8b"/><path d="M0 6V16M-16 23L0 16L16 23" fill="none"/><circle cx="-16" cy="24" r="3.5" fill="#fff1cc"/><circle cx="0" cy="24" r="3.5" fill="#fff1cc"/><circle cx="16" cy="24" r="3.5" fill="#fff1cc"/>',
+  '<path d="M0-26V-12" fill="none"/><path d="M-17-12H17Q14 10 0 24Q-14 10-17-12Z" fill="#ff4f8b"/><path d="M-15.5-2Q0 4 15.5-2" fill="none"/><path d="M-26 4Q-29 15-19 20M26 4Q29 15 19 20" fill="none"/>',
+  '<path d="M0 22C-34 2-22-26 0-9C22-26 34 2 0 22Z" fill="#ff4f8b"/><path d="M-9-2Q-9-9-2-8" fill="none" stroke="#fff1cc"/><path d="M19-27l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Z" fill="#ffd23f" stroke-width="2"/>',
+  '<rect x="-24" y="-21" width="48" height="42" rx="5" fill="#fff1cc"/><path d="M-24-16a5 5 0 0 1 5-5h38a5 5 0 0 1 5 5v5h-48Z" fill="#93d46c"/><path d="M-24-1H24M-24 9H24M-8-11V21M8-11V21" fill="none" stroke-width="2.4"/>',
+  '<path d="M0-26L17-7H7.5V22H-7.5V-7H-17Z" fill="#b787ef"/><path d="M-22 6l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5ZM23-22l1.3 3.5 3.5 1.3-3.5 1.3-1.3 3.5-1.3-3.5-3.5-1.3 3.5-1.3Z" fill="#ffd23f" stroke-width="2"/>'
+];
+const sakBild=i=>`<svg viewBox="-32 -32 64 64" aria-hidden="true"><g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${SAK[i]}</g></svg>`;
 $('#levels').innerHTML=LEVELS.map((l,i)=>`<li><b>${l.min}–${i<4?LEVELS[i+1].min-1:100} %</b><span><strong>${l.name}</strong>${l.d}</span></li>`).join('');
-$('#dict').innerHTML=DICT.map(([w,c,t,q])=>`<div><dt>${w}<small>${c}</small></dt><dd>${t}${q?` <q>${q}</q>`:''}</dd></div>`).join('');
-$('#cards').innerHTML=THINGS.map(([h,p,v])=>`<div class="card"><h3>${h}</h3><p>${p}</p><button type="button" data-v="${v}">Snurra så här, ${fmt(v/360)} varv/s</button></div>`).join('');
+$('#dict').innerHTML=DICT.map(([w,c,t,q],i)=>`<div><dt>${face(MIN[i])}${w}<small>${c}</small></dt><dd>${t}${q?` <q>${q}</q>`:''}</dd></div>`).join('');
+document.querySelectorAll('.board .empty').forEach(p=>p.insertAdjacentHTML('afterbegin',face('sov')));
+$('#cards').innerHTML=THINGS.map(([h,p,v],i)=>`<div class="card">${sakBild(i)}<h3>${h}</h3><p>${p}</p><button type="button" data-v="${v}">Snurra så här, ${fmt(v/360)} varv/s</button></div>`).join('');
 
 // Title letters, so they can wobble
 const h1=$('#h1');
@@ -1087,10 +1141,13 @@ goBtn.addEventListener('click',()=>{if(busy()&&round.mode==='pricka'){stopTarget
 // Kopian av startknappen visas när den riktiga ligger under skärmkanten och går att trycka på
 const bar=$('#startbar'),go2=$('#go2');let goSyns=true,goNere=false;
 const syncBar=()=>{if(go2.textContent!==goBtn.textContent)go2.textContent=goBtn.textContent;bar.hidden=goSyns||!goNere||goBtn.disabled||dlg.open};
-if(window.IntersectionObserver&&window.MutationObserver){
-  new IntersectionObserver(e=>{const x=e[e.length-1];goSyns=x.isIntersecting;goNere=x.boundingClientRect.top>0;syncBar()}).observe(goBtn);
+// Läget mäts vid rullning. En IntersectionObserver säger inte till när sidan hoppar förbi knappen i ett enda steg, till exempel via menyn.
+if(window.MutationObserver){
+  const matBar=()=>{const q=goBtn.getBoundingClientRect();goSyns=q.top<innerHeight&&q.bottom>0;goNere=q.top>=innerHeight;syncBar()};
+  let barRaf=0;const barSen=()=>{if(!barRaf)barRaf=requestAnimationFrame(()=>{barRaf=0;matBar()})};
+  addEventListener('scroll',barSen,{passive:true});addEventListener('resize',barSen);addEventListener('load',matBar);
   new MutationObserver(syncBar).observe(goBtn,{attributes:true,childList:true,characterData:true,subtree:true});
-  dlg.addEventListener('close',syncBar)}
+  dlg.addEventListener('close',syncBar);matBar()}
 go2.addEventListener('click',()=>goBtn.click());
 $('#dAgain').addEventListener('click',()=>{dlg.close();startRound(round?round.mode:mode)});
 $('#dClose').addEventListener('click',()=>dlg.close());
@@ -1298,21 +1355,27 @@ const medal=(id,show)=>`<svg viewBox="-32 -32 64 64" aria-hidden="true">${show?B
 const hatArt=id=>`<svg viewBox="160 20 380 220" aria-hidden="true"><circle cx="300" cy="300" r="140" fill="var(--head)" stroke="var(--ink)" stroke-width="5"/><use href="#hat-${id}"/></svg>`;
 const teeArt=id=>`<svg viewBox="110 410 380 200" aria-hidden="true"><path d="M140 700 L140 575 C140 480 210 432 300 432 C390 432 460 480 460 575 L460 700 Z" fill="url(#tee${id==='randig'?'':'-'+id})" stroke="var(--ink)" stroke-width="6"/></svg>`;
 const bild=it=>it.typ==='marke'?medal(it.id,true):it.typ==='hatt'?hatArt(it.id):teeArt(it.id);
+const LAS='<svg class="las" viewBox="0 0 16 18" aria-hidden="true"><path d="M4.5 8V5.5a3.5 3.5 0 0 1 7 0V8" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="2" y="8" width="12" height="9" rx="2.5" fill="currentColor"/></svg><span class="sr">Låst: </span>';
 function card(it,kind){
   const open=has(it.id);
-  if(kind==='marke'){const sec=it.hemlig&&!open;return `<div class="badge${open?'':' lockd'}">${medal(it.id,!sec)}<div><h4>${sec?'Hemligt märke':it.namn}</h4><p>${sec?'Hitta det själv.':it.krav}</p></div></div>`}
+  if(kind==='marke'){const sec=it.hemlig&&!open;return `<div class="badge${open?'':' lockd'}">${medal(it.id,!sec)}<div><h4>${open?'':LAS}${sec?'Hemligt märke':it.namn}</h4><p>${sec?'Hitta det själv.':it.krav}</p></div></div>`}
   const on=kind==='hatt'?hats.pa===it.id:(hats.troja||'randig')===it.id;
   const art=kind==='hatt'?hatArt(it.id):teeArt(it.id);
-  const btn=!open?'<span class="tag">Låst</span>'
-    :kind==='hatt'?`<button type="button" data-hat="${it.id}" aria-pressed="${on}">${on?'Ta av':'Ta på'}</button>`
+  // Låsta hattar och tröjor: en låg rad med hänglås, namn och vad som krävs
+  if(!open)return `<div class="badge sak lockd">${art}<div><h4>${LAS}${it.namn}</h4><p>${it.krav}</p></div></div>`;
+  const btn=kind==='hatt'?`<button type="button" data-hat="${it.id}" aria-pressed="${on}">${on?'Ta av':'Ta på'}</button>`
     :`<button type="button" data-tee="${it.id}" aria-pressed="${on}">${on?'Har du på dig':'Ta på'}</button>`;
   return `<div class="hat${open?'':' lockd'}${on?' on':''}">${art}<h3>${it.namn}</h3><p>${it.krav}</p>${btn}</div>`;
 }
 function renderCol(){
   const H=ITEMS.filter(x=>x.typ==='hatt'),B=ITEMS.filter(x=>x.typ==='marke'),n=l=>l.filter(x=>has(x.id)).length;
-  $('#hats').innerHTML=H.map(x=>card(x,'hatt')).join('');
-  $('#tees').innerHTML=TEES.map(x=>card(x,'troja')).join('');
-  $('#badges').innerHTML=B.map(x=>card(x,'marke')).join('');
+  // Det upplåsta står först som stora kort. Ordningen i ITEMS ändras inte, den används av återställningskoden.
+  const tva=(l,kind)=>{const o=l.filter(x=>has(x.id)),s=l.filter(x=>!has(x.id));
+    return (o.length?`<div class="hats">${o.map(x=>card(x,kind)).join('')}</div>`:'')+(s.length?`<div class="badges lasta">${s.map(x=>card(x,kind)).join('')}</div>`:'')};
+  $('#hats').innerHTML=tva(H,'hatt');
+  $('#tees').innerHTML=tva(TEES,'troja');
+  $('#badges').innerHTML=[...B.filter(x=>has(x.id)),...B.filter(x=>!has(x.id))].map(x=>card(x,'marke')).join('');
+  $('#colBar').style.width=(100*(n(H)+n(TEES)+n(B))/(H.length+TEES.length+B.length)).toFixed(1)+'%';
   $('#hatCount').textContent=`${n(H)} av ${H.length}`;
   $('#teeCount').textContent=`${n(TEES)} av ${TEES.length}`;
   $('#badgeCount').textContent=`${n(B)} av ${B.length}`;
@@ -1374,12 +1437,21 @@ const nice=ds=>{const dt=new Date(ds+'T12:00:00');if(isNaN(dt))return '';const o
 let listMode='rekord',view=null;
 const INTRO={rekord:'Flest varv på 10 sekunder.',pricka:'Stanna mätaren så nära tre mål som möjligt. Lägst sammanlagt avstånd vinner.',lagom:'Flest sekunder i bandet under 30 sekunder.'};
 const byBest=l=>(a,b)=>l==='pricka'?a.v-b.v:b.v-a.v;
-function row(e,i,withDate){
-  const li=document.createElement('li');
-  if(e.key===lastName||myKeys[e.key])li.className='me';
-  const rk=document.createElement('span');rk.className='rk';rk.textContent=String(i+1);
+// De tre första platserna får var sin form: taggig, rund och fyrkantig. Siffran står kvar, så att formen aldrig bär betydelsen ensam.
+const tagg=(n,R,q)=>Array.from({length:n*2},(_,i)=>{const a=Math.PI*i/n-Math.PI/2,x=i%2?q:R;return (x*Math.cos(a)).toFixed(1)+','+(x*Math.sin(a)).toFixed(1)}).join(' ');
+const PLATS=[`<polygon points="${tagg(10,15.5,12.4)}" fill="#ff4f8b"`,'<circle r="13.5" fill="#b787ef"','<rect x="-11" y="-11" width="22" height="22" rx="5" transform="rotate(45)" fill="#93d46c"'];
+const plats=i=>`<svg viewBox="-17 -17 34 34" aria-hidden="true">${PLATS[i]} stroke="#1d1222" stroke-width="2.5" stroke-linejoin="round"/>${T(i+1,16)}</svg><span class="sr">${i+1}</span>`;
+const avstand=(over,egen,i)=>{const g=Math.abs(over-egen);return g<.05?`Lika med plats ${i}`:listMode==='pricka'?`${fmt(g)} från plats ${i}`:`${fmt(g)} ${listMode==='lagom'?'s':'varv'} till plats ${i}`};
+function row(e,i,withDate,list){
+  const li=document.createElement('li'),me=e.key===lastName||!!myKeys[e.key];
+  if(me)li.className='me';
+  const rk=document.createElement('span');rk.className='rk';if(i<3)rk.innerHTML=plats(i);else rk.textContent=String(i+1);
   const nm=document.createElement('span');nm.className='nm';nm.textContent=e.namn;
-  if(withDate&&e.datum){const sm=document.createElement('small');sm.textContent=nice(e.datum);nm.append(sm)}
+  // Den egna raden får det egna huvudet och avståndet till platsen ovanför
+  const under=[];
+  if(withDate&&e.datum)under.push(nice(e.datum));
+  if(me){nm.insertAdjacentHTML('afterbegin',face('glad'));under.push(i===0?'Du leder!':avstand(list[i-1].v,e.v,i))}
+  if(under.length){const sm=document.createElement('small');sm.textContent=under.join(' · ');nm.append(sm)}
   const vv=document.createElement('span');vv.className='vv';vv.textContent=UNIT[listMode](e.v);
   const b=document.createElement('button');b.type='button';b.className='mini';b.dataset.key=e.key;
   if(myKeys[e.key]||!online){b.textContent='Ta bort';b.dataset.act='ta-bort'}else{b.textContent='Anmäl';b.dataset.act='anmal'}
@@ -1389,8 +1461,8 @@ function row(e,i,withDate){
 function render(){
   const b=(view&&view[listMode])||{idag:[],alla:[]};
   $('#lIntro').textContent=INTRO[listMode]+' Varje förnamn har ett rekord i varje läge, och det bästa resultatet står kvar.';
-  $('#bToday').replaceChildren(...b.idag.map((e,i)=>row(e,i,false)));
-  $('#bAll').replaceChildren(...b.alla.map((e,i)=>row(e,i,true)));
+  $('#bToday').replaceChildren(...b.idag.map((e,i)=>row(e,i,false,b.idag)));
+  $('#bAll').replaceChildren(...b.alla.map((e,i)=>row(e,i,true,b.alla)));
   $('#eToday').hidden=b.idag.length>0;$('#eAll').hidden=b.alla.length>0;
 }
 function showList(l){listMode=l;const x=document.querySelector(`input[name=lista][value="${l}"]`);if(x)x.checked=true;render()}
