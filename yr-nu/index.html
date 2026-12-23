@@ -85,7 +85,7 @@ nav a:not(.logo):hover{border-color:var(--hot)}
 .ctrl{grid-area:ctrl}
 /* Scenen ligger i en ram, så att knappen Lugnt läge kan stå på bilden utan att vara en del av den */
 .scen{grid-area:stage;align-self:stretch;position:relative;display:flex}
-#stage{flex:1 1 auto;min-width:0;position:relative;min-height:clamp(380px,60vh,560px);border-radius:28px;overflow:hidden;border:3px solid var(--ink);touch-action:none;cursor:grab;outline:none;-webkit-user-select:none;user-select:none}
+#stage{flex:1 1 auto;min-width:0;position:relative;min-height:clamp(380px,60vh,560px);min-height:clamp(380px,60svh,560px);border-radius:28px;overflow:hidden;border:3px solid var(--ink);touch-action:none;cursor:grab;outline:none;-webkit-user-select:none;user-select:none}
 #stage:active{cursor:grabbing}
 #stage:focus-visible{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--ink)}
 #stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -96,10 +96,10 @@ nav a:not(.logo):hover{border-color:var(--hot)}
 #hint b{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 16px;font-weight:800;white-space:nowrap}
 #hint .orbit{position:absolute;left:50%;top:50%;width:0;height:0;animation:orbit 2.4s linear infinite}
 #hint .hand{position:absolute;left:var(--r,90px);top:0;transform:translate(-30%,-20%)}
-#hint .hand i{display:block;font-style:normal;font-size:46px;line-height:1;animation:orbit 2.4s linear infinite reverse;filter:drop-shadow(0 3px 0 var(--ink))}
+#hint .hand svg{display:block;width:44px;height:57px;animation:orbit 2.4s linear infinite reverse}
 @keyframes orbit{to{transform:rotate(360deg)}}
 @keyframes hintIn{from{opacity:0}}
-.lugn #hint,.lugn #hint .orbit,.lugn #hint .hand i{animation:none}
+.lugn #hint,.lugn #hint .orbit,.lugn #hint .hand svg{animation:none}
 #ch{overflow:visible}
 h1{font-size:clamp(52px,7vw,92px);display:inline-block}
 h1 .w{display:inline-block;white-space:nowrap}
@@ -131,6 +131,18 @@ button:active{transform:translateY(1px)}
 .tg[aria-pressed=true]::before{background:currentColor}
 #hud{position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;z-index:2}
 #hud span{background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* På telefon ligger den stora mätaren under skärmkanten under en runda, så en smal kopia visas i scenen i Pricka och Lagom yr */
+#minim{position:absolute;left:14px;right:14px;top:60px;height:18px;border:3px solid var(--ink);border-radius:99px;background:var(--bg);overflow:hidden;z-index:2;pointer-events:none;display:none}
+#minim i{display:block;height:100%;width:0;background:var(--mat);border-right:3px solid var(--ink)}
+#minim b{position:absolute;top:0;bottom:0}
+#minim .mk{width:8px;margin-left:-4px;background:var(--hot);border-inline:2px solid var(--ink)}
+#minim .bm{width:20%;background:color-mix(in srgb,var(--hot) 45%,transparent);border-inline:3px solid var(--ink)}
+#minim.out{box-shadow:0 0 0 3px var(--hot)}
+@media(max-width:900px){#minim:not([hidden]){display:block}}
+/* På telefon och surfplatta följer startknappen med i nederkanten tills den riktiga knappen syns. I Pricka blir den Stopp! */
+#startbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;padding:0 16px max(14px,env(safe-area-inset-bottom,0px));pointer-events:none}
+#startbar button{pointer-events:auto;width:min(100%,420px);min-height:56px}
+@media(min-width:901px){#startbar{display:none}}
 #count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2;font:400 clamp(90px,15vw,170px)/1 Shrikhand,Georgia,serif;color:var(--ink);text-shadow:0 5px 0 var(--bg)}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -249,8 +261,9 @@ dialog textarea{font-size:16px;padding:10px 14px;resize:none;line-height:1.4}
 footer{background:var(--ink);color:var(--bg);border-top:2px solid color-mix(in srgb,var(--bg) 25%,transparent);font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
 footer .logo{font-size:26px;margin-right:0}
-@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"chal" "title" "stage" "ctrl" "scale"}#levels{grid-template-columns:minmax(0,1fr)}#levels li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 10px;padding:8px 12px}#levels li b{padding-top:2px}#stage{min-height:clamp(340px,58vh,520px)}.dict,.cards,.hats,.badges{grid-template-columns:repeat(2,minmax(0,1fr))}.boards{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){#ghost{bottom:66px}.board{padding:14px}.board li{grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px}.board .rk,.board .nm{grid-row:1/3}.board .mini{grid-column:3;grid-row:2;justify-self:end}.dict,.cards,.badges{grid-template-columns:minmax(0,1fr)}nav{gap:4px 16px}nav a:not(.logo){font-size:15px}.lead{font-size:17px}}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"chal" "title" "stage" "ctrl" "scale"}#levels{grid-template-columns:minmax(0,1fr)}#levels li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 10px;padding:8px 12px}#levels li b{padding-top:2px}#stage{min-height:clamp(340px,58vh,520px);min-height:clamp(340px,58svh,520px)}.dict,.cards,.hats,.badges{grid-template-columns:repeat(2,minmax(0,1fr))}.boards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#ghost{bottom:66px}.board{padding:14px}.board li{grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px}.board .rk,.board .nm{grid-row:1/3}.board .mini{grid-column:3;grid-row:2;justify-self:end}.dict,.cards,.badges{grid-template-columns:minmax(0,1fr)}nav{gap:4px 16px}nav a:not(.logo){font-size:15px}.lead{font-size:17px;margin-top:6px}h1{font-size:clamp(40px,12vw,52px)}.hero{padding-top:8px;gap:14px}#stage{min-height:clamp(300px,calc(100vh - 262px),520px);min-height:clamp(300px,calc(100svh - 262px),520px)}#chal{padding:12px 14px;gap:8px 12px}#chal h2{font-size:22px}#chal p{font-size:15px;margin-top:2px}#chal button{min-height:44px;font-size:16px;padding:0 16px}}
+@media(max-width:900px){#toast{bottom:auto;top:max(10px,env(safe-area-inset-top,0px))}}
 </style>
 <script>
 // Fem huvuden. Första gången slumpas ett fram, och sedan behåller besökaren det. Det sätts här, före bilden, så att rätt huvud syns direkt.
@@ -276,7 +289,7 @@ footer .logo{font-size:26px;margin-right:0}
     </div>
     <div class="ttl">
       <h1 id="h1" aria-label="Yr i bollen">Yr i bollen</h1>
-      <p class="lead">Dra runt huvudet. Hur yr kan du göra det?</p>
+      <p class="lead">Hur yr kan du göra det?</p>
     </div>
 
     <div class="scen">
@@ -400,8 +413,9 @@ footer .logo{font-size:26px;margin-right:0}
         <g id="pop"></g>
       </svg>
       <div id="hud" hidden><span id="hudT">10,0 s</span><span id="hudV">0,0 varv</span></div>
+      <div id="minim" hidden aria-hidden="true"><i id="minF"></i><b class="bm" id="minB" hidden></b><b class="mk" id="minM" hidden></b></div>
       <div id="count" hidden aria-hidden="true">3</div>
-      <div id="hint" hidden aria-hidden="true"><b>Dra runt huvudet!</b><div class="orbit"><span class="hand"><i>👆</i></span></div></div>
+      <div id="hint" hidden aria-hidden="true"><b>Dra runt huvudet!</b><div class="orbit"><span class="hand"><svg viewBox="0 0 48 62"><g stroke="#1d1222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(0 3.500)" fill="#1d1222"><path id="hnd" d="M16 33V9.5a5.5 5.5 0 0 1 11 0V25a4.5 4.5 0 0 1 8 1.5a4.5 4.5 0 0 1 8 2.5V41c0 9.5-6.500 16-16 16h-3c-6.500 0-10.500-3.500-13.500-9.500L5.500 38c-2-4 3.500-7 6.500-3l4 5.500Z"/></g><use href="#hnd" fill="#fff1cc"/><path d="M27 25v8M35 27v7" fill="none"/></g></svg></span></div></div>
       <div id="ghost" hidden><svg viewBox="-62 -62 124 124" aria-hidden="true"><g id="gHead"><circle r="52" fill="var(--head)" stroke="var(--ink)" stroke-width="5"/><circle cx="-18" cy="-10" r="13" fill="#fff" stroke="#1d1222" stroke-width="3.5"/><circle cx="18" cy="-10" r="13" fill="#fff" stroke="#1d1222" stroke-width="3.5"/><circle cx="-18" cy="-9" r="5.5" fill="#1d1222"/><circle cx="18" cy="-9" r="5.5" fill="#1d1222"/><path d="M-15 20 Q0 32 15 20" fill="none" stroke="#1d1222" stroke-width="4.5" stroke-linecap="round"/></g></svg><span id="ghostV">Spöket</span></div>
     </div>
     <button class="tg" id="quiet" type="button" aria-pressed="false">Lugnt läge</button>
@@ -530,6 +544,8 @@ footer .logo{font-size:26px;margin-right:0}
   </div>
 </section>
 </main>
+
+<div id="startbar" hidden><button class="go" id="go2" type="button">Starta rekordrunda</button></div>
 
 <div id="toast" role="status" hidden><span id="toastT"></span><button id="toastBtn" type="button">Visa samlingen</button></div>
 
@@ -747,7 +763,9 @@ recEl.textContent=fmt(rec);
 // Handen visas för den som aldrig har rört huvudet och inte har något rekord. Radien följer scenens storlek.
 {let vant=null;try{vant=localStorage.getItem('yr-dragit')}catch(e){}
   $('#hint').hidden=!!vant||rec>0;
-  const sz=()=>stage.style.setProperty('--r',Math.round(Math.min(stage.clientWidth,stage.clientHeight)*.2)+'px');
+  // På en smal scen beskärs bilden i sidled, så att huvudet växer. Stjärnorna och hattarna ryms inom 450 enheter.
+  const sz=()=>{const w=stage.clientWidth,h=stage.clientHeight||1,W=Math.round(Math.max(450,Math.min(600,600*w/h)));
+    ch.setAttribute('viewBox',`${(600-W)/2} 0 ${W} 600`);stage.style.setProperty('--r',Math.round(132*Math.min(w/W,h/600))+'px')};
   sz();if(window.ResizeObserver)new ResizeObserver(sz).observe(stage);else addEventListener('resize',sz)}
 let round=null,pendS=0,angU=0,spunM=0,spunW=0,bounce=0,bt=9,streak=0,lastEnd=0,taps=0,lastTap=0,stillT=0;
 const busy=()=>round&&round.phase!=='done';
@@ -850,8 +868,9 @@ function visaVal(){const van=stat.lagen.length>0||mode!=='rekord';$('#lagen').hi
 document.querySelectorAll('input[name=lage]').forEach(x=>x.addEventListener('change',()=>{if(x.checked){mode=x.value;showMode()}}));
 quietBtn.addEventListener('click',showMode);
 // Målen i Pricka och bandet i Lagom yr kommer från fysik.js, så att servern kan räkna fram samma runda
-const showMark=m=>{markEl.hidden=false;markEl.style.left=m+'%'};
-const showBand=c=>{bandEl.hidden=false;bandEl.style.left=(c-10)+'%'};
+const minim=$('#minim'),minF=$('#minF'),minB=$('#minB'),minM=$('#minM');
+const showMark=m=>{markEl.hidden=minM.hidden=false;markEl.style.left=minM.style.left=m+'%'};
+const showBand=c=>{bandEl.hidden=minB.hidden=false;bandEl.style.left=minB.style.left=(c-10)+'%'};
 
 // ---------- Spöket ----------
 // Den bästa rekordrundan sparas som huvudets vinkel 20 gånger i sekunden och spelas upp i nästa runda.
@@ -885,7 +904,7 @@ function startRound(m){
     if(r.ghost){ghostEl.hidden=false;ghostEl.querySelector('svg').style.display=quiet?'none':'';gHead.setAttribute('transform','');ghostV.textContent=`Spöket: ${fmt(r.ghost.v)} varv`}
   }else{
     // Pricka och Lagom yr börjar alltid på 0 %
-    d=0;sF=0;r.inne=null;
+    d=0;sF=0;r.inne=null;minim.hidden=false;
     if(m==='pricka'){hudT.textContent='15,0 s';hudV.textContent='Mål …';live.textContent='Pricka startar. Snurra upp mätaren och stoppa den så nära målet du kan.'}
     else{hudT.textContent='30,0 s';hudV.textContent='I bandet 0,0 s';live.textContent='Lagom yr startar. Håll yrseln inom bandet i 30 sekunder.'}
     if(!online)prepare(r);
@@ -927,6 +946,7 @@ function endRound(best,res,txt){
   r.phase='done';
   lock(false);hud.hidden=true;countEl.hidden=true;countEl.classList.remove('small');
   markEl.hidden=true;bandEl.hidden=true;meterEl.classList.remove('out');ghostEl.hidden=true;
+  minim.hidden=minM.hidden=minB.hidden=true;minim.classList.remove('out');
   streak++;lastEnd=performance.now();
   $('#dPaus').hidden=streak%5!==0;
   const forsta=!stat.lagen.length;
@@ -944,6 +964,7 @@ function endRound(best,res,txt){
   $('#dHat').textContent=r.nya.map(x=>x.txt).join(' ')+(hat?` ${hat.namn} sitter redan på.`:'')+(forsta&&r.mode==='rekord'?`${r.nya.length?' ':''}Nu finns två lägen till: Pricka och Lagom yr.`:'');
   dMsg.textContent=r.why;dCopy.hidden=true;
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+  syncBar();
   if(!r.why&&!$('#dSave').disabled&&!namn.value)namn.focus();
 }
 function finish(){
@@ -988,6 +1009,14 @@ function finishLagom(){
   if(s<=0&&!r.why)dMsg.textContent='Ingen tid i bandet den här gången. Försök igen!';
 }
 goBtn.addEventListener('click',()=>{if(busy()&&round.mode==='pricka'){stopTarget();return}startRound()});
+// Kopian av startknappen visas när den riktiga ligger under skärmkanten och går att trycka på
+const bar=$('#startbar'),go2=$('#go2');let goSyns=true,goNere=false;
+const syncBar=()=>{if(go2.textContent!==goBtn.textContent)go2.textContent=goBtn.textContent;bar.hidden=goSyns||!goNere||goBtn.disabled||dlg.open};
+if(window.IntersectionObserver&&window.MutationObserver){
+  new IntersectionObserver(e=>{const x=e[e.length-1];goSyns=x.isIntersecting;goNere=x.boundingClientRect.top>0;syncBar()}).observe(goBtn);
+  new MutationObserver(syncBar).observe(goBtn,{attributes:true,childList:true,characterData:true,subtree:true});
+  dlg.addEventListener('close',syncBar)}
+go2.addEventListener('click',()=>goBtn.click());
 $('#dAgain').addEventListener('click',()=>{dlg.close();startRound(round?round.mode:mode)});
 $('#dClose').addEventListener('click',()=>dlg.close());
 
@@ -1037,7 +1066,7 @@ let chal=null;
 function showChal(c,doneTxt){
   $('#chal').hidden=false;
   $('#chalH').textContent=doneTxt?'Du vann!':(c.namn?`${c.namn} utmanar dig!`:'Du har blivit utmanad!');
-  $('#chalP').textContent=doneTxt||`${c.namn||'Din kompis'} snurrade ${fmt(c.varv)} varv på 10 sekunder. Kan du slå det?`;
+  $('#chalP').textContent=doneTxt||`${fmt(c.varv)} varv på 10 sekunder. Kan du slå det?`;
   $('#chalGo').textContent=doneTxt?'Kör igen':'Anta utmaningen';
 }
 function readHash(){
@@ -1388,7 +1417,7 @@ function runStep(rd,x){
     else if(h&&h.typ==='mal')showTarget(h.mal);
     if(S.klar)finishPricka();
   }else{
-    if(S.i!==rd.inne){if(rd.inne!=null)fx.band(S.i);rd.inne=S.i;meterEl.classList.toggle('out',!S.i)}
+    if(S.i!==rd.inne){if(rd.inne!=null)fx.band(S.i);rd.inne=S.i;meterEl.classList.toggle('out',!S.i);minim.classList.toggle('out',!S.i)}
     if(S.d>=99.5)unlock('krans',rd.nya);
     if(S.klar)finishLagom();
   }
@@ -1460,7 +1489,7 @@ function frame(now){
   letters.forEach((l,i)=>{l.style.transform=!still&&k>.02?`translateY(${(Math.sin(t*3+i*.9)*k*12).toFixed(1)}px) rotate(${(Math.sin(t*2.3+i*1.7)*k*14).toFixed(1)}deg)`:''});
 
   const p=(soft&&rd.mode==='pricka'?fmt(d):Math.round(d))+' %';if(pctEl.textContent!==p)pctEl.textContent=p;
-  fillEl.style.width=d.toFixed(1)+'%';
+  fillEl.style.width=minF.style.width=d.toFixed(1)+'%';
   const r=fmt(rps);if(rpsEl.textContent!==r)rpsEl.textContent=r;
   let li=0;LEVELS.forEach((l,i)=>{if(d>=l.min)li=i});
   if(li!==lvlIdx){if(li>lvlIdx&&lvlIdx>=0){fx.level(li);if(!still){pop();bounce=.06;bt=0}}lvlIdx=li;lvlEl.textContent=LEVELS[li].name;lvldEl.textContent=LEVELS[li].d;lis.forEach((x,i)=>x.classList.toggle('on',i===li))}
