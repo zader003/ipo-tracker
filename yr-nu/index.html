@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://yr.nu/">
 <meta property="og:title" content="Yr i bollen">
 <meta property="og:description" content="Ta tag i huvudet och snurra. Hur många varv klarar du på 10 sekunder?">
-<meta property="og:image" content="https://yr.nu/dela-2.png">
+<meta property="og:image" content="https://yr.nu/dela-3.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -257,6 +257,17 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .linkbtn{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .linkbtn:hover{transform:none}
 footer a{font-weight:800;text-underline-offset:3px}
+/* Dekor i marginalerna på riktigt breda skärmar: stjärnor, ringar och krumelurer som står still */
+.dek{display:none}
+@media(min-width:1500px){.band{position:relative}
+.dek{display:block;position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.dek i{position:absolute;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.dek .v{left:calc(50% - 620px - var(--x,104px))}
+.dek .h{right:calc(50% - 620px - var(--x,104px))}
+.dek .st{width:58px;height:58px;background:var(--hot);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12.5 -12.5 25 25'%3E%3Cpath d='M0-11l3.2 6.9 7.5.9-5.6 5.1 1.5 7.4L0 6.6l-6.6 3.7 1.5-7.4-5.6-5.1 7.5-.9Z' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12.5 -12.5 25 25'%3E%3Cpath d='M0-11l3.2 6.9 7.5.9-5.6 5.1 1.5 7.4L0 6.6l-6.6 3.7 1.5-7.4-5.6-5.1 7.5-.9Z' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.dek .kr{width:120px;height:32px;background:var(--ink);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 40'%3E%3Cpath d='M6 20q11.5-22 23 0t23 0 23 0 23 0 23 0 23 0' fill='none' stroke='black' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 40'%3E%3Cpath d='M6 20q11.5-22 23 0t23 0 23 0 23 0 23 0 23 0' fill='none' stroke='black' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E")}
+.dek .ri{width:62px;height:62px;background:var(--mat);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'%3E%3Ccircle r='11' fill='none' stroke='black' stroke-width='6'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'%3E%3Ccircle r='11' fill='none' stroke='black' stroke-width='6'/%3E%3C/svg%3E")}
+.dek .gn{width:40px;height:40px;background:var(--ink);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0-11Q1.5-1.5 11 0Q1.5 1.5 0 11Q-1.5 1.5-11 0Q-1.5-1.5 0-11Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0-11Q1.5-1.5 11 0Q1.5 1.5 0 11Q-1.5 1.5-11 0Q-1.5-1.5 0-11Z'/%3E%3C/svg%3E")}}
 /* Resultatet: ett ark i nederkanten på telefon och surfplatta, så att huvudet syns ovanför. På bred skärm står det i högerspalten bredvid scenen. */
 dialog{border:3px solid var(--ink);border-radius:26px;background:var(--bg);color:var(--ink);padding:20px 22px 22px;width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto}
 dialog::backdrop{background:rgb(29 18 34/.16)}
@@ -340,6 +351,7 @@ footer .logo svg{display:block}
 
 <main>
 <section class="band" id="snurra" style="padding-top:8px">
+  <div class="dek" aria-hidden="true"><i class="st v" style="top:70px;transform:rotate(-14deg)"></i><i class="kr v" style="top:330px;--x:128px;transform:rotate(-72deg)"></i><i class="gn v" style="top:560px;--x:84px"></i><i class="ri h" style="top:120px"></i><i class="gn h" style="top:330px;--x:70px"></i><i class="st h" style="top:520px;transform:rotate(18deg)"></i></div>
   <div class="wrap hero">
     <div id="chal" hidden>
       <div class="txt"><h2 id="chalH">Du har blivit utmanad!</h2><p id="chalP"></p></div>
@@ -558,6 +570,7 @@ footer .logo svg{display:block}
 </section>
 
 <section class="band" id="samling">
+  <div class="dek" aria-hidden="true"><i class="ri v" style="top:90px"></i><i class="st v" style="top:420px;transform:rotate(12deg)"></i><i class="kr h" style="top:160px;--x:128px;transform:rotate(68deg)"></i><i class="gn h" style="top:470px;--x:80px"></i></div>
   <div class="wrap">
     <h2 style="font-size:var(--f6)">Samlingen</h2>
     <p class="intro" style="margin:12px 0 0;max-width:46em">Hattar, tröjor och märken låses upp genom att snurra, pricka och hålla lagom. Det du har låst upp kan aldrig försvinna. <strong id="colCount">0 av 25</strong> upplåsta. <span id="days"></span></p>
@@ -589,6 +602,7 @@ footer .logo svg{display:block}
 </section>
 
 <section class="band things" id="saker">
+  <div class="dek" aria-hidden="true"><i class="gn v" style="top:110px;--x:80px"></i><i class="kr v" style="top:330px;--x:128px;transform:rotate(-66deg)"></i><i class="st h" style="top:130px;transform:rotate(-10deg)"></i><i class="ri h" style="top:400px"></i></div>
   <div class="wrap">
     <h2>Saker som gör en yr</h2>
     <p class="intro">Tryck på en knapp, så får huvudet där uppe känna på samma sak.</p>
@@ -630,6 +644,7 @@ footer .logo svg{display:block}
       <button class="go" id="dSave" type="submit">Spara i topplistan</button>
       <button id="dAgain" type="button">Ny runda</button>
       <button id="dShare" type="button">Utmana en kompis</button>
+      <button id="dBild" type="button" hidden>Dela bild</button>
     </div>
     <button class="x" id="dClose" type="button" aria-label="Stäng"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></button>
     <textarea id="dCopy" rows="4" readonly hidden aria-label="Text att kopiera" style="margin-top:12px"></textarea>
@@ -1081,7 +1096,7 @@ function endRound(best,v,enhet,txt){
   // Nytt rekord får en stämpel, konfetti och ett glatt huvud
   const fira=best&&(r.mode==='pricka'||r.v>0),ti=$('#dTitle');
   ti.textContent=fira?'Nytt rekord!':'Rundan är slut!';ti.className=fira?'rek sla':'';
-  gladT=fira?performance.now()+6000:0;
+  gladT=fira?performance.now()+6000:0;r.fira=fira;
   $('#dLvl').textContent=txt;
   if(r.nya.length)fx.hat();else fx.end(best);
   const hat=r.nya.filter(x=>x.typ==='hatt').pop();
@@ -1095,6 +1110,7 @@ function endRound(best,v,enhet,txt){
   syncBar();
   raknaUpp($('#dRes'),v,enhet);
   if(fira)konfetti();
+  setTimeout(()=>{if(round===r&&dlg.open)forberedKort(r)},quiet?250:1200);
 }
 function finish(){
   const r=round;
@@ -1238,10 +1254,86 @@ function utmaning(v){
 }
 $('#dShare').addEventListener('click',()=>{
   const r=round;if(!r)return;
-  if(r.mode==='rekord'){if(!(r.rev>0)){dMsg.textContent='Snurra minst ett varv först.';return}dela(...utmaning(r.rev),dMsg,dCopy);return}
-  if(r.mode==='lagom'&&!(r.v>0)){dMsg.textContent='Håll yrseln i bandet en stund först.';return}
-  const text=r.mode==='pricka'?`Yr i bollen 😵‍💫 Pricka: ${fmt(r.v)} ifrån målen sammanlagt\nKan du komma närmare?`:`Yr i bollen 😵‍💫 Lagom yr: ${fmt(r.v)} av 30 sekunder i bandet\nKan du slå det?`;
-  dela(text,`${BASE}#${r.mode}`,dMsg,dCopy);
+  const t=delText(r);
+  if(!t){dMsg.textContent=r.mode==='rekord'?'Snurra minst ett varv först.':'Håll yrseln i bandet en stund först.';return}
+  dela(...t,dMsg,dCopy);
+});
+// ---------- Resultatkort ----------
+// En kvadratisk bild med huvudet som det ser ut just nu och resultatet under. Den ritas i webbläsaren, skickas ingenstans och innehåller inget namn.
+const KORT={r:null,blob:null,lofte:null};
+const kanKort=!!(window.XMLSerializer&&window.HTMLCanvasElement&&HTMLCanvasElement.prototype.toBlob);
+$('#dBild').hidden=!kanKort;
+// Kopia av scenen som klarar sig utan sidans stilmall: det dolda tas bort, och färgvariablerna byts mot färger (alltid det ljusa temats bläck)
+function sceneSvg(px){
+  const kopia=ch.cloneNode(true),a=[...ch.querySelectorAll('*')],b=[...kopia.querySelectorAll('*')];
+  const prov=document.createElement('i');document.body.append(prov);
+  const farg=s=>s.replace(/var\((--[\w-]+)\)/g,(m,n)=>{if(n==='--ink')return '#1d1222';prov.style.color='';prov.style.color=`var(${n})`;return getComputedStyle(prov).color||'#1d1222'});
+  const HALL=/^(defs|clippath|pattern|lineargradient|radialgradient|mask|symbol)$/i;
+  for(let i=b.length-1;i>=0;i--){
+    const o=a[i],k=b[i];
+    if(!HALL.test(o.tagName)&&!o.closest('defs')&&getComputedStyle(o).display==='none'){k.remove();continue}
+    for(const at of [...k.attributes])if(at.value.includes('var('))k.setAttribute(at.name,farg(at.value));
+  }
+  prov.remove();
+  kopia.removeAttribute('id');kopia.removeAttribute('style');
+  kopia.setAttribute('xmlns','http://www.w3.org/2000/svg');kopia.setAttribute('viewBox','0 0 600 600');kopia.setAttribute('width',px);kopia.setAttribute('height',px);
+  return new XMLSerializer().serializeToString(kopia);
+}
+const KORTTXT={
+  rekord:v=>[fmt(v)+' varv','på 10 sekunder. Kan du slå det?'],
+  pricka:v=>[fmt(v)+' ifrån','tre mål i Pricka. Kan du komma närmare?'],
+  lagom:v=>[fmt(v)+' s','i bandet av 30 i Lagom yr. Kan du slå det?']
+};
+async function ritaKort(r){
+  try{
+    const S=1080,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+    const img=new Image();
+    await new Promise((ok,nej)=>{img.onload=ok;img.onerror=nej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sceneSvg(840))});
+    if(document.fonts&&document.fonts.load)await Promise.all([document.fonts.load('400 100px Shrikhand'),document.fonts.load('800 40px Nunito')]).catch(()=>{});
+    const rr=(X,Y,W,H,R)=>{x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()};
+    const passa=(t,vikt,fam,stor,bredd)=>{let s=stor;do{x.font=`${vikt} ${s}px ${fam}`;s-=4}while(x.measureText(t).width>bredd&&s>30)};
+    // Botten: gult med solstrålar bakom huvudet
+    x.fillStyle='#ffd23f';x.fillRect(0,0,S,S);x.fillStyle='#ffe07a';
+    for(let k=0;k<12;k++){const a0=(k*30-7.5)*Math.PI/180,a1=(k*30+7.5)*Math.PI/180;x.beginPath();x.moveTo(540,400);x.lineTo(540+1300*Math.cos(a0),400+1300*Math.sin(a0));x.lineTo(540+1300*Math.cos(a1),400+1300*Math.sin(a1));x.fill()}
+    x.drawImage(img,120,-20,840,840);
+    // Resultatet på ett gräddvitt kort med hård skugga
+    x.fillStyle='#1d1222';rr(74,744,960,290,44);x.fill();
+    x.fillStyle='#fff2bd';rr(60,730,960,290,44);x.fill();x.lineWidth=8;x.strokeStyle='#1d1222';x.stroke();
+    const [stor,liten]=KORTTXT[r.mode](r.v);
+    x.fillStyle='#1d1222';x.textAlign='center';x.textBaseline='alphabetic';
+    passa(stor,400,'Shrikhand,Georgia,serif',156,860);x.fillText(stor,540,892);
+    passa(liten,800,'Nunito,system-ui,sans-serif',44,860);x.fillText(liten,540,968);
+    // Adressen uppe till vänster
+    x.fillStyle='#1d1222';rr(56,52,214,80,40);x.fill();
+    x.fillStyle='#fff1cc';x.font='400 48px Shrikhand,Georgia,serif';x.fillText('yr.nu',163,108);
+    // Stämpeln vid nytt rekord
+    if(r.fira){x.save();x.translate(836,112);x.rotate(6*Math.PI/180);x.fillStyle='#ff4f8b';rr(-196,-50,392,100,22);x.fill();x.lineWidth=7;x.strokeStyle='#1d1222';x.stroke();x.fillStyle='#1d1222';x.font='400 56px Shrikhand,Georgia,serif';x.fillText('Nytt rekord!',0,20);x.restore()}
+    return await new Promise(ok=>c.toBlob(ok,'image/png'));
+  }catch(e){return null}
+}
+// Kortet ritas i förväg en stund efter att arket har öppnats, så att delningsmenyn kan öppnas direkt vid trycket
+function forberedKort(r){
+  if(!kanKort||!delText(r))return;
+  KORT.r=r;KORT.blob=null;
+  KORT.lofte=ritaKort(r).then(b=>{if(KORT.r===r)KORT.blob=b;return b});
+}
+function delText(r){
+  if(r.mode==='rekord')return r.rev>0?utmaning(r.rev):null;
+  if(r.mode==='lagom'&&!(r.v>0))return null;
+  return [r.mode==='pricka'?`Yr i bollen 😵‍💫 Pricka: ${fmt(r.v)} ifrån målen sammanlagt\nKan du komma närmare?`:`Yr i bollen 😵‍💫 Lagom yr: ${fmt(r.v)} av 30 sekunder i bandet\nKan du slå det?`,`${BASE}#${r.mode}`];
+}
+// Dela bild: delningsmenyn med bilden och texten där det går, annars sparas bilden som en fil
+$('#dBild').addEventListener('click',async()=>{
+  const r=round;if(!r)return;
+  const t=delText(r);if(!t){dMsg.textContent=r.mode==='rekord'?'Snurra minst ett varv först.':'Håll yrseln i bandet en stund först.';return}
+  let blob=KORT.r===r?KORT.blob:null;
+  if(!blob){dMsg.textContent='Ritar bilden …';blob=await (KORT.r===r&&KORT.lofte?KORT.lofte:ritaKort(r))}
+  if(!blob){dMsg.textContent='Det gick inte att rita bilden. Använd Utmana en kompis i stället.';return}
+  dMsg.textContent='';
+  let fil=null;try{fil=new File([blob],'yr-i-bollen.png',{type:'image/png'})}catch(e){}
+  try{if(fil&&navigator.canShare&&navigator.canShare({files:[fil]})){await navigator.share({files:[fil],title:'Yr i bollen',text:t[0]+'\n'+t[1]});return}}catch(e){if(e.name==='AbortError')return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='yr-i-bollen.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
+  dMsg.textContent='Bilden är sparad som yr-i-bollen.png. Skicka den till en kompis!';
 });
 // Knappen på startsidan: en utmaning med spelarens bästa rekordrunda, eller bara sidan om det inte finns någon
 shareBtn.addEventListener('click',()=>{
@@ -1547,12 +1639,12 @@ function stepOnce(share){
   const rd=round,cd=rd&&rd.phase==='cd';
   let raw;
   if(cd){vel=0;raw=0}
-  else if(drag)raw=share;
   else if(dlg.open){
     // Resultatet visas: huvudet rätar upp sig på en knapp halvsekund, så att ansiktet syns ovanför arket. I lugnt läge står det upprätt direkt.
     const rest=((ang%360)+360)%360,till=rest>180?360-rest:-rest;
     if(quiet){ang=angPrev=0;vel=0}else vel=till*7;
     raw=vel/F.STEG}
+  else if(drag)raw=share;
   else{vel*=calm?DEC_CALM:DEC;raw=vel/F.STEG}
   const x=Math.max(-F.TAK,Math.min(F.TAK,Math.round(raw*10))),deg=x/10;
   angPrev=ang;ang+=deg;angU+=deg;
