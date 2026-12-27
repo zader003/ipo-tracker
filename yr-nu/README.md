@@ -45,6 +45,7 @@ Fler funktioner:
   Det spelaren har låst upp försvinner aldrig. Avsnittet *Samlingen* på sidan visar allt, och där väljer man hatt och tröja.
 - **Återställningskod.** Under Samlingen kan spelaren skapa en kod som `YR1-7Q8LJ-4-3A-HJ-1-16-1-7-1R-GI` och skriva in den i en annan webbläsare för att få tillbaka samling, bästa resultat och dagar. Koden räknas fram i webbläsaren och innehåller inget namn. Den har en kontrollsumma, så en felskriven kod avvisas. Den går att fuska fram, men den påverkar bara den egna samlingen, aldrig topplistan.
 - **Installera som app.** På Android och i Chrome på datorn erbjuder webbläsaren att installera sidan. På iPhone lägger man till den via Dela → Lägg till på hemskärmen. Service workern registreras bara på `yr.nu` och `localhost`. Den hämtar sidan och `fysik.js` från nätet i första hand, så att ändringar syns direkt och sidan alltid räknar likadant som servern, och använder den sparade kopian när nätet saknas. Typsnitt och ikoner tas från den sparade kopian. **Byt `CACHE = 'yr-v2'` i `sw.js` till `yr-v3` (och så vidare) när typsnitt eller ikoner ändras**, annars kan gamla filer ligga kvar. Topplistan (`/api/`) går alltid via nätet.
+- **Märkta länkar på Instagram.** Lägg ut `yr.nu/?ig=profil` i profilen, `yr.nu/?ig=story` i en story, `yr.nu/?ig=dm` i meddelanden och `yr.nu/?ig=annons` i annonser, så visar besöksräkningen på b9.se var besökarna klickade. Andra ord räknas inte. Raden finns sist i `index.html` och beskrivs i integritetstexten.
 
 ## Lägga ut sidan på yr.nu
 
