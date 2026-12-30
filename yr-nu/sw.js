@@ -42,7 +42,11 @@ self.addEventListener('fetch', (e) => {
           }
           return res;
         })
-        .catch(() => caches.match('/'))
+        // En utmaningslänk utan nät: gå till spelet, som finns sparat. Adressen måste bli / så att typsnitt och skript hittas.
+        .catch(() => {
+          const u = /^\/u\/r(\d{1,3})\/?$/.exec(url.pathname);
+          return u ? Response.redirect('/#utmaning-' + u[1]) : caches.match('/');
+        })
     );
     return;
   }

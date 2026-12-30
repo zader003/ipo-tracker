@@ -12,5 +12,15 @@
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Pricka", "url": "/#pricka", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Lagom yr", "url": "/#lagom", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Topplistan", "url": "/#topplistan", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "skarmbild-1.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Snurra huvudet på tivolit" },
+    { "src": "skarmbild-2.png", "sizes": "780x1688", "type": "image/png", "form_factor": "narrow", "label": "Lås upp hattar på prishyllan" },
+    { "src": "skarmbild-3.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Yr i bollen på en dator" }
   ]
 }

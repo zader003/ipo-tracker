@@ -12,7 +12,7 @@
 //   TOPPLISTA_SECRET  lång slumpad sträng som signerar rundor
 //   TOPPLISTA_ADMIN   lång slumpad sträng för ägarens borttagning, anmälningar och granskning
 //
-// Sparas: förnamn, resultat och datum. Inga IP-adresser sparas.
+// Sparas: förnamn, resultat och datum, och antal rundor per dag. Inga IP-adresser sparas.
 // En gång per dygn raderas namn vars rekord på Alla tider är äldre än ett år,
 // och namn som inte längre finns på någon lista.
 
@@ -30,6 +30,8 @@ const PER_TIMME = 3000;       // inskick totalt per timme
 const SPARA_DAGAR = 365;      // ett namn på Alla tider raderas ett år efter sitt senaste rekord
 const GRANSKA_MAX = 100;      // så många misstänkta rundor sparas för ägaren att titta på
 const GRANSKA_DAGAR = 30;
+const HIST_DAGAR = 3;          // fördelningen av dagens rundor sparas några dagar
+const HIST_MINST = 10;         // så många andra rundor krävs innan en andel visas
 const RAKNA_DAGAR = 400;       // så länge antalet startade och sparade rundor per månad sparas
 
 // Rekord behåller sina gamla nycklar. I Pricka vinner lägst; poängen sparas som heltal.
@@ -50,6 +52,8 @@ const K = {
   timme: (h) => 'yr:timme:' + h,
   stadat: (d) => 'yr:stadat:' + d,
   rakna: (manad) => 'yr:rakna:' + manad,
+  klar: (id) => 'yr:klar:' + id,
+  hist: (d) => 'yr:hist:' + d,
 };
 
 // Ord som inte får ingå i ett namn. Jämförs utan accenter och bindestreck.
@@ -187,7 +191,7 @@ async function rundor() {
     }
   }
   const sorterat = Object.fromEntries(Object.entries(dagar).sort(([a], [b]) => (a < b ? 1 : -1)));
-  return json({ forklaring: 'Startade rundor och sparade resultat per dag och spelläge. Inget om spelarna sparas.', dagar: sorterat }, 200,
+  return json({ forklaring: 'Startade rundor (start), färdiga rekordrundor (klar) och sparade resultat (sparad) per dag och spelläge. Inget om spelarna sparas.', dagar: sorterat }, 200,
     { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=300' });
 }
 
@@ -199,6 +203,37 @@ async function start(body) {
   const t = Date.now();
   const sig = await hmac(`runda:${id}.${t}`);
   return json({ token: `${id}.${t}.${sig}` });
+}
+
+// En färdig rekordrunda: hur stor del av dagens andra rundor var långsammare?
+// Rundan räknas om precis som när den sparas, så att fördelningen inte går att fylla med påhittade tal.
+// Kvar blir bara ett antal per helt varv och dag, till exempel att nio rundor hamnade på 23 varv. Inget namn och inget spår sparas.
+async function klar(body) {
+  const [id, t, sig] = String(body.token || '').split('.');
+  if (!id || !t || !lika(sig, await hmac(`runda:${id}.${t}`))) return fel('Rundan kunde inte kontrolleras.');
+  const alder = Date.now() - Number(t);
+  if (alder > RUNDA_MAX_MS || body.version !== F.VERSION || !Array.isArray(body.spar)) return fel('Rundan kunde inte kontrolleras.');
+  const k = F.kontrollera('rekord', F.fro(id), body.spar);
+  if (k.fel || !(alder >= k.R.n * 1000 / F.STEG)) return fel('Rundan kunde inte kontrolleras.');
+  if (!(k.v > 0) || F.misstankt(body.spar)) return json({ ok: true, andel: null });
+  const [forst] = await redis([['SET', K.klar(id), '1', 'EX', '3600', 'NX']]);
+  if (forst !== 'OK') return json({ ok: true, andel: null });
+
+  const d = datum(), hink = Math.floor(k.v);
+  const [, , , lista] = await redis([
+    ['HINCRBY', K.hist(d), String(hink), '1'],
+    ['EXPIRE', K.hist(d), String(HIST_DAGAR * 86400)],
+    raknaKommandon(d, 'klar', 'rekord')[0],
+    ['HGETALL', K.hist(d)],
+  ]);
+  let under = 0, alla = -1; // den egna rundan räknas inte med
+  for (let i = 0; i + 1 < (lista || []).length; i += 2) {
+    alla += Number(lista[i + 1]);
+    if (Number(lista[i]) < hink) under += Number(lista[i + 1]);
+  }
+  // Bara rundor med färre hela varv räknas som slagna, så att andelen aldrig blir för hög
+  const andel = alla >= HIST_MINST ? Math.floor(100 * under / alla) : 0;
+  return json({ ok: true, andel: andel > 0 ? andel : null });
 }
 
 const varvFor = (lage, v) => (lage === 'rekord' ? { varv: v } : {});
@@ -392,6 +427,7 @@ export default async function handler(req) {
     const body = await req.json().catch(() => ({}));
     switch (body.typ) {
       case 'start': return await start(body);
+      case 'klar': return await klar(body);
       case 'spara': return await spara(req, body);
       case 'ta-bort': return await taBort(body);
       case 'anmal': return await anmal(req, body);
