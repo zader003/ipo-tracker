@@ -22,6 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Yr i bollen">
@@ -30,8 +31,8 @@
 <link rel="preload" href="fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* VOICE occasion: a toy and a playful one-page site for the Swedish word "yr"
-   IDEA a fairground spinning ride: sunburst canvas, striped tee, a ball-head you spin yourself
-   PICTURE a big head on shoulders that spins when dragged; eyes turn to spirals and stars circle as dizziness rises
+   IDEA a fairground at which the head is the ride: it sits in a gondola in front of a prize wheel, and the lamps round the wheel are the dizziness meter
+   PICTURE a big head on shoulders that spins when dragged; tents, bunting and gondola stand still (never sun, clouds or rain); eyes turn to spirals and stars circle as dizziness rises
    COLOUR sunflower yellow ground, hot pink head and band, plum leaderboard band and meter; night is deep plum. No blue or cyan as a main colour (keeps clear of the weather service yr.no)
    TYPE Shrikhand for the fairground lettering + Nunito for text
    LAYOUT laptop: stage left, title + meter + scale right; phone: title, stage, controls */
@@ -45,8 +46,9 @@
 --ink:light-dark(#1d1222,#fff1cc);
 --soft:light-dark(#4d3a26,#d9cbe8);
 --card:light-dark(#fff2bd,#2a1a47);
---b1:light-dark(#ffdc5e,#24143d);
---b2:light-dark(#ffcf3d,#301b52);
+--b1:light-dark(#ffd84f,#24143d);
+--b2:light-dark(#ffcb33,#2e1a4f);
+--h1:light-dark(#fff1cc,#4b2f7d);--h2:light-dark(#ffe487,#3c2468);
 --band:light-dark(#ff4f8b,#3a1433);
 --band2:light-dark(#cdacf8,#3c2761);
 --hot:#ff4f8b;--mat:#8453cc;--matL:#b787ef;
@@ -59,10 +61,11 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 /* Fem huvuden: färgen och det som sticker upp eller sitter i ansiktet. Hallon är grundfärgen ovan. */
-:root[data-huvud=apelsin]{--head:#ff9248;--headD:#dc6420;--headL:#ffc79c}
-:root[data-huvud=paron]{--head:#93d46c;--headD:#5ea23c;--headL:#cfeeb8}
-:root[data-huvud=blabar]{--head:#729fff;--headD:#416bd6;--headL:#bed3ff}
-:root[data-huvud=plommon]{--head:#b787ef;--headD:#8453cc;--headL:#ddc8fb}
+[data-huvud=hallon]{--head:#ff6b98;--headD:#db3a71;--headL:#ffb3cb}
+[data-huvud=apelsin]{--head:#ff9248;--headD:#dc6420;--headL:#ffc79c}
+[data-huvud=paron]{--head:#93d46c;--headD:#5ea23c;--headL:#cfeeb8}
+[data-huvud=blabar]{--head:#729fff;--headD:#416bd6;--headL:#bed3ff}
+[data-huvud=plommon]{--head:#b787ef;--headD:#8453cc;--headL:#ddc8fb}
 .hd{display:none}
 :root[data-huvud=hallon] .h-hallon,:root[data-huvud=apelsin] .h-apelsin,:root[data-huvud=paron] .h-paron,:root[data-huvud=blabar] .h-blabar,:root[data-huvud=plommon] .h-plommon{display:inline}
 *{box-sizing:border-box;min-width:0}
@@ -97,18 +100,19 @@ nav a:not(.logo):hover{border-color:var(--hot)}
 #stage:focus-visible{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--ink)}
 #stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scen>#quiet{position:absolute;right:12px;bottom:12px;z-index:3;font-size:var(--f2);padding:0 16px}
-.scen>#quiet:not([aria-pressed=true]){background:var(--bg)}
-/* Handen visar gesten tills besökaren rör huvudet första gången. I lugnt läge står den still. */
+.scen>#quiet:not([aria-pressed=true]){background:var(--card)}
+/* Handen visar gesten tills besökaren rör huvudet första gången: den drar runt huvudet i korta visningar. I lugnt läge står den still. */
 #hint{position:absolute;inset:0;pointer-events:none;z-index:2;animation:hintIn .5s .8s both}
 #hint b{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 16px;font-weight:800;white-space:nowrap}
-#hint .orbit{position:absolute;left:50%;top:50%;width:0;height:0;animation:orbit 2.4s linear infinite}
+#hint .orbit{position:absolute;left:50%;top:calc(50% + var(--cy,0px));width:0;height:0}
 #hint .hand{position:absolute;left:var(--r,90px);top:0;transform:translate(-30%,-20%)}
-#hint .hand svg{display:block;width:44px;height:57px;animation:orbit 2.4s linear infinite reverse}
-@keyframes orbit{to{transform:rotate(360deg)}}
+#hint .hand svg{display:block;width:44px;height:57px}
 @keyframes hintIn{from{opacity:0}}
-.lugn #hint,.lugn #hint .orbit,.lugn #hint .hand svg{animation:none}
+.lugn #hint{animation:none}
+#zzz{transition:opacity .4s}
 #ch{overflow:visible}
-h1{font-size:var(--f7);display:inline-block}
+/* Tivolibokstäver: ljus fyllning, bläckkant och en hård skugga nedåt höger. Bara rubriken får dem. */
+h1{font-size:clamp(3.25rem,5.6vw,4.75rem);display:inline-block;letter-spacing:.035em;color:light-dark(#ff4f8b,#ffd23f);--kant:#1d1222;text-shadow:0.042em 0.000em var(--kant),0.036em 0.021em var(--kant),0.021em 0.036em var(--kant),0.000em 0.042em var(--kant),-0.021em 0.036em var(--kant),-0.036em 0.021em var(--kant),-0.042em 0.000em var(--kant),-0.036em -0.021em var(--kant),-0.021em -0.036em var(--kant),-0.000em -0.042em var(--kant),0.021em -0.036em var(--kant),0.036em -0.021em var(--kant),0.062em 0.062em var(--kant),0.082em 0.082em var(--kant),0.102em 0.102em var(--kant),0.122em 0.122em var(--kant)}
 h1 .w{display:inline-block;white-space:nowrap}
 h1 .l{display:inline-block}
 .lead{font-size:var(--f3);max-width:34em;margin:14px 0 0}
@@ -142,15 +146,26 @@ button:active{transform:translateY(1px)}
 .tg[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .tg[aria-pressed=true]::before{background:currentColor}
 #hud{position:absolute;left:14px;right:14px;top:14px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;z-index:2}
+#hudT{position:relative;overflow:hidden}#hudT::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:100%;background:var(--hot);transform-origin:0 50%;transform:scaleX(var(--kvar,1))}
 #hud span{background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-/* På telefon ligger den stora mätaren under skärmkanten under en runda, så en smal kopia visas i scenen i Pricka och Lagom yr */
-#minim{position:absolute;left:14px;right:14px;top:60px;height:18px;border:3px solid var(--ink);border-radius:99px;background:var(--bg);overflow:hidden;z-index:2;pointer-events:none;display:none}
-#minim i{display:block;height:100%;width:0;background:var(--mat);border-right:3px solid var(--ink)}
-#minim b{position:absolute;top:0;bottom:0}
-#minim .mk{width:8px;margin-left:-4px;background:var(--hot);border-inline:2px solid var(--ink)}
-#minim .bm{width:20%;background:color-mix(in srgb,var(--hot) 45%,transparent);border-inline:3px solid var(--ink)}
-#minim.out{box-shadow:0 0 0 3px var(--hot)}
-@media(max-width:900px){#minim:not([hidden]){display:block}}
+/* Tivolit: scenens lager ligger på varandra med samma mått (viewBox sätts i skriptet). Allt utom hjulet, lamporna och huvudet står still.
+   Lamporna runt huvudet är yrselmätaren: bågen fylls från vänster till höger och klockan sitter vid 100 %. */
+#stage svg{overflow:visible}
+#hjul{position:absolute;left:50%;top:calc(50% + var(--cy,0px));width:var(--hj,290px);height:var(--hj,290px);margin:calc(var(--hj,290px)/-2) 0 0 calc(var(--hj,290px)/-2);border-radius:50%;background:repeating-conic-gradient(var(--h1) 0 22.5deg,var(--h2) 22.5deg 45deg);will-change:transform;pointer-events:none}
+#stage.pricka #hjul{background:radial-gradient(var(--h2) 0 76%,transparent 76%),var(--h1)}
+#lampor circle{fill:#3c2468;transition:fill .15s}
+#lampor .pa{fill:#fff3a0}
+#stage.kvall #lampor .pa{fill:#fffbe0}
+#bandR{stroke:#fff1cc}
+#stage.ute #bandR{stroke:#ff9fc0}
+#stage:not(.ute) #bandR{stroke:#93d46c}
+/* Från 60 % yrsel blir det kväll på tivolit. Skiftet är en mjuk toning och sker högst en gång varannan sekund. */
+#stage.kvall>*{color-scheme:dark}
+#vimpel{transition:opacity .25s}#stage.spel #vimpel{opacity:0}
+#stage .himmel,#stage #prickar g,#vimpel path,#hjul{transition:fill .7s,background-color .7s}
+#skylt{position:absolute;left:12px;bottom:12px;z-index:2;min-height:48px;display:none;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:0 13px;border-radius:14px;background:#fff2bd;color:#1d1222;border:3px solid #1d1222;font-weight:800;font-size:var(--f1);line-height:1;white-space:nowrap;pointer-events:none}
+#skylt b{font:400 var(--f3)/1 Shrikhand,Georgia,serif}
+@media(max-width:900px){#skylt{display:flex}}
 /* På telefon och surfplatta följer startknappen med i nederkanten tills den riktiga knappen syns. I Pricka blir den Stopp! */
 #startbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;padding:0 16px max(14px,env(safe-area-inset-bottom,0px));pointer-events:none}
 #startbar button{pointer-events:auto;width:min(100%,420px);min-height:56px}
@@ -161,7 +176,8 @@ button:active{transform:translateY(1px)}
 .modes{border:0;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .modes label{position:relative;display:block}
 .modes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.modes span{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;border:3px solid var(--ink);font-weight:800}
+.modes span svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.modes span{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 17px 0 13px;border-radius:99px;border:3px solid var(--ink);font-weight:800}
 .modes input:checked+span{background:var(--ink);color:var(--bg)}
 .modes input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px var(--bg)}
 .modes input:disabled+span{opacity:.45}
@@ -171,7 +187,7 @@ button:active{transform:translateY(1px)}
 #bandM{position:absolute;top:0;bottom:0;width:20%;background:color-mix(in srgb,var(--hot) 45%,transparent);border-inline:3px solid var(--ink)}
 .meter.out{box-shadow:0 0 0 4px var(--hot),0 0 0 7px var(--ink)}
 #count.small{font-size:clamp(40px,7vw,68px);text-align:center;padding:0 16px}
-#ghost{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:8px;z-index:2;pointer-events:none}
+#ghost{position:absolute;left:14px;bottom:72px;display:flex;align-items:center;gap:8px;z-index:2;pointer-events:none}
 #stage #ghost svg{position:static;inset:auto;width:72px;height:72px;flex:none;opacity:.55}
 #ghost span{background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .round{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:16px}
@@ -270,9 +286,23 @@ footer a{font-weight:800;text-underline-offset:3px}
 .dek .kr{width:120px;height:32px;background:var(--ink);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 40'%3E%3Cpath d='M6 20q11.5-22 23 0t23 0 23 0 23 0 23 0 23 0' fill='none' stroke='black' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 40'%3E%3Cpath d='M6 20q11.5-22 23 0t23 0 23 0 23 0 23 0 23 0' fill='none' stroke='black' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E")}
 .dek .ri{width:62px;height:62px;background:var(--mat);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'%3E%3Ccircle r='11' fill='none' stroke='black' stroke-width='6'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32'%3E%3Ccircle r='11' fill='none' stroke='black' stroke-width='6'/%3E%3C/svg%3E")}
 .dek .gn{width:40px;height:40px;background:var(--ink);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0-11Q1.5-1.5 11 0Q1.5 1.5 0 11Q-1.5 1.5-11 0Q-1.5-1.5 0-11Z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0-11Q1.5-1.5 11 0Q1.5 1.5 0 11Q-1.5 1.5-11 0Q-1.5-1.5 0-11Z'/%3E%3C/svg%3E")}}
+@media(min-width:1500px){.dek .publ{display:none;position:absolute;width:210px;height:402px;top:120px}}
+@media(min-width:1700px){#snurra .dek i{display:none}.dek .publ{display:block}.dek .publ.v{left:calc(50% - 860px)}.dek .publ.h{right:calc(50% - 860px)}}
+@media(max-width:1499px){.publ{display:none}}
 /* Resultatet: ett ark i nederkanten på telefon och surfplatta, så att huvudet syns ovanför. På bred skärm står det i högerspalten bredvid scenen. */
 dialog{border:3px solid var(--ink);border-radius:26px;background:var(--bg);color:var(--ink);padding:20px 22px 22px;width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto}
 dialog::backdrop{background:rgb(29 18 34/.16)}
+dialog.fira::backdrop{background:transparent}
+/* Arket landar med en kort fjädring, och nedräkningens siffror slår till. I lugnt läge tonas de in. */
+dialog[open]{animation:ark .42s linear(0,.36 12%,.92 30%,1.05 44%,1.03 56%,.995 72%,1) both}
+@keyframes ark{from{opacity:0;transform:translateY(26px)}35%{opacity:1}}
+.lugn dialog[open]{animation:tona .25s both}
+#hud:not([hidden]) span{animation:hud .3s both}
+@keyframes hud{from{opacity:0;transform:scale(.8)}}
+.lugn #hud:not([hidden]) span{animation:tona .25s both}
+/* Firandet ligger i webbläsarens översta lager, ovanför resultatarket, och fångar inga tryck */
+#fest{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;pointer-events:none;overflow:hidden;z-index:20}
+#fest:not(.pa){display:none}
 dialog form{position:relative}
 dialog h2{font-size:var(--f5);margin-right:44px}
 #dTitle:focus-visible{outline:none;box-shadow:none}
@@ -292,8 +322,13 @@ dialog h2.sla{animation:sla .34s cubic-bezier(.2,1.5,.4,1) both}
 .ny{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:3px 12px 3px 6px;font-weight:800}
 .ny svg{width:54px;height:34px;flex:none}
 #dSom{font-size:var(--f2);margin-top:10px}
-#konf{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
-#konf i{position:absolute;border:2px solid #1d1222;border-radius:2px}
+#dVal{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;scroll-margin-bottom:140px}
+#dVal button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 14px 0 10px;font-size:var(--f2);background:var(--card)}
+#dVal svg{width:18px;height:24px;fill:var(--hot);stroke:var(--ink);stroke-width:2.4}
+#dVal svg circle{fill:var(--card)}
+.ny svg{animation:hylla .5s linear(0,.5 18%,1.12 40%,.96 60%,1.02 78%,1) both;animation-delay:calc(.35s + var(--i,0)*.09s)}
+@keyframes hylla{from{opacity:0;transform:translateY(-26px) rotate(-14deg)}40%{opacity:1}}
+.lugn .ny svg{animation:tona .3s both}
 @media(max-width:900px){dialog{margin:auto auto 0;width:min(600px,100vw);max-width:none;border-width:3px 3px 0;border-radius:26px 26px 0 0;padding:16px 18px max(16px,env(safe-area-inset-bottom,0px))}dialog h2{font-size:var(--f5)}dialog.namn{margin:8px auto auto;border-width:3px;border-radius:26px;width:calc(100vw - 22px);box-shadow:5px 5px 0 var(--skugga)}.dbtns button{font-size:var(--f3);padding:0 15px}.dbtns .go{font-size:var(--f3)}}
 /* Arket får aldrig täcka huvudet: det är högst 56 % av skärmen, det nya i samlingen ligger på en rad och knapparna står kvar i nederkanten */
 @media(max-width:900px){dialog:not(.namn){max-height:56vh;max-height:56dvh}#dNya{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#dNya>*{flex:none}#dMsg{scroll-margin-bottom:140px}dialog:not(.namn) .dbtns{position:sticky;bottom:calc(-1*max(16px,env(safe-area-inset-bottom,0px)));background:var(--bg);margin-inline:-18px;padding:10px 18px max(16px,env(safe-area-inset-bottom,0px));margin-bottom:calc(-1*max(16px,env(safe-area-inset-bottom,0px)))}}
@@ -335,7 +370,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
 footer .logo{font-size:26px;margin-right:0;--ink:var(--bg);align-self:center}
 footer .logo svg{display:block}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"chal" "title" "stage" "ctrl" "scale"}#levels{grid-template-columns:minmax(0,1fr)}#levels li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 10px;padding:8px 12px}#levels li b{padding-top:2px}#stage{min-height:clamp(340px,58vh,520px);min-height:clamp(340px,58svh,520px)}.dict,.cards,.hats,.badges{grid-template-columns:repeat(2,minmax(0,1fr))}.boards{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){#ghost{bottom:66px}.board{padding:14px}.board li{grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px}.board .rk,.board .nm{grid-row:1/3}.board .mini{grid-column:3;grid-row:2;justify-self:end}.dict,.cards,.badges{grid-template-columns:minmax(0,1fr)}nav{gap:4px 16px}nav a:not(.logo){font-size:var(--f2)}.lead{font-size:var(--f3);margin-top:6px}h1{font-size:clamp(2.5rem,12vw,3.25rem)}.hero{padding-top:8px;gap:14px}#stage{min-height:clamp(300px,calc(100vh - 262px),520px);min-height:clamp(300px,calc(100svh - 262px),520px)}#chal{padding:12px 14px;gap:8px 12px}#chal h2{font-size:var(--f4)}#chal p{font-size:var(--f2);margin-top:2px}#chal button{min-height:44px;font-size:var(--f3);padding:0 16px}}
+@media(max-width:600px){.modes{flex-wrap:nowrap;gap:6px}.modes label{flex:1 1 auto}.modes span{justify-content:center;padding:0 9px 0 6px;gap:5px;font-size:var(--f2);white-space:nowrap}.board{padding:14px}.board li{grid-template-columns:1.6em minmax(0,1fr) auto;gap:2px 10px}.board .rk,.board .nm{grid-row:1/3}.board .mini{grid-column:3;grid-row:2;justify-self:end}.dict,.cards,.badges{grid-template-columns:minmax(0,1fr)}nav{gap:4px 16px}nav a:not(.logo){font-size:var(--f2)}.lead{font-size:var(--f3);margin-top:6px}h1{font-size:clamp(2.5rem,12vw,3.25rem)}.hero{padding-top:8px;gap:14px}#stage{min-height:clamp(300px,calc(100vh - 262px),520px);min-height:clamp(300px,calc(100svh - 262px),520px)}#chal{padding:12px 14px;gap:8px 12px}#chal h2{font-size:var(--f4)}#chal p{font-size:var(--f2);margin-top:2px}#chal button{min-height:44px;font-size:var(--f3);padding:0 16px}}
 @media(max-width:900px){#toast{bottom:auto;top:max(10px,env(safe-area-inset-top,0px))}}
 </style>
 <script>
@@ -368,9 +403,20 @@ footer .logo svg{display:block}
 
     <div class="scen">
     <div id="stage" tabindex="0" role="img" aria-label="Ett runt huvud på ett randigt par axlar. Dra runt huvudet för att snurra det, eller använd piltangenterna.">
-      <svg id="bg" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <rect x="-900" y="-900" width="1800" height="1800" fill="var(--b1)"/>
-        <g id="burst"></g>
+      <svg id="bg" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs><pattern id="prickar" width="36" height="36" patternUnits="userSpaceOnUse"><g fill="var(--b2)"><circle cx="9" cy="9" r="5"/><circle cx="27" cy="27" r="5"/></g></pattern><g id="talt" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"><path d="M-111.8-120H-67.1V60H-111.8Z" fill="#fff1cc"/><path d="M-67.1-120H-22.4V60H-67.1Z" fill="var(--t)"/><path d="M-22.4-120H22.4V60H-22.4Z" fill="#fff1cc"/><path d="M22.4-120H67.1V60H22.4Z" fill="var(--t)"/><path d="M67.1-120H111.8V60H67.1Z" fill="#fff1cc"/><path d="M0-230Q-31.2-150 -130-120H-78Q-18.7-150 0-230Z" fill="var(--t)"/><path d="M0-230Q-18.7-150 -78-120H-26Q-6.2-150 0-230Z" fill="#fff1cc"/><path d="M0-230Q-6.2-150 -26-120H26Q6.2-150 0-230Z" fill="var(--t)"/><path d="M0-230Q6.2-150 26-120H78Q18.7-150 0-230Z" fill="#fff1cc"/><path d="M0-230Q18.7-150 78-120H130Q31.2-150 0-230Z" fill="var(--t)"/><path d="M-130-122a26 20 0 0 0 52 0Z" fill="var(--t)"/><path d="M-78-122a26 20 0 0 0 52 0Z" fill="#fff1cc"/><path d="M-26-122a26 20 0 0 0 52 0Z" fill="var(--t)"/><path d="M26-122a26 20 0 0 0 52 0Z" fill="#fff1cc"/><path d="M78-122a26 20 0 0 0 52 0Z" fill="var(--t)"/><path d="M0-230V-272" fill="none" stroke-linecap="round"/><path d="M0-272L34-261 0-248Z" fill="#ffd23f"/></g></defs>
+        <rect class="himmel" x="-900" y="-900" width="2400" height="2700" fill="var(--b1)"/>
+        <rect x="-900" y="-900" width="2400" height="2700" fill="url(#prickar)"/>
+        <use href="#talt" style="--t:#ff4f8b" transform="translate(16 640) scale(1.12)"/><use href="#talt" style="--t:#8453cc" transform="translate(592 652) scale(1.06)"/>
+        <g stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"><path d="M-330 -40Q30 190 236 -70" fill="none" stroke-width="4"/><path d="M-318.3 -32.6L-277.2 -8.4 -325.4 27.1Z" fill="#ff4f8b"/><path d="M-254.5 3.7L-215.1 22.7 -256.5 59Z" fill="#fff1cc"/><path d="M-193.4 31.9L-155.5 45.7 -190.2 82.7Z" fill="#8453cc"/><path d="M-134.7 52L-98.5 60.7 -126.4 98.4Z" fill="#93d46c"/><path d="M-78.6 64L-44.1 67.5 -65.2 105.9Z" fill="#ff4f8b"/><path d="M-25.1 68L7.8 66.2 -6.5 105.4Z" fill="#fff1cc"/><path d="M25.9 63.8L57.2 56.8 49.7 96.7Z" fill="#8453cc"/><path d="M74.4 51.5L104 39.4 103.2 80Z" fill="#93d46c"/><path d="M120.3 31.1L148.3 13.8 154.3 55.1Z" fill="#ff4f8b"/><path d="M163.6 2.6L190 -19.9 202.8 22.2Z" fill="#fff1cc"/><path d="M204.4 -34L229.2 -61.6 248.8 -18.9Z" fill="#8453cc"/><path d="M364 -70Q570 190 930 -40" fill="none" stroke-width="4"/><path d="M370.8 -61.6L395.6 -34 351.2 -18.9Z" fill="#93d46c"/><path d="M410 -19.9L436.4 2.6 397.2 22.2Z" fill="#8453cc"/><path d="M451.7 13.8L479.7 31.1 445.7 55.1Z" fill="#fff1cc"/><path d="M496 39.4L525.6 51.5 496.8 80Z" fill="#ff4f8b"/><path d="M592.2 66.2L625.1 68 606.5 105.4Z" fill="#8453cc"/><path d="M644.1 67.5L678.6 64 665.2 105.9Z" fill="#fff1cc"/><path d="M698.5 60.7L734.7 52 726.4 98.4Z" fill="#ff4f8b"/><path d="M755.5 45.7L793.4 31.9 790.2 82.7Z" fill="#93d46c"/><path d="M815.1 22.7L854.5 3.7 856.5 59Z" fill="#8453cc"/><path d="M877.2 -8.4L918.3 -32.6 925.4 27.1Z" fill="#fff1cc"/></g>
+        <g id="vimpel" hidden><path d="M438 38H518V112L478 94 438 112Z" fill="#ff4f8b" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/><text id="vimpelT" x="478" y="74" text-anchor="middle" font-family="Shrikhand,Georgia,serif" font-size="25" fill="#1d1222"></text></g>
+      </svg>
+      <div id="hjul" aria-hidden="true"></div>
+      <svg id="ring" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <g fill="none"><path d="M136.2 414.7A200 200 0 1 1 463.8 414.7" stroke="var(--ink)" stroke-width="46" stroke-linecap="round"/><path d="M136.2 414.7A200 200 0 1 1 463.8 414.7" stroke="#5f35a3" stroke-width="34" stroke-linecap="round"/><path id="bage" d="M136.2 414.7A200 200 0 1 1 463.8 414.7" pathLength="100" stroke="#ff4f8b" stroke-width="34" stroke-dasharray="0 200"/><path id="bandR" d="M136.2 414.7A200 200 0 1 1 463.8 414.7" pathLength="100" stroke-width="34" stroke-dasharray="20 200" style="display:none"/></g>
+        <g id="lampor" stroke="#1d1222" stroke-width="3"><circle cx="136.2" cy="414.7" r="12"/><circle cx="115.2" cy="376.5" r="8.5"/><circle cx="103" cy="334.7" r="8.5"/><circle cx="100.2" cy="291.3" r="8.5"/><circle cx="106.8" cy="248.2" r="12"/><circle cx="122.6" cy="207.7" r="8.5"/><circle cx="146.8" cy="171.4" r="8.5"/><circle cx="178.2" cy="141.3" r="8.5"/><circle cx="215.5" cy="118.7" r="12"/><circle cx="256.7" cy="104.7" r="8.5"/><circle cx="300" cy="100" r="8.5"/><circle cx="343.3" cy="104.7" r="8.5"/><circle cx="384.5" cy="118.7" r="12"/><circle cx="421.8" cy="141.3" r="8.5"/><circle cx="453.2" cy="171.4" r="8.5"/><circle cx="477.4" cy="207.7" r="8.5"/><circle cx="493.2" cy="248.2" r="12"/><circle cx="499.8" cy="291.3" r="8.5"/><circle cx="497" cy="334.7" r="8.5"/><circle cx="484.8" cy="376.5" r="8.5"/><circle cx="463.8" cy="414.7" r="12"/></g>
+        <g id="malR" style="display:none"><path d="M458 300h64" stroke="#1d1222" stroke-width="16"/><path d="M462 300h56" stroke="#fff" stroke-width="7"/><path d="M481 300l-31-19v38Z" fill="#fff" stroke="#1d1222" stroke-width="5" stroke-linejoin="round"/></g>
+        <g transform="translate(485 446)"><g id="klocka"><path d="M-25 14Q-17 7-17-8A17 17 0 0 1 17-8Q17 7 25 14Z" fill="#ffd23f" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/><path d="M-6 16a6 6 0 0 0 12 0" fill="var(--ink)" stroke="var(--ink)" stroke-width="3"/><circle cy="-26" r="4" fill="var(--ink)"/></g></g>
       </svg>
       <svg id="ch" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <defs>
@@ -447,9 +493,11 @@ footer .logo svg{display:block}
           <g id="hat-krans"><path d="M182 196 Q300 156 418 196" fill="none" stroke="#3f9a4a" stroke-width="18" stroke-linecap="round"/><circle cx="196" cy="187" r="14" fill="#ff4f8b" stroke="var(--ink)" stroke-width="3"/><circle cx="196" cy="187" r="5" fill="#e8a400"/><circle cx="229" cy="179" r="14" fill="#ffd23f" stroke="var(--ink)" stroke-width="3"/><circle cx="229" cy="179" r="5" fill="#e8a400"/><circle cx="265" cy="174" r="14" fill="#ff9248" stroke="var(--ink)" stroke-width="3"/><circle cx="265" cy="174" r="5" fill="#e8a400"/><circle cx="300" cy="172" r="14" fill="#fff" stroke="var(--ink)" stroke-width="3"/><circle cx="300" cy="172" r="5" fill="#e8a400"/><circle cx="335" cy="174" r="14" fill="#b98cf0" stroke="var(--ink)" stroke-width="3"/><circle cx="335" cy="174" r="5" fill="#e8a400"/><circle cx="371" cy="179" r="14" fill="#ff4f8b" stroke="var(--ink)" stroke-width="3"/><circle cx="371" cy="179" r="5" fill="#e8a400"/><circle cx="404" cy="187" r="14" fill="#ffd23f" stroke="var(--ink)" stroke-width="3"/><circle cx="404" cy="187" r="5" fill="#e8a400"/></g>
         </defs>
         <g id="sway">
+          <g fill="none" stroke-linecap="round"><path d="M192 494Q128 486 134 566M408 494Q472 486 466 566" stroke="var(--ink)" stroke-width="56"/><path class="arm" d="M192 494Q128 486 134 566M408 494Q472 486 466 566" stroke="url(#tee)" stroke-width="44"/></g>
           <path id="body" d="M140 1400 L140 575 C140 480 210 432 300 432 C390 432 460 480 460 575 L460 1400 Z" fill="url(#tee)" stroke="var(--ink)" stroke-width="6"/>
           <path d="M140 575 C140 520 160 488 196 466 L196 1400 L140 1400 Z" fill="#000" opacity=".12"/>
           <ellipse cx="305" cy="446" rx="112" ry="20" fill="#000" opacity=".2"/>
+          <g id="fart" fill="none" stroke="var(--ink)" stroke-width="10" stroke-linecap="round" opacity="0"><path d="M173 398A161 161 0 0 1 145 258"/><path d="M427 202A161 161 0 0 1 455 342"/></g>
           <g id="hb">
           <circle cx="300" cy="300" r="140" fill="var(--headD)"/>
           <circle cx="282" cy="282" r="134" fill="var(--head)" clip-path="url(#hc)"/>
@@ -463,36 +511,30 @@ footer .logo svg{display:block}
               <path class="hd h-blabar" d="M280 168 L284 146 L297 157 L300 138 L303 157 L316 146 L320 168" fill="var(--headD)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
               <g class="hd h-plommon"><path d="M262 168 Q252 134 234 116 M338 168 Q348 134 366 116" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><circle cx="231" cy="112" r="13" fill="#ffd23f" stroke="var(--ink)" stroke-width="4"/><circle cx="369" cy="112" r="13" fill="#ffd23f" stroke="var(--ink)" stroke-width="4"/></g>
             </g>
-            <ellipse cx="222" cy="334" rx="24" ry="14" fill="var(--headD)" opacity=".55"/>
-            <ellipse cx="378" cy="334" rx="24" ry="14" fill="var(--headD)" opacity=".55"/>
-            <circle cx="245" cy="278" r="34" fill="#fff" stroke="#1d1222" stroke-width="5"/>
-            <circle cx="355" cy="278" r="34" fill="#fff" stroke="#1d1222" stroke-width="5"/>
-            <g id="eyesN">
-              <g class="pupil"><circle cx="245" cy="280" r="14" fill="#1d1222"/><circle cx="250" cy="274" r="4.5" fill="#fff"/></g>
-              <g class="pupil"><circle cx="355" cy="280" r="14" fill="#1d1222"/><circle cx="360" cy="274" r="4.5" fill="#fff"/></g>
-            </g>
-            <g id="eyesS" style="display:none">
-              <path class="sp" fill="none" stroke="#1d1222" stroke-width="5" stroke-linecap="round"/>
-              <path class="sp" fill="none" stroke="#1d1222" stroke-width="5" stroke-linecap="round"/>
-            </g>
-            <g id="eyesG" style="display:none" fill="none" stroke="#1d1222" stroke-width="8" stroke-linecap="round"><path d="M228 287 Q245 258 262 287"/><path d="M338 287 Q355 258 372 287"/></g>
-            <g class="hd h-apelsin" fill="#a8461a"><circle cx="206" cy="328" r="4.5"/><circle cx="220" cy="340" r="4.5"/><circle cx="234" cy="328" r="4.5"/><circle cx="366" cy="328" r="4.5"/><circle cx="380" cy="340" r="4.5"/><circle cx="394" cy="328" r="4.5"/></g>
-            <g class="hd h-blabar" fill="none" stroke="#1d1222" stroke-width="7" stroke-linecap="round"><circle cx="245" cy="278" r="45"/><circle cx="355" cy="278" r="45"/><path d="M290 270 Q300 260 310 270 M200 270 L172 258 M400 270 L428 258"/></g>
-            <path d="M296 302 Q300 318 308 312" fill="none" stroke="#1d1222" stroke-width="5" stroke-linecap="round"/>
-            <path id="tongue" d="M286 372 Q300 410 314 372 Z" fill="#ff8a7a" stroke="#1d1222" stroke-width="4" style="display:none"/>
-            <path id="mouth" d="" fill="none" stroke="#1d1222" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <g id="kindV"><ellipse cx="222" cy="334" rx="24" ry="14" fill="var(--headD)" opacity=".55"/><g class="hd h-apelsin" fill="#a8461a"><circle cx="206" cy="328" r="4.5"/><circle cx="220" cy="340" r="4.5"/><circle cx="234" cy="328" r="4.5"/></g></g>
+            <g id="kindH"><ellipse cx="378" cy="334" rx="24" ry="14" fill="var(--headD)" opacity=".55"/><g class="hd h-apelsin" fill="#a8461a"><circle cx="366" cy="328" r="4.5"/><circle cx="380" cy="340" r="4.5"/><circle cx="394" cy="328" r="4.5"/></g></g>
+            <g id="ogaV"><circle cx="245" cy="278" r="34" fill="#fff" stroke="#1d1222" stroke-width="5"/><g class="pupil"><circle cx="245" cy="280" r="14" fill="#1d1222"/><circle cx="250" cy="274" r="4.5" fill="#fff"/></g><path class="sp" fill="none" stroke="#1d1222" stroke-width="5" stroke-linecap="round" style="display:none"/><path class="gl" d="M228 287Q245 258 262 287" fill="none" stroke="#1d1222" stroke-width="8" stroke-linecap="round" style="display:none"/><path class="lid" fill="var(--head)" stroke="#1d1222" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" style="display:none"/></g>
+            <g id="ogaH"><circle cx="355" cy="278" r="34" fill="#fff" stroke="#1d1222" stroke-width="5"/><g class="pupil"><circle cx="355" cy="280" r="14" fill="#1d1222"/><circle cx="360" cy="274" r="4.5" fill="#fff"/></g><path class="sp" fill="none" stroke="#1d1222" stroke-width="5" stroke-linecap="round" style="display:none"/><path class="gl" d="M338 287Q355 258 372 287" fill="none" stroke="#1d1222" stroke-width="8" stroke-linecap="round" style="display:none"/><path class="lid" fill="var(--head)" stroke="#1d1222" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" style="display:none"/></g>
+            <g id="glas"><g class="hd h-blabar" fill="none" stroke="#1d1222" stroke-width="7" stroke-linecap="round"><circle cx="245" cy="278" r="45"/><circle cx="355" cy="278" r="45"/><path d="M290 270Q300 260 310 270M200 270L172 258M400 270L428 258"/></g></g>
+            <path id="nasa" d="M296 302Q300 318 308 312" fill="none" stroke="#1d1222" stroke-width="5" stroke-linecap="round"/>
+            <g id="mun"><path id="tongue" d="M286 372Q300 410 314 372Z" fill="#ff8a7a" stroke="#1d1222" stroke-width="4" style="display:none"/><path id="mouth" d="" fill="none" stroke="#1d1222" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
             <use id="hat" href="#hat-mossa" style="display:none"/>
           </g>
           </g>
           <g id="stars"></g>
+          <path id="zzz" d="M404 196h24l-24 28h24M438 138h34l-34 40h34" fill="none" stroke="var(--ink)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="opacity:0"/>
         </g>
         <g id="pop"></g>
       </svg>
+      <svg id="fram" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <rect x="-900" y="541" width="2400" height="1500" fill="#8453cc"/><path d="M-900 541a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0a30 24 0 0 0 60 0" fill="#ffd23f" stroke="#1d1222" stroke-width="5"/>
+        <rect x="-900" y="520" width="2400" height="22" fill="#fff1cc" stroke="var(--ink)" stroke-width="6"/>
+        <g transform="translate(134 530)"><rect x="-29" y="-24" width="58" height="48" rx="22" fill="var(--head)" stroke="var(--ink)" stroke-width="6"/><path d="M-11 2V20M2 2V20M15 2V20" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/></g><g transform="translate(466 530)"><rect x="-29" y="-24" width="58" height="48" rx="22" fill="var(--head)" stroke="var(--ink)" stroke-width="6"/><path d="M-11 2V20M2 2V20M15 2V20" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/></g>
+      </svg>
       <div id="hud" hidden><span id="hudT">10,0 s</span><span id="hudV">0,0 varv</span></div>
-      <div id="minim" hidden aria-hidden="true"><i id="minF"></i><b class="bm" id="minB" hidden></b><b class="mk" id="minM" hidden></b></div>
+      <div id="skylt" aria-hidden="true"><b id="skyltP">0 %</b><span id="skyltL">Klar i knoppen</span></div>
       <div id="count" hidden aria-hidden="true">3</div>
       <div id="hint" hidden aria-hidden="true"><b>Dra runt huvudet!</b><div class="orbit"><span class="hand"><svg viewBox="0 0 48 62"><g stroke="#1d1222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><g transform="translate(0 3.5)" fill="#1d1222"><path id="hnd" d="M16 33V9.5a5.5 5.5 0 0 1 11 0V25a4.5 4.5 0 0 1 8 1.5a4.5 4.5 0 0 1 8 2.5V41c0 9.5-6.5 16-16 16h-3c-6.5 0-10.5-3.5-13.5-9.5L5.5 38c-2-4 3.5-7 6.5-3l4 5.5Z"/></g><use href="#hnd" fill="#fff1cc"/><path d="M27 25v8M35 27v7" fill="none"/></g></svg></span></div></div>
-      <div id="konf" aria-hidden="true"></div>
       <div id="ghost" hidden><svg viewBox="-62 -62 124 124" aria-hidden="true"><g id="gHead"><circle r="52" fill="var(--head)" stroke="var(--ink)" stroke-width="5"/><circle cx="-18" cy="-10" r="13" fill="#fff" stroke="#1d1222" stroke-width="3.5"/><circle cx="18" cy="-10" r="13" fill="#fff" stroke="#1d1222" stroke-width="3.5"/><circle cx="-18" cy="-9" r="5.5" fill="#1d1222"/><circle cx="18" cy="-9" r="5.5" fill="#1d1222"/><path d="M-15 20 Q0 32 15 20" fill="none" stroke="#1d1222" stroke-width="4.5" stroke-linecap="round"/></g></svg><span id="ghostV">Spöket</span></div>
     </div>
     <button class="tg" id="quiet" type="button" aria-pressed="false">Lugnt läge</button>
@@ -629,6 +671,7 @@ footer .logo svg{display:block}
 
 <div id="toast" role="status" hidden><span id="toastA" aria-hidden="true"></span><span id="toastT"></span><button id="toastBtn" type="button">Visa samlingen</button></div>
 
+<canvas id="fest" popover="manual" aria-hidden="true"></canvas>
 <dialog id="dlg" aria-labelledby="dTitle">
   <form id="form" method="dialog" novalidate>
     <h2 id="dTitle" tabindex="-1" autofocus>Rundan är slut!</h2>
@@ -643,12 +686,13 @@ footer .logo svg{display:block}
     <input id="namn" name="namn" maxlength="15" autocomplete="given-name" autocapitalize="words" spellcheck="false" required>
     <p class="hint">Topplistan är offentlig. Skriv bara ditt förnamn, inte efternamn: 2–15 bokstäver, ett bindestreck går bra. <button class="linkbtn" id="dPriv" type="button">Om dina uppgifter</button></p>
     </div>
+    <div id="dVal" hidden role="group" aria-label="Bildens form"><button type="button" data-form="hog"><svg viewBox="0 0 24 32" aria-hidden="true"><rect x="4" y="2" width="16" height="28" rx="4"/><circle cx="12" cy="12" r="4.5"/></svg>Stående, för story</button><button type="button" data-form="kvadrat"><svg viewBox="0 0 24 32" aria-hidden="true"><rect x="2" y="6" width="20" height="20" rx="4"/><circle cx="12" cy="13.5" r="4.5"/></svg>Kvadrat, för chatt</button></div>
     <p class="msg" id="dMsg" aria-live="polite"></p>
     <div class="dbtns">
       <button class="go" id="dSave" type="submit">Spara i topplistan</button>
       <button id="dAgain" type="button">Ny runda</button>
       <button id="dShare" type="button">Utmana en kompis</button>
-      <button id="dBild" type="button" hidden>Dela bild</button>
+      <button id="dBild" type="button" hidden aria-expanded="false" aria-controls="dVal">Dela bild</button>
     </div>
     <button class="x" id="dClose" type="button" aria-label="Stäng"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></button>
     <textarea id="dCopy" rows="4" readonly hidden aria-label="Text att kopiera" style="margin-top:12px"></textarea>
@@ -695,6 +739,24 @@ const THINGS=[
   ['Att resa sig för fort','Två sekunder av ingenting.',250]
 ];
 
+// Ett helt huvud som fristående bild, med valfritt huvud, min och hatt. Det som sticker upp hämtas från spelhuvudet, så att det bara ritas på ett ställe.
+const HUVUDEN=[['hallon','Hallon'],['apelsin','Apelsin'],['paron','Päron'],['plommon','Plommon'],['blabar','Blåbär']];
+const HMIN={
+  glad:'<path d="M232 372Q300 438 368 372" transform="translate(0 -18)"/>',nyfiken:'<path d="M287 366a13 14 0 1 0 26 0a13 14 0 1 0-26 0Z" fill="#1d1222"/>',sov:'<path d="M280 360Q300 372 320 360"/>'
+};
+function huvud(id,{min='glad',hatt=null,x=0,y=0}={}){
+  const delar=[...document.querySelectorAll('#ch .hd.h-'+id)],ut=e=>{const k=e.cloneNode(true);k.removeAttribute('class');return k.outerHTML};
+  const topp=delar.filter(e=>e.closest('#curl')).map(ut).join(''),fras=delar.filter(e=>!e.closest('#curl')).map(ut).join('');
+  const oga=c=>min==='sov'?`<path d="M${c-24} 276Q${c} 300 ${c+24} 276" fill="none" stroke="#1d1222" stroke-width="8" stroke-linecap="round"/>`:`<circle cx="${c}" cy="278" r="34" fill="#fff" stroke="#1d1222" stroke-width="5"/><g class="pu"><circle cx="${c+x*13}" cy="${278+y*12}" r="14" fill="#1d1222"/><circle cx="${c+5+x*13}" cy="${272+y*12}" r="4.5" fill="#fff"/></g>`;
+  return `<svg class="hv" data-huvud="${id}" viewBox="130 40 340 412" aria-hidden="true"><circle cx="300" cy="300" r="140" fill="var(--headD)"/><circle cx="287" cy="287" r="121" fill="var(--head)"/><ellipse cx="236" cy="214" rx="46" ry="26" fill="var(--headL)" opacity=".75" transform="rotate(-35 236 214)"/><circle cx="300" cy="300" r="140" fill="none" stroke="var(--ink)" stroke-width="8"/>${hatt?'':topp}<ellipse cx="222" cy="334" rx="24" ry="14" fill="var(--headD)" opacity=".55"/><ellipse cx="378" cy="334" rx="24" ry="14" fill="var(--headD)" opacity=".55"/>${oga(245)}${oga(355)}${fras}<path d="M296 302Q300 318 308 312" fill="none" stroke="#1d1222" stroke-width="6" stroke-linecap="round"/><g fill="none" stroke="#1d1222" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">${HMIN[min]}</g>${hatt?`<use href="#hat-${hatt}"/>`:''}</svg>`;
+}
+// Publiken: på breda skärmar står de andra fyra huvudena i var sitt tivolistånd bredvid scenen och tittar på
+function stand(sida,a,b,farg){
+  const v=sida==='v',tak=Array.from({length:7},(_,i)=>`<path d="M${10+i*30} 62h30v34a15 13 0 0 1-30 0Z" fill="${i%2?'#fff1cc':farg}"/>`).join('');
+  const inne=(id,x,m)=>huvud(id,{min:m,x:v?1:-1,y:.1}).replace('<svg ',`<svg x="${x}" y="146" width="104" height="126" `);
+  return `<svg class="publ ${sida}" viewBox="0 0 230 440" aria-hidden="true"><g stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"><path d="M115 62V8" stroke-linecap="round"/><path d="M115 10L${v?158:72} 22L115 36Z" fill="${v?'#93d46c':'#ff4f8b'}"/><rect x="26" y="70" width="178" height="350" fill="var(--b2)"/></g>${inne(a,20,'glad')}${inne(b,106,'nyfiken')}<g stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"><rect x="14" y="262" width="202" height="26" rx="6" fill="#fff1cc"/><rect x="26" y="288" width="178" height="132" fill="${farg}"/><path d="M56 288V420M116 288V420M176 288V420" stroke="#fff1cc" stroke-width="22"/><rect x="26" y="288" width="178" height="132" fill="none"/><path d="M10 62h210" stroke-width="7"/>${tak}</g></svg>`;
+}
+(()=>{const jag=document.documentElement.dataset.huvud,ovr=HUVUDEN.map(h=>h[0]).filter(h=>h!==jag).slice(0,4),d=$('#snurra .dek');if(d&&ovr.length===4)d.insertAdjacentHTML('beforeend',stand('v',ovr[0],ovr[1],'#ff4f8b')+stand('h',ovr[2],ovr[3],'#8453cc'))})();
 // Små huvuden med olika miner, ritade med samma penna som spelhuvudet. De får besökarens huvudfärg.
 const face=typ=>{
   const o='fill="#fff" stroke="#1d1222" stroke-width="2.5"',l='fill="none" stroke="#1d1222" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -734,12 +796,10 @@ const h1=$('#h1');
 h1.innerHTML='<span aria-hidden="true">'+h1.textContent.split(' ').map(w=>'<span class="w">'+[...w].map(c=>`<span class="l">${c}</span>`).join('')+'</span>').join(' ')+'</span>';
 const letters=[...h1.querySelectorAll('.l')];
 
-// Sunburst
-const N=28;let bp='';
-for(let i=0;i<N;i+=2){const a1=i/N*Math.PI*2,a2=(i+1)/N*Math.PI*2,R=900;
-  bp+=`<path d="M0 0L${(R*Math.cos(a1)).toFixed(1)} ${(R*Math.sin(a1)).toFixed(1)}A${R} ${R} 0 0 1 ${(R*Math.cos(a2)).toFixed(1)} ${(R*Math.sin(a2)).toFixed(1)}Z" fill="var(--b2)"/>`}
-$('#burst').innerHTML=bp+'<circle r="250" fill="var(--b1)" opacity=".55"/>';
 
+// Attribut skrivs bara när värdet har ändrats, så att webbläsaren slipper räkna om det som står still
+const sa=(e,k,v)=>{const c=e._a||(e._a={});if(c[k]!==v){c[k]=v;e.setAttribute(k,v)}};
+const visa=(e,p)=>{const v=p?'':'none';if(e.style.display!==v)e.style.display=v};
 // Star shape and the five stars
 let sp='';for(let i=0;i<10;i++){const r=i%2?8:20,a=-Math.PI/2+i*Math.PI/5;sp+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}
 $('#star').setAttribute('d',sp+'Z');
@@ -755,14 +815,17 @@ const spiral=(cx,cy,R)=>{let p='';for(let i=0;i<=72;i++){const a=i/72*Math.PI*6,
 const sps=[...document.querySelectorAll('.sp')];
 sps[0].setAttribute('d',spiral(245,278,24));sps[1].setAttribute('d',spiral(355,278,24));
 
-const MOUTH={grin:'M250 338 Q300 398 350 338 Z',smile:'M258 342 Q300 384 342 342',wave:'M256 354 Q270 338 285 354 T314 354 T344 354',open:'M278 352 Q300 326 322 352 Q300 380 278 352'};
+const MOUTH={kis:'M264 352Q300 366 336 346',oj:'M287 358a13 15 0 1 0 26 0a13 15 0 1 0-26 0Z',gasp:'M271 356a29 31 0 1 0 58 0a29 31 0 1 0-58 0Z',sov:'M284 354Q300 364 316 354',grin:'M250 338 Q300 398 350 338 Z',smile:'M258 342 Q300 384 342 342',wave:'M256 354 Q270 338 285 354 T314 354 T344 354',open:'M278 352 Q300 326 322 352 Q300 380 278 352'};
 
-const head=$('#head'),hb=$('#hb'),burst=$('#burst'),sway=$('#sway'),ch=$('#ch'),stage=$('#stage');
-const eyesN=$('#eyesN'),eyesS=$('#eyesS'),eyesG=$('#eyesG'),pupils=[...document.querySelectorAll('.pupil')],mouth=$('#mouth'),tongue=$('#tongue');
+const head=$('#head'),hb=$('#hb'),hjul=$('#hjul'),sway=$('#sway'),ch=$('#ch'),stage=$('#stage');
+const pupils=[...ch.querySelectorAll('.pupil')],glada=[...ch.querySelectorAll('.gl')],lock2=[...ch.querySelectorAll('.lid')],fartEl=$('#fart'),zzz=$('#zzz'),klocka=$('#klocka'),bage=$('#bage'),lampor=[...document.querySelectorAll('#lampor circle')],handO=$('#hint .orbit'),handS=$('#hint .hand svg'),skyltP=$('#skyltP'),skyltL=$('#skyltL'),mouth=$('#mouth'),tongue=$('#tongue');
 const pctEl=$('#pct'),lvlEl=$('#lvl'),lvldEl=$('#lvld'),fillEl=$('#fill'),rpsEl=$('#rps'),recEl=$('#rec'),lis=[...document.querySelectorAll('#levels li')];
 
 // Spelets fysik delas med servern, som räknar om varje runda som sparas i topplistan
 const F=globalThis.YrFysik,MAXV=F.MAXV,clampV=v=>Math.max(-MAXV,Math.min(MAXV,v));
+// Grinden: all rörelse på sidan går genom rorelse(med, utan) eller faktorn M i frame(). Det andra ledet är den stilla varianten,
+// så att en ny effekt inte kan glömma lugnt läge. Stilmallen har samma grind i klassen .lugn.
+const rorelse=(med,utan)=>quiet?(utan?utan():undefined):med();
 let quiet=RM.matches;try{const q=localStorage.getItem('yr-lugnt');if(q!==null)quiet=q==='1'}catch(e){}
 let ang=0,angPrev=0,acc=0,sF=0,vel=quiet?0:220,d=quiet?0:32,t=0,last=performance.now(),drag=null,calm=0,rec=0,lvlIdx=-1,mouthKey='',bAng=0;
 const quietBtn=$('#quiet');
@@ -863,6 +926,7 @@ const fx=(()=>{
     go(){blip(880,880,.28,'square',.08);buzz(60)},
     tick(){blip(660,660,.08,'square',.05);buzz(12)},
     hit(good){if(good)notes([784,988,1175],.07,.1,.2);else blip(392,262,.25,'triangle',.18);buzz(good?[20,30,20]:40)},
+    klocka(){[0,.16,.32].forEach(x=>{blip(1568,1560,.5,'sine',.16,x);blip(3136,3130,.3,'sine',.05,x)});buzz([40,60,40])},
     band(inne){const n=performance.now();if(n-lastBand<250)return;lastBand=n;blip(inne?880:330,inne?1100:280,.1,'sine',.1);buzz(inne?12:30)},
     end(best){if(best)notes([523,659,784,1047],.08,.12,.2);else blip(784,330,.4,'triangle',.2);buzz(80)}
   };
@@ -879,21 +943,44 @@ recEl.textContent=fmt(rec);
 {let vant=null;try{vant=localStorage.getItem('yr-dragit')}catch(e){}
   $('#hint').hidden=!!vant||rec>0;
   // På en smal scen beskärs bilden i sidled, så att huvudet växer. Stjärnorna och hattarna ryms inom 450 enheter.
-  const sz=()=>{const w=stage.clientWidth,h=stage.clientHeight||1,W=Math.round(Math.max(450,Math.min(600,600*w/h)));
-    ch.setAttribute('viewBox',`${(600-W)/2} 0 ${W} 600`);stage.style.setProperty('--r',Math.round(132*Math.min(w/W,h/600))+'px')};
+  const LYFT=26,sz=()=>{const w=stage.clientWidth,h=stage.clientHeight||1,W=Math.round(Math.max(450,Math.min(600,600*w/h)));
+    const s=Math.min(w/W,h/600);[ch,$('#bg'),$('#ring'),$('#fram')].forEach(e=>e.setAttribute('viewBox',`${(600-W)/2} ${LYFT} ${W} 600`));stage.style.setProperty('--r',Math.round(132*s)+'px');stage.style.setProperty('--hj',Math.round(362*s)+'px');stage.style.setProperty('--cy',Math.round(-LYFT*s)+'px')};
   sz();if(window.ResizeObserver)new ResizeObserver(sz).observe(stage);else addEventListener('resize',sz)}
+// ---------- Miner och viloliv ----------
+// Huvudet blinkar, tittar mot pekaren eller startknappen, och somnar om ingen rör det på tjugo sekunder. Det avbryter aldrig
+// och ser aldrig ledset ut. mv = minspelets tider, blick = vart det tittar (-1 till 1), fj = fjädrarna i hatt och hår.
+const mv={forv:0,vak:0,blink:2500,blinkT:-1,sover:false,rata:false,stopp:0,glo:0,pek:-1e9,px:0,py:0,yrV:false,yrH:false,klocka:false,kvall:0};
+const blick={x:0,y:0,tx:0,ty:0},luta={x:0,y:0},fjH={x:0,v:0},fjK={x:0,v:0};
+// Visningen för den som inte har rört huvudet: handen drar runt det i 2,6 sekunder, högst tre gånger
+const demo={t:-1,n:0,nasta:3200,a:0};
+const vack=(grepp)=>{const n=performance.now();if(mv.sover){mv.vak=n+1300;mv.sover=false}else if(grepp&&d<20&&Math.abs(vel)<60)mv.forv=n+420;mv.rata=false;mv.stopp=0;stillT=0};
+addEventListener('pointermove',e=>{mv.pek=performance.now();mv.px=e.clientX;mv.py=e.clientY},{passive:true});
+const mot=e=>{const b=e.getBoundingClientRect(),s=stage.getBoundingClientRect();if(!b.width)return [0,0];const x=b.left+b.width/2-s.left-s.width/2,y=b.top+b.height/2-s.top-s.height/2,l=Math.hypot(x,y)||1;return [x/l,y/l]};
+// Ögonlocket: ett cirkelsegment uppifrån. c = 0 öppet, 1 stängt.
+const lidPath=(cx,c)=>{if(c>=.95)return `M${cx-34} 278a34 34 0 1 0 68 0a34 34 0 1 0-68 0ZM${cx-20} 284q20 13 40 0`;const h=-34+68*c,x=Math.sqrt(1156-h*h).toFixed(1);return `M${cx-x} ${(278+h).toFixed(1)}A34 34 0 ${h>0?1:0} 1 ${(cx+ +x).toFixed(1)} ${(278+h).toFixed(1)}Z`};
+const setLid=(i,c)=>{c=Math.round(c*20)/20;visa(lock2[i],c>0);if(c>0)sa(lock2[i],'d',lidPath(i?355:245,c))};
+const fjader=(s,mal,k,c,dt)=>{for(let i=0;i<2;i++){s.v+=((mal-s.x)*k-s.v*c)*dt/2;s.x+=s.v*dt/2}};
+// Klotet: varje del av ansiktet sitter på en boll med radien 140. Vid en lutning räknas ut var delen hamnar och hur den trycks ihop (den linjära delen av avbildningen).
+const DELAR=[['#kindV',-78,34],['#kindH',78,34],['#ogaV',-55,-22],['#ogaH',55,-22],['#glas',0,-22],['#nasa',2,8],['#mun',0,56]].map(([s,x,y])=>({e:$(s),x,y,z:Math.sqrt(19600-x*x-y*y)}));
+const BOLL=/[?&]boll\b/.test(location.search);
+function vrid(tx,ty){
+  if(Math.abs(tx)+Math.abs(ty)<.004){DELAR.forEach(p=>sa(p.e,'transform',''));return}
+  const cx=Math.cos(tx),sx=Math.sin(tx),cy=Math.cos(ty),sy=Math.sin(ty);
+  for(const p of DELAR){const {x,y,z}=p,zx=-x/z,zy=-y/z,a=cx+sx*zx,c=sx*zy,b=sy*(cx*zx-sx),e=cy+sy*cx*zy,X=x*cx+z*sx,Y=y*cy+sy*(z*cx-x*sx);
+    sa(p.e,'transform',`matrix(${a.toFixed(3)} ${b.toFixed(3)} ${c.toFixed(3)} ${e.toFixed(3)} ${(300+X-a*(300+x)-c*(300+y)).toFixed(1)} ${(300+Y-b*(300+x)-e*(300+y)).toFixed(1)})`)}
+}
 let round=null,pendS=0,angU=0,spunM=0,spunW=0,bounce=0,bt=9,streak=0,lastEnd=0,taps=0,lastTap=0,stillT=0,gladT=0,namnOppet=false;
 const busy=()=>round&&round.phase!=='done';
 // Inget räknas och inget låses upp förrän besökaren själv har rört huvudet eller en knapp:
 // startsnurret ska locka, inte dela ut hattar till den som bara tittar. Bakgrunden står också still till dess.
 let rort=false;
-function rorde(){if(rort)return;rort=true;$('#hint').hidden=true;try{localStorage.setItem('yr-dragit','1')}catch(e){}}
+function rorde(){if(rort)return;rort=true;demo.t=-1;calm=0;$('#hint').hidden=true;try{localStorage.setItem('yr-dragit','1')}catch(e){}}
 
 const centre=()=>{const p=ch.createSVGPoint();p.x=300;p.y=300;return p.matrixTransform(ch.getScreenCTM())};
 const angleAt=e=>{const c=centre();return Math.atan2(e.clientY-c.y,e.clientX-c.x)};
 
 // Att ta tag i huvudet bromsar det, så att man kan fånga det. Blir det bara ett tryck återställs farten i up().
-stage.addEventListener('pointerdown',e=>{rorde();gladT=0;stage.setPointerCapture(e.pointerId);const n=performance.now();drag={a:angleAt(e),time:n,t0:n,mv:0,v0:vel};vel*=.5});
+stage.addEventListener('pointerdown',e=>{rorde();vack(true);gladT=0;stage.setPointerCapture(e.pointerId);const n=performance.now();drag={a:angleAt(e),time:n,t0:n,mv:0,v0:vel};vel*=.5});
 stage.addEventListener('pointermove',e=>{
   if(!drag)return;
   const now=performance.now(),a=angleAt(e);
@@ -923,7 +1010,7 @@ stage.addEventListener('keydown',e=>{
   else if(e.key===' '||e.key==='Enter'){if(!r)kick(540);else if(r.mode==='pricka')stopTarget();e.preventDefault()}
 });
 
-function kick(v){if(busy())return;rorde();calm=0;vel=clampV(vel+(vel<0?-v:v))}
+function kick(v){if(busy())return;rorde();vack();calm=0;vel=clampV(vel+(vel<0?-v:v))}
 $('#spin').addEventListener('click',()=>kick(540));
 $('#back').addEventListener('click',()=>{if(busy())return;rorde();calm=0;vel=clampV(-(Math.abs(vel)+360)*Math.sign(vel||1))});
 $('#calm').addEventListener('click',()=>{if(busy())return;rorde();vel=0;calm=1});
@@ -976,16 +1063,22 @@ const MODES={
   pricka:{knapp:'Starta Pricka',txt:()=>'Stanna mätaren så nära målet som möjligt, tre gånger. Tryck Stopp, mellanslag eller lätt på huvudet.'+(stat.pricka!=null?` Ditt bästa: ${fmt(stat.pricka)} ifrån.`:'')},
   lagom:{knapp:'Starta Lagom yr',txt:()=>'Håll yrseln inom bandet i 30 sekunder.'+(quiet?' I lugnt läge står bandet still, och då kommer rundan inte med på topplistan.':' Bandet flyttar sig sakta.')+(stat.lagom!=null?` Ditt bästa: ${fmt(stat.lagom)} s.`:'')}
 };
-function showMode(){goBtn.textContent=MODES[mode].knapp;modeTxt.textContent=MODES[mode].txt();shareBtn.textContent=rec>0?'Utmana en kompis':'Dela yr.nu';visaVal()}
+// Vimpeln i scenen bär spelarens bästa rekordrunda och hänger kvar till nästa besök
+function visaVimpel(){$('#vimpel').toggleAttribute('hidden',!(rec>0));$('#vimpelT').textContent=fmt(rec)}
+function showMode(){goBtn.textContent=MODES[mode].knapp;modeTxt.textContent=MODES[mode].txt();shareBtn.textContent=rec>0?'Utmana en kompis':'Dela yr.nu';stage.classList.toggle('pricka',mode==='pricka');visaVimpel();visaVal()}
 // En ny besökare ser bara Rekord och knappen Snurra!. Lägena och de andra knapparna visas efter första rundan,
 // eller direkt om en delad länk har valt Pricka eller Lagom yr.
+// Spellägenas tecken: ett tidtagarur, en måltavla och mätaren med sitt band. Samma i väljaren och i Topplistan.
+const LAGESBILD={rekord:'<circle cx="10" cy="11.6" r="6.6"/><path d="M10 11.6V8M8 2h4"/>',pricka:'<circle cx="10" cy="10" r="7.6"/><circle cx="10" cy="10" r="2.4" fill="currentColor"/>',lagom:'<path d="M3.4 16.2a8 8 0 1 1 13.2 0"/><path d="M10 11.4V7.2"/>'};
+document.querySelectorAll('.modes input').forEach(x=>{if(LAGESBILD[x.value])x.nextElementSibling.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 20 20" aria-hidden="true">${LAGESBILD[x.value]}</svg>`)});
 function visaVal(){const van=stat.lagen.length>0||mode!=='rekord';$('#lagen').hidden=!van;$('#back').hidden=!van;$('#calm').hidden=!van}
 document.querySelectorAll('input[name=lage]').forEach(x=>x.addEventListener('change',()=>{if(x.checked){mode=x.value;showMode()}}));
 quietBtn.addEventListener('click',showMode);
 // Målen i Pricka och bandet i Lagom yr kommer från fysik.js, så att servern kan räkna fram samma runda
-const minim=$('#minim'),minF=$('#minF'),minB=$('#minB'),minM=$('#minM');
-const showMark=m=>{markEl.hidden=minM.hidden=false;markEl.style.left=minM.style.left=m+'%'};
-const showBand=c=>{bandEl.hidden=minB.hidden=false;bandEl.style.left=minB.style.left=(c-10)+'%'};
+// Samma mål och band visas på två ställen: i den stora mätaren och på lampbågen runt huvudet
+const malR=$('#malR'),bandR=$('#bandR');
+const showMark=m=>{markEl.hidden=false;visa(malR,true);markEl.style.left=m+'%';sa(malR,'transform',`rotate(${(145+2.5*m).toFixed(1)} 300 300)`)};
+const showBand=c=>{bandEl.hidden=false;visa(bandR,true);bandEl.style.left=(c-10)+'%';sa(bandR,'stroke-dashoffset',(10-c).toFixed(1))};
 
 // ---------- Spöket ----------
 // Den bästa rekordrundan sparas som huvudets vinkel 20 gånger i sekunden och spelas upp i nästa runda.
@@ -1005,7 +1098,7 @@ function startRound(m){
   $('#snurra').scrollIntoView({behavior:quiet?'auto':'smooth',block:'start'});
   vel=0;calm=0;pendS=0;gladT=0;
   if(performance.now()-lastEnd>180000)streak=0;
-  round={mode:m,phase:'cd',t0:performance.now(),nya:[],stopReq:false};
+  mv.rata=false;mv.sover=false;round={mode:m,phase:'cd',t0:performance.now(),nya:[],stopReq:false};
   const r=round;
   // Varje runda får en signerad biljett från servern. I Pricka och Lagom yr bestämmer den också målen och bandet.
   if(online){
@@ -1019,12 +1112,12 @@ function startRound(m){
     if(r.ghost){ghostEl.hidden=false;ghostEl.querySelector('svg').style.display=quiet?'none':'';gHead.setAttribute('transform','');ghostV.textContent=`Spöket: ${fmt(r.ghost.v)} varv`}
   }else{
     // Pricka och Lagom yr börjar alltid på 0 %
-    d=0;sF=0;r.inne=null;minim.hidden=false;
+    d=0;sF=0;r.inne=null;
     if(m==='pricka'){hudT.textContent='15,0 s';hudV.textContent='Mål …';live.textContent='Pricka startar. Snurra upp mätaren och stoppa den så nära målet du kan.'}
     else{hudT.textContent='30,0 s';hudV.textContent='I bandet 0,0 s';live.textContent='Lagom yr startar. Håll yrseln inom bandet i 30 sekunder.'}
     if(!online)prepare(r);
   }
-  lock(true);hud.hidden=false;countEl.hidden=false;countEl.classList.remove('small');countEl.textContent='3';
+  lock(true);hud.hidden=false;stage.classList.add('spel');countEl.hidden=false;countEl.classList.remove('small');countEl.textContent='3';sla(countEl);
   fx.count();
   stage.focus({preventScroll:true});
 }
@@ -1056,6 +1149,7 @@ function showTarget(m){
   countEl.hidden=true;countEl.classList.remove('small');
   showMark(m);hudV.textContent=`Mål ${m} %`;live.textContent=`Nästa mål: ${m} procent.`;fx.count();
 }
+const sla=e=>rorelse(()=>e.animate&&e.animate([{transform:'scale(1.35)',opacity:.2},{transform:'scale(.96)',opacity:1,offset:.6},{transform:'none'}],{duration:260,easing:'ease-out'}));
 // Resultatet räknas upp på 0,7 sekunder och landar med en liten studs. I lugnt läge visas det direkt.
 function raknaUpp(el,v,enhet){
   el.classList.remove('landa');
@@ -1066,25 +1160,31 @@ function raknaUpp(el,v,enhet){
     else{el.innerHTML=enhet(v);el.classList.add('landa')}};
   el.innerHTML=enhet(0);requestAnimationFrame(steg);
 }
-// Konfetti vid nytt rekord: trettio bitar som flyger ut från huvudet och är borta inom en sekund. Aldrig i lugnt läge.
-function konfetti(){
-  const box=$('#konf');if(quiet||!box.animate)return;
-  const c=centre(),s=stage.getBoundingClientRect(),FARG=['#ff4f8b','#8453cc','#fff1cc','#93d46c','#ff9248'];
-  for(let i=0;i<30;i++){
-    const b=document.createElement('i'),a=Math.random()*Math.PI*2,rr=80+Math.random()*150,rot=Math.round(Math.random()*720-360),x=rr*Math.cos(a),y=rr*Math.sin(a)-30;
-    b.style.cssText=`left:${(c.x-s.left).toFixed(0)}px;top:${(c.y-s.top).toFixed(0)}px;background:${FARG[i%5]};width:${8+Math.round(Math.random()*8)}px;height:${6+Math.round(Math.random()*6)}px`;
-    box.append(b);
-    b.animate([{transform:'translate(-50%,-50%)'},{transform:`translate(${x.toFixed(0)}px,${y.toFixed(0)}px) rotate(${rot}deg)`}],{duration:900,easing:'cubic-bezier(.15,.7,.3,1)',fill:'forwards'});
-    b.animate([{opacity:1},{opacity:1,offset:.7},{opacity:0}],{duration:900,fill:'forwards'}).onfinish=()=>b.remove();
-  }
-}
+// Konfetti vid nytt rekord: 150 bitar som flyger ut från huvudet över hela skärmen och är borta efter en dryg sekund.
+// De ritas på en enda canvas, som läggs överst med popover. En långsam telefon får 60 bitar eller inga. Aldrig i lugnt läge.
+function konfetti(){rorelse(()=>{
+  // Publiken hoppar till
+  document.querySelectorAll('.publ .hv').forEach((e,i)=>e.animate&&e.animate([0,-26,0,-16,0].map(y=>({transform:`translateY(${y}px)`})),{duration:1100,delay:i*90,easing:'ease-in-out'}));
+  const c=$('#fest'),x=c.getContext('2d'),antal=[150,60,0][lag];if(!x||!antal)return;
+  const w=innerWidth,h=innerHeight,q=Math.min(2,devicePixelRatio||1),o=centre(),FARG=['#ff4f8b','#8453cc','#fff1cc','#93d46c','#ff9248'],G=h*1.5;
+  c.width=w*q;c.height=h*q;c.classList.add('pa');
+  try{if(c.showPopover&&!c.matches(':popover-open'))c.showPopover()}catch(e){}
+  const P=Array.from({length:antal},(_,i)=>{const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.5,s=(.35+Math.random()*.75)*Math.min(h*1.05,1000);
+    return {x:o.x,y:o.y,vx:Math.cos(a)*s*Math.max(.55,Math.min(1.5,w/h)),vy:Math.sin(a)*s,r:Math.random()*6.3,vr:(Math.random()-.5)*14,b:7+Math.random()*8,h:5+Math.random()*7,f:FARG[i%5],o:i%4===0}});
+  const T=1.35,t0=performance.now();let forr=t0;
+  const steg=n=>{const dt=Math.min(.05,Math.max(0,(n-forr)/1000)),l=(n-t0)/1000;forr=n;x.setTransform(q,0,0,q,0,0);x.clearRect(0,0,w,h);
+    if(l>=T||quiet){c.classList.remove('pa');try{if(c.hidePopover)c.hidePopover()}catch(e){}return}
+    x.globalAlpha=Math.min(1,(T-l)/.35);x.lineWidth=2;x.strokeStyle='#1d1222';const br=Math.exp(-dt*1.5);
+    for(const p of P){p.vx*=br;p.vy=p.vy*br+G*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;x.setTransform(q*Math.cos(p.r),q*Math.sin(p.r),-q*Math.sin(p.r),q*Math.cos(p.r),p.x*q,p.y*q);x.fillStyle=p.f;x.beginPath();if(p.o)x.arc(0,0,p.h*.6,0,7);else x.rect(-p.b/2,-p.h/2,p.b,p.h);x.fill();x.stroke()}
+    requestAnimationFrame(steg)};
+  requestAnimationFrame(steg)})}
 function oppnaNamn(){namnOppet=true;$('#dName').hidden=false;$('#dSom').hidden=true;dlg.classList.add('namn');$('#dSave').textContent='Spara';namn.focus();namn.select()}
 function endRound(best,v,enhet,txt){
   const r=round;
   r.phase='done';
-  lock(false);hud.hidden=true;countEl.hidden=true;countEl.classList.remove('small');
+  lock(false);hud.hidden=true;stage.classList.remove('spel');countEl.hidden=true;countEl.classList.remove('small');
   markEl.hidden=true;bandEl.hidden=true;meterEl.classList.remove('out');ghostEl.hidden=true;
-  minim.hidden=minM.hidden=minB.hidden=true;minim.classList.remove('out');
+  visa(malR,false);visa(bandR,false);stage.classList.remove('ute');
   streak++;lastEnd=performance.now();
   $('#dPaus').hidden=streak%5!==0;
   const forsta=!stat.lagen.length;
@@ -1101,15 +1201,15 @@ function endRound(best,v,enhet,txt){
   $('#dSom').hidden=!kanSpara||!!c0.fel;$('#dSomN').textContent=c0.namn||'';
   // Nytt rekord får en stämpel, konfetti och ett glatt huvud
   const fira=best&&(r.mode==='pricka'||r.v>0),ti=$('#dTitle');
-  ti.textContent=fira?'Nytt rekord!':'Rundan är slut!';ti.className=fira?'rek sla':'';
+  ti.textContent=fira?'Nytt rekord!':'Rundan är slut!';ti.className=fira?'rek sla':'';dlg.classList.toggle('fira',fira);
   gladT=fira?performance.now()+6000:0;r.fira=fira;
   $('#dLvl').textContent=txt;
   if(r.nya.length)fx.hat();else fx.end(best);
   const hat=r.nya.filter(x=>x.typ==='hatt').pop();
   $('#dNya').hidden=!r.nya.length;
-  $('#dNya').innerHTML=r.nya.length?'<b>Nytt i samlingen:</b>'+r.nya.map(x=>`<span class="ny">${bild(x)}${x.namn}</span>`).join(''):'';
+  $('#dNya').innerHTML=r.nya.length?'<b>Nytt i samlingen:</b>'+r.nya.map((x,i)=>`<span class="ny" style="--i:${i}">${bild(x)}${x.namn}</span>`).join(''):'';
   $('#dHat').textContent=(hat?`${hat.namn} sitter redan på.`:'')+(forsta&&r.mode==='rekord'?`${hat?' ':''}Nu finns två lägen till: Pricka och Lagom yr.`:'');
-  dMsg.textContent=r.why;dCopy.hidden=true;
+  dMsg.textContent=r.why;dCopy.hidden=true;$('#dVal').hidden=true;$('#dBild').setAttribute('aria-expanded','false');
   // På telefon rullas scenen upp till skärmens överkant, så att huvudet syns ovanför arket
   if(innerWidth<=900)scrollTo({top:Math.max(0,stage.getBoundingClientRect().top+scrollY-8),behavior:quiet?'auto':'smooth'});
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
@@ -1176,7 +1276,7 @@ $('#dClose').addEventListener('click',()=>dlg.close());
 $('#dByt').addEventListener('click',oppnaNamn);
 // Besked under rundans resultat rullas fram, så att de inte hamnar bakom knapparna i det låga arket på telefon
 if(window.MutationObserver)new MutationObserver(()=>{if(dMsg.textContent&&dlg.open&&!dlg.classList.contains('namn'))dMsg.scrollIntoView({block:'nearest'})}).observe(dMsg,{childList:true});
-dlg.addEventListener('close',()=>dlg.classList.remove('namn'));
+dlg.addEventListener('close',()=>{dlg.classList.remove('namn');if(!$('#dPaus').hidden&&!busy())stillT=16.9});
 
 const better=(l,a,b)=>l==='pricka'?a<b:a>b;
 const UNIT={rekord:v=>`${fmt(v)} varv`,pricka:v=>`${fmt(v)} ifrån`,lagom:v=>`${fmt(v)} s`};
@@ -1267,81 +1367,101 @@ $('#dShare').addEventListener('click',()=>{
   dela(...t,dMsg,dCopy);
 });
 // ---------- Resultatkort ----------
-// En kvadratisk bild med huvudet som det ser ut just nu och resultatet under. Den ritas i webbläsaren, skickas ingenstans och innehåller inget namn.
-const KORT={r:null,blob:null,lofte:null};
+// Två bilder av tivolit med huvudet som det ser ut just nu och resultatet: en stående (1080 x 1920) för storyn och en kvadrat för chatten.
+// De ritas i webbläsaren, skickas ingenstans och innehåller inget namn.
+const KORT={r:null,hog:null,kvadrat:null};
 const kanKort=!!(window.XMLSerializer&&window.HTMLCanvasElement&&HTMLCanvasElement.prototype.toBlob);
 $('#dBild').hidden=!kanKort;
-// Kopia av scenen som klarar sig utan sidans stilmall: det dolda tas bort, och färgvariablerna byts mot färger (alltid det ljusa temats bläck)
-function sceneSvg(px){
-  const kopia=ch.cloneNode(true),a=[...ch.querySelectorAll('*')],b=[...kopia.querySelectorAll('*')];
-  const prov=document.createElement('i');document.body.append(prov);
-  const farg=s=>s.replace(/var\((--[\w-]+)\)/g,(m,n)=>{if(n==='--ink')return '#1d1222';prov.style.color='';prov.style.color=`var(${n})`;return getComputedStyle(prov).color||'#1d1222'});
+// Kopia av scenens lager som klarar sig utan sidans stilmall: det dolda tas bort och färgerna skrivs in. Kortet får kvällsljus när scenen har det.
+function scenSvg(vb,b,h){
+  const prov=document.createElement('i'),tema=document.documentElement.dataset.theme,kv=stage.classList.contains('kvall')||(tema?tema==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
+  prov.style.colorScheme=kv?'dark':'light';document.body.append(prov);
+  const farg=s=>s.replace(/var\((--[\w-]+)\)/g,(m,n)=>{if(n==='--ink')return kv?'#fff1cc':'#1d1222';prov.style.color='';prov.style.color=`var(${n})`;return getComputedStyle(prov).color||'#1d1222'});
   const HALL=/^(defs|clippath|pattern|lineargradient|radialgradient|mask|symbol)$/i;
-  for(let i=b.length-1;i>=0;i--){
-    const o=a[i],k=b[i];
-    if(!HALL.test(o.tagName)&&!o.closest('defs')&&getComputedStyle(o).display==='none'){k.remove();continue}
-    for(const at of [...k.attributes])if(at.value.includes('var('))k.setAttribute(at.name,farg(at.value));
-  }
-  prov.remove();
-  kopia.removeAttribute('id');kopia.removeAttribute('style');
-  kopia.setAttribute('xmlns','http://www.w3.org/2000/svg');kopia.setAttribute('viewBox','0 0 600 600');kopia.setAttribute('width',px);kopia.setAttribute('height',px);
-  return new XMLSerializer().serializeToString(kopia);
+  const lager=e=>{
+    const kopia=e.cloneNode(true),a=[...e.querySelectorAll('*')],b=[...kopia.querySelectorAll('*')];
+    for(let i=b.length-1;i>=0;i--){const o=a[i],k=b[i];
+      if(!HALL.test(o.tagName)&&!o.closest('defs')&&(o.hasAttribute('hidden')||getComputedStyle(o).display==='none')){k.remove();continue}
+      if(o.parentNode.id==='lampor')k.setAttribute('fill',o.classList.contains('pa')?'#fff3a0':'#3c2468');
+      if(o.id==='bandR')k.setAttribute('stroke','#93d46c');
+      if(o.id==='zzz')k.setAttribute('opacity',o.style.opacity||0);
+      if(o.id==='vimpelT'){k.remove();continue}
+      const t=o.style.getPropertyValue('--t');if(t)k.setAttribute('style','--t:'+t);
+      for(const at of [...k.attributes])if(at.value.includes('var(')&&!at.value.includes('--t'))k.setAttribute(at.name,farg(at.value))}
+    return kopia.innerHTML};
+  // Hjulet är en vanlig ruta med stilmall på sidan och ritas därför om här
+  let hj='';for(let i=0;i<16;i++){const p=q=>{const w=(q*22.5-90)*Math.PI/180;return (181*Math.cos(w)).toFixed(1)+' '+(181*Math.sin(w)).toFixed(1)};hj+=`<path d="M0 0L${p(i)}A181 181 0 0 1 ${p(i+1)}Z" fill="${farg(i%2?'var(--h2)':'var(--h1)')}"/>`}
+  const ut=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${b}" height="${h}" preserveAspectRatio="xMidYMid slice">${lager($('#bg'))}<g transform="translate(300 300) rotate(${(bAng%360).toFixed(1)})">${hj}</g>${lager($('#ring'))}${lager(ch)}${lager($('#fram'))}</svg>`;
+  prov.remove();return ut.replace(/&nbsp;/g,' ');
 }
 const KORTTXT={
   rekord:v=>[fmt(v)+' varv','på 10 sekunder. Kan du slå det?'],
   pricka:v=>[fmt(v)+' ifrån','tre mål i Pricka. Kan du komma närmare?'],
   lagom:v=>[fmt(v)+' s','i bandet av 30 i Lagom yr. Kan du slå det?']
 };
-async function ritaKort(r){
+// Yrseltypen hämtas ur sakerna som gör en yr och säger något om farten, inte om hur bra det gick
+const TYPER=[[10,'Kalkylarket'],[18,'Den som reste sig för fort'],[26,'Den förälskade'],[34,'Kontorsstolen'],[44,'Piruetten'],[1e9,'Karusellen']];
+const yrseltyp=r=>r.mode==='rekord'&&r.v>0?TYPER.find(x=>r.v<x[0])[1]:'';
+async function ritaKort(r,form){
   try{
-    const S=1080,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
-    const img=new Image();
-    await new Promise((ok,nej)=>{img.onload=ok;img.onerror=nej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sceneSvg(840))});
+    const S=1080,H=form==='hog'?1920:1080,c=document.createElement('canvas');c.width=S;c.height=H;const x=c.getContext('2d');
+    const img=new Image(),vb=form==='hog'?[-60,-170,720,1280]:[-40,-50,680,680];
+    await new Promise((ok,nej)=>{img.onload=ok;img.onerror=nej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(scenSvg(vb.join(' '),S,H))});
     if(document.fonts&&document.fonts.load)await Promise.all([document.fonts.load('400 100px Shrikhand'),document.fonts.load('800 40px Nunito')]).catch(()=>{});
     const rr=(X,Y,W,H,R)=>{x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()};
+    const SH='Shrikhand,Georgia,serif',NU='Nunito,system-ui,sans-serif';
     const passa=(t,vikt,fam,stor,bredd)=>{let s=stor;do{x.font=`${vikt} ${s}px ${fam}`;s-=4}while(x.measureText(t).width>bredd&&s>30)};
-    // Botten: gult med solstrålar bakom huvudet
-    x.fillStyle='#ffd23f';x.fillRect(0,0,S,S);x.fillStyle='#ffe07a';
-    for(let k=0;k<12;k++){const a0=(k*30-7.5)*Math.PI/180,a1=(k*30+7.5)*Math.PI/180;x.beginPath();x.moveTo(540,400);x.lineTo(540+1300*Math.cos(a0),400+1300*Math.sin(a0));x.lineTo(540+1300*Math.cos(a1),400+1300*Math.sin(a1));x.fill()}
-    x.drawImage(img,120,-20,840,840);
-    // Resultatet på ett gräddvitt kort med hård skugga
-    x.fillStyle='#1d1222';rr(74,744,960,290,44);x.fill();
-    x.fillStyle='#fff2bd';rr(60,730,960,290,44);x.fill();x.lineWidth=8;x.strokeStyle='#1d1222';x.stroke();
-    const [stor,liten]=KORTTXT[r.mode](r.v);
-    x.fillStyle='#1d1222';x.textAlign='center';x.textBaseline='alphabetic';
-    passa(stor,400,'Shrikhand,Georgia,serif',156,860);x.fillText(stor,540,892);
-    passa(liten,800,'Nunito,system-ui,sans-serif',44,860);x.fillText(liten,540,968);
-    // Adressen uppe till vänster
-    x.fillStyle='#1d1222';rr(56,52,214,80,40);x.fill();
-    x.fillStyle='#fff1cc';x.font='400 48px Shrikhand,Georgia,serif';x.fillText('yr.nu',163,108);
-    // Stämpeln vid nytt rekord
-    if(r.fira){x.save();x.translate(836,112);x.rotate(6*Math.PI/180);x.fillStyle='#ff4f8b';rr(-196,-50,392,100,22);x.fill();x.lineWidth=7;x.strokeStyle='#1d1222';x.stroke();x.fillStyle='#1d1222';x.font='400 56px Shrikhand,Georgia,serif';x.fillText('Nytt rekord!',0,20);x.restore()}
+    x.drawImage(img,0,0,S,H);
+    x.textAlign='center';x.textBaseline='alphabetic';
+    // Talet på vimpeln skrivs här, eftersom en bild inte kommer åt sidans typsnitt
+    if(rec>0){const q=S/vb[2];x.fillStyle='#1d1222';x.font=`400 ${25*q}px ${SH}`;x.fillText(fmt(rec),(478-vb[0])*q,(74-vb[1])*q)}
+    const ruta=(X,Y,W,h,R,f)=>{x.fillStyle='#1d1222';rr(X+14,Y+14,W,h,R);x.fill();x.fillStyle=f;rr(X,Y,W,h,R);x.fill();x.lineWidth=8;x.strokeStyle='#1d1222';x.stroke()};
+    const [stor,liten]=KORTTXT[r.mode](r.v),typ=yrseltyp(r),andel=r.andel?`Yrare än ${r.andel} % idag`:'';
+    if(form==='hog'){
+      ruta(70,1190,940,typ||andel?440:350,52,'#fff2bd');
+      x.fillStyle='#1d1222';passa(stor,400,SH,212,850);x.fillText(stor,540,1385);
+      passa(liten,800,NU,50,850);x.fillText(liten,540,1470);
+      const rad3=[typ&&`Yrseltyp: ${typ}`,andel].filter(Boolean).join(' · ');
+      if(rad3){passa(rad3,800,NU,44,850);const w=x.measureText(rad3).width+64;x.fillStyle='#ddc8fb';rr(540-w/2,1516,w,80,40);x.fill();x.fillStyle='#1d1222';x.fillText(rad3,540,1571)}
+      x.fillStyle='#1d1222';rr(380,1690,320,104,52);x.fill();x.fillStyle='#fff1cc';x.font=`400 64px ${SH}`;x.fillText('yr.nu',540,1764);
+      if(r.fira){x.save();x.translate(540,1176);x.rotate(-4*Math.PI/180);x.fillStyle='#ff4f8b';rr(-250,-62,500,124,26);x.fill();x.lineWidth=8;x.stroke();x.fillStyle='#1d1222';x.font=`400 72px ${SH}`;x.fillText('Nytt rekord!',0,25);x.restore()}
+    }else{
+      ruta(60,752,946,270,44,'#fff2bd');
+      x.fillStyle='#1d1222';passa(stor,400,SH,150,850);x.fillText(stor,533,904);
+      passa(liten,800,NU,44,850);x.fillText(liten,533,974);
+      x.fillStyle='#1d1222';rr(44,44,214,80,40);x.fill();x.fillStyle='#fff1cc';x.font=`400 48px ${SH}`;x.fillText('yr.nu',151,100);
+      if(r.fira){x.save();x.translate(800,752);x.rotate(5*Math.PI/180);x.fillStyle='#ff4f8b';rr(-190,-46,380,92,20);x.fill();x.lineWidth=7;x.strokeStyle='#1d1222';x.stroke();x.fillStyle='#1d1222';x.font=`400 54px ${SH}`;x.fillText('Nytt rekord!',0,19);x.restore()}
+    }
     return await new Promise(ok=>c.toBlob(ok,'image/png'));
-  }catch(e){return null}
+  }catch(e){console.warn(e);return null}
 }
-// Kortet ritas i förväg en stund efter att arket har öppnats, så att delningsmenyn kan öppnas direkt vid trycket
+// Bilderna ritas i förväg en stund efter att arket har öppnats, så att delningsmenyn kan öppnas direkt vid trycket
 function forberedKort(r){
   if(!kanKort||!delText(r))return;
-  KORT.r=r;KORT.blob=null;
-  KORT.lofte=ritaKort(r).then(b=>{if(KORT.r===r)KORT.blob=b;return b});
+  const K={r,hog:null,kvadrat:null};KORT.nu=K;
+  K.lofte=(async()=>{for(const f of ['hog','kvadrat']){if(KORT.nu!==K)return;K[f]=await ritaKort(r,f);await new Promise(ok=>setTimeout(ok,60))}})();
 }
 function delText(r){
   if(r.mode==='rekord')return r.rev>0?utmaning(r.rev):null;
   if(r.mode==='lagom'&&!(r.v>0))return null;
   return [r.mode==='pricka'?`Yr i bollen 😵‍💫 Pricka: ${fmt(r.v)} ifrån målen sammanlagt\nKan du komma närmare?`:`Yr i bollen 😵‍💫 Lagom yr: ${fmt(r.v)} av 30 sekunder i bandet\nKan du slå det?`,`${BASE}#${r.mode}`];
 }
-// Dela bild: delningsmenyn med bilden och texten där det går, annars sparas bilden som en fil
-$('#dBild').addEventListener('click',async()=>{
-  const r=round;if(!r)return;
-  const t=delText(r);if(!t){dMsg.textContent=r.mode==='rekord'?'Snurra minst ett varv först.':'Håll yrseln i bandet en stund först.';return}
-  let blob=KORT.r===r?KORT.blob:null;
-  if(!blob){dMsg.textContent='Ritar bilden …';blob=await (KORT.r===r&&KORT.lofte?KORT.lofte:ritaKort(r))}
+// Dela bild: först väljer man stående eller kvadrat. Delningsmenyn öppnas med bilden och texten där det går, annars sparas bilden som en fil.
+$('#dBild').addEventListener('click',()=>{const r=round;if(!r)return;
+  if(!delText(r)){dMsg.textContent=r.mode==='rekord'?'Snurra minst ett varv först.':'Håll yrseln i bandet en stund först.';return}
+  const v=$('#dVal');v.hidden=!v.hidden;$('#dBild').setAttribute('aria-expanded',v.hidden?'false':'true');if(!v.hidden)v.scrollIntoView({block:'nearest'})});
+$('#dVal').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-form]'),r=round;if(!b||!r)return;
+  const form=b.dataset.form,t=delText(r),K=KORT.nu&&KORT.nu.r===r?KORT.nu:null;
+  let blob=K&&K[form];
+  if(!blob){dMsg.textContent='Ritar bilden …';blob=await ritaKort(r,form);if(K)K[form]=blob}
   if(!blob){dMsg.textContent='Det gick inte att rita bilden. Använd Utmana en kompis i stället.';return}
   dMsg.textContent='';
-  let fil=null;try{fil=new File([blob],'yr-i-bollen.png',{type:'image/png'})}catch(e){}
+  const namn2=form==='hog'?'yr-i-bollen-story.png':'yr-i-bollen.png';
+  let fil=null;try{fil=new File([blob],namn2,{type:'image/png'})}catch(e){}
   try{if(fil&&navigator.canShare&&navigator.canShare({files:[fil]})){await navigator.share({files:[fil],title:'Yr i bollen',text:t[0]+'\n'+t[1]});return}}catch(e){if(e.name==='AbortError')return}
-  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='yr-i-bollen.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
-  dMsg.textContent='Bilden är sparad som yr-i-bollen.png. Skicka den till en kompis!';
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=namn2;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
+  dMsg.textContent=`Bilden är sparad som ${namn2}. Skicka den till en kompis!`;
 });
 // Knappen på startsidan: en utmaning med spelarens bästa rekordrunda, eller bara sidan om det inte finns någon
 shareBtn.addEventListener('click',()=>{
@@ -1389,7 +1509,7 @@ function applyLook(){
   if(hats.troja&&!has(hats.troja))hats.troja=null;
   if(hats.pa){hatEl.setAttribute('href','#hat-'+hats.pa);hatEl.style.display='';curl.style.display='none'}
   else{hatEl.style.display='none';curl.style.display=''}
-  bodyEl.setAttribute('fill',`url(#tee${hats.troja?'-'+hats.troja:''})`);
+  bodyEl.setAttribute('fill',`url(#tee${hats.troja?'-'+hats.troja:''})`);$('.arm').setAttribute('stroke',bodyEl.getAttribute('fill'));
 }
 const refocus=sel=>{const b=document.querySelector(sel);if(b)b.focus()};
 function wear(id){hats.pa=id&&has(id)?id:null;saveHats();applyLook();renderCol()}
@@ -1653,17 +1773,19 @@ function stepOnce(share){
     if(quiet){ang=angPrev=0;vel=0}else vel=till*7;
     raw=vel/F.STEG}
   else if(drag)raw=share;
+  else if(mv.rata&&!cd&&!(rd&&rd.phase==='run')){const rest=((ang%360)+360)%360,till=rest>180?360-rest:-rest;
+    if(Math.abs(till)<1){ang=angPrev=0;vel=0;mv.rata=false;raw=0}else{vel=Math.max(-260,Math.min(260,till*5));raw=vel/F.STEG}}
   else{vel*=calm?DEC_CALM:DEC;raw=vel/F.STEG}
   const x=Math.max(-F.TAK,Math.min(F.TAK,Math.round(raw*10))),deg=x/10;
   angPrev=ang;ang+=deg;angU+=deg;
   if(ang>=360||ang<=-360){const w=ang-ang%360;ang-=w;angPrev-=w}
   // Hela varv åt varje håll: ett ljud, och det som samlingen räknar
-  spunM+=Math.max(0,deg);spunW+=Math.max(0,-deg);
+  if(!mv.rata){spunM+=Math.max(0,deg);spunW+=Math.max(0,-deg)}
   if(spunM>=360){spunM%=360;fx.turn();if(rort)onTurn(1)}
   if(spunW>=360){spunW%=360;fx.turn();if(rort)onTurn(-1)}
   if(rd&&rd.phase==='run'){runStep(rd,x);return}
   if(cd&&rd.mode!=='rekord'){d=0;sF=0;return}
-  sF=F.fart(sF,x);d=F.matare(d,sF,false,calm);
+  sF=F.fart(sF,mv.rata?0:x);d=F.matare(d,sF,false,calm);
   if(calm&&d<1)calm=0;
 }
 function runStep(rd,x){
@@ -1679,7 +1801,7 @@ function runStep(rd,x){
     else if(h&&h.typ==='mal')showTarget(h.mal);
     if(S.klar)finishPricka();
   }else{
-    if(S.i!==rd.inne){if(rd.inne!=null)fx.band(S.i);rd.inne=S.i;meterEl.classList.toggle('out',!S.i);minim.classList.toggle('out',!S.i)}
+    if(S.i!==rd.inne){if(rd.inne!=null)fx.band(S.i);rd.inne=S.i;meterEl.classList.toggle('out',!S.i);stage.classList.toggle('ute',!S.i)}
     if(S.d>=99.5)unlock('krans',rd.nya);
     if(S.klar)finishLagom();
   }
@@ -1690,10 +1812,10 @@ function frame(now){
   if(drag&&now-drag.time>60)vel*=Math.exp(-dt*8);
   const rc=round;
   if(rc&&rc.phase==='cd'){
-    if(now-rc.t0>=3000){rc.phase='run';rc.sec=10;rc.u0=angU;if(!rc.sim)prepare(rc);countEl.textContent='Kör!';fx.go();
+    if(now-rc.t0>=3000){rc.phase='run';rc.sec=10;rc.u0=angU;if(!rc.sim)prepare(rc);countEl.textContent='Kör!';fx.go();sla(countEl);
       if(rc.mode==='pricka'){goBtn.disabled=false;goBtn.textContent='Stopp!'}
       setTimeout(()=>{if(round===rc&&rc.phase==='run'&&rc.sim.fas!=='paus')countEl.hidden=true},700)}
-    else{const c=String(3-Math.floor((now-rc.t0)/1000));if(countEl.textContent!==c){countEl.textContent=c;fx.count()}}}
+    else{const c=String(3-Math.floor((now-rc.t0)/1000));if(countEl.textContent!==c){countEl.textContent=c;fx.count();sla(countEl)}}}
   // Fasta steg. En långsam eller dold flik tar högst sex steg åt gången, så spelet väntar i stället för att hoppa.
   acc+=dt*F.STEG;let n=Math.floor(acc);acc-=n;if(n>6){n=6;acc=0}
   if(n){const share=pendS/n;pendS=0;for(let i=0;i<n;i++)stepOnce(share)}
@@ -1709,54 +1831,113 @@ function frame(now){
     }else if(rd.mode==='pricka'){if(S.fas==='mal')hudT.textContent=fmt(Math.max(0,(F.MAL_STEG-S.t)/F.STEG))+' s'}
     else{showBand(S.c);hudT.textContent=fmt(Math.max(0,(F.LANGD.lagom-S.n)/F.STEG))+' s';hudV.textContent=`I bandet ${fmt(S.inne/F.STEG)} s`}
   }
-  const rps=sF/60;
+  hudT.style.setProperty('--kvar',rd&&rd.phase==='run'?(rd.mode==='pricka'?1-Math.min(1,rd.sim.t/F.MAL_STEG):1-rd.sim.n/F.LANGD[rd.mode]).toFixed(3):1);
+  const rps=sF/60,spelar=busy(),fartN=Math.abs(vel);
   const soft=rd&&rd.phase!=='done'&&rd.mode!=='rekord';
-  const k=d/100,still=quiet;
-  if(rort&&!drag&&!busy()&&Math.abs(vel)<1&&d<.5&&!document.hidden){stillT+=dt;if(stillT>=20)unlock('still')}else stillT=0;
-  if(rort&&d>=40&&!hats.har.includes('mossa'))unlock('mossa',busy()?round.nya:null);
-  if(rort&&d>=80&&!hats.har.includes('propeller'))unlock('propeller',busy()?round.nya:null);
-  if(hats.pa==='propeller')blades.setAttribute('transform',still?'':`translate(300 0) scale(${Math.cos(t*14).toFixed(2)} 1) translate(-300 0)`);
-  // Background always turns the same way and never faster than 30 deg/s: 14 stripe pairs then pass a point
-  // at most 1.2 times a second, well under WCAG's 3, and a pattern that never reverses is the safer kind
-  if(!still&&rort)bAng+=Math.min(30,6+Math.abs(vel)*.08)*dt;
+  // M är grinden: 0 i lugnt läge, och då står allt still och byter bara läge
+  const k=d/100,M=quiet?0:1;
+  const stilla=!drag&&!spelar&&fartN<1&&d<.5&&!mv.rata&&!document.hidden;
+  if(rort&&stilla&&!dlg.open){stillT+=Math.min(.6,(now-tidigare)/1000);if(stillT>=20)unlock('still')}else if(!dlg.open||!stilla)stillT=0;
+  tidigare=now;
+  if(rort&&d>=40&&!hats.har.includes('mossa'))unlock('mossa',spelar?round.nya:null);
+  if(rort&&d>=80&&!hats.har.includes('propeller'))unlock('propeller',spelar?round.nya:null);
+  fx.frame(Math.min(1,fartN/MAXV),k);
+  // Har huvudet stått snett en stund rätar det upp sig. Bara utanför rundorna, och aldrig i lugnt läge.
+  if(!drag&&!spelar&&!dlg.open&&M&&fartN<25&&!mv.rata&&demo.t<0){mv.stopp+=dt;if(mv.stopp>1.1&&Math.abs(((ang+180)%360+360)%360-180)>1)mv.rata=true}else if(!mv.rata)mv.stopp=0;
+  // Visningen: handen drar runt huvudet
+  if(!rort&&M&&!handO.closest('[hidden]')&&!document.hidden){
+    if(demo.t<0&&demo.n<3&&now>demo.nasta&&fartN<40&&iBild){demo.t=0;demo.a=0;calm=0;mv.rata=false;ang=angPrev=0}
+    if(demo.t>=0){demo.t+=dt;const x=Math.min(1,demo.t/2.6),w=520*Math.sin(Math.PI*Math.min(1,x*1.15))**.7||0;vel=x<1?w:0;demo.a+=vel*dt;
+      if(x>=1){demo.t=-1;demo.n++;demo.nasta=now+7000;calm=1;vel=0}}
+    const ha=`rotate(${(demo.a%360).toFixed(1)}deg)`;handO.style.transform=ha;handS.style.transform=`rotate(${(-demo.a%360).toFixed(1)}deg)`;
+  }
+  if(iBild||spelar||dlg.open)rita(now,dt,M,k,rps,soft,fartN,rd);
+  // Bildfrekvensen mäts medan huvudet snurrar. Hinner telefonen inte med tas effekter bort stegvis.
+  if(fartN>300&&dt>0){tempo+=(dt*1000-tempo)*.03;lag=tempo>40?2:tempo>23?1:0}
+  // När allt står still räcker fyra bilder i sekunden. Ett tryck, en rörelse eller en tangent väcker slingan direkt.
+  const lugnt=stilla&&d<.05&&popT<0&&(bt>2||!M)&&gladT<now&&demo.t<0&&mv.blinkT<0&&mv.forv<now&&mv.vak<now&&Math.abs(blick.x-blick.tx)+Math.abs(blick.y-blick.ty)<.02&&Math.abs(fjK.v)+Math.abs(fjH.v)<.5;
+  if(lugnt||(!iBild&&!spelar&&!dlg.open&&fartN<1&&d<.05))vilaT=setTimeout(()=>{vilaT=0;requestAnimationFrame(frame)},M&&stillT<20?120:250);
+  else requestAnimationFrame(frame);
+}
+function rita(now,dt,M,k,rps,soft,fartN,rd){
+  // ---- Tivolit: hjulet vrids bara när huvudet snurrar, alltid åt samma håll och aldrig fortare än 30 grader i sekunden ----
+  if(M&&rort&&fartN>1)bAng+=Math.min(30,fartN*.08)*dt;
+  const hr=`rotate(${bAng.toFixed(2)}deg)`;if(hjul._r!==hr){hjul._r=hr;hjul.style.transform=hr}
+  sa(bage,'stroke-dasharray',`${d.toFixed(1)} 200`);
+  const alla=rd&&rd.fira&&dlg.open,tanda=alla?21:Math.floor(d/5+.02)+(d>.5?1:0);
+  if(tanda!==lampN){lampor.forEach((l,i)=>l.classList.toggle('pa',i<tanda));lampN=tanda}
+  // Kväll från 60 %. Tillbaka till dag först under 45 %, och aldrig två byten inom två sekunder.
+  const kv=alla||d>=(stage.classList.contains('kvall')?45:60);
+  if(kv!==stage.classList.contains('kvall')&&now-mv.kvall>2000){mv.kvall=now;stage.classList.toggle('kvall',kv)}
+  if(d>=99.5&&!mv.klocka){mv.klocka=true;if(rort)fx.klocka();rorelse(()=>klocka.animate&&klocka.animate([0,16,-13,9,-6,3,0].map(g=>({transform:`rotate(${g}deg)`})),{duration:900}))}
+  else if(d<85)mv.klocka=false;
+  if(hats.pa==='propeller')sa(blades,'transform',M?`translate(300 0) scale(${Math.cos(t*14).toFixed(2)} 1) translate(-300 0)`:'');
 
-  // The head flattens a little at speed and bounces when let go; never in calm mode
+  // ---- Kroppen: huvudet plattas lite i fart och studsar när man släpper ----
   bt+=dt;
-  const sq=still?0:Math.min(1,Math.abs(vel)/MAXV)*.07,bo=still||bt>2?0:bounce*Math.exp(-bt*5)*Math.sin(bt*22);
-  hb.setAttribute('transform',sq||bo?`translate(300 432) scale(${(1+sq+bo).toFixed(3)} ${(1-sq*.8-bo).toFixed(3)}) translate(-300 -432)`:'');
+  const sq=M*Math.min(1,fartN/MAXV)*.07,bo=!M||bt>2?0:bounce*Math.exp(-bt*5)*Math.sin(bt*22);
+  sa(hb,'transform',Math.abs(sq)>.0005||Math.abs(bo)>.0005?`translate(300 432) scale(${(1+sq+bo).toFixed(3)} ${(1-sq*.8-bo).toFixed(3)}) translate(-300 -432)`:'');
   if(popT>=0){popT+=dt;const p=Math.min(1,popT/.8),e=1-Math.pow(1-p,3);
-    popEls.forEach((s,i)=>{const a=popA+i*Math.PI/4,r=150+140*e;s.setAttribute('transform',`translate(${(300+r*Math.cos(a)).toFixed(1)} ${(300+r*Math.sin(a)).toFixed(1)}) scale(${(.7-.3*p).toFixed(2)}) rotate(${(p*200).toFixed(0)})`);s.setAttribute('opacity',(1-p*p).toFixed(2))});
-    if(p>=1){popT=-1;popEls.forEach(s=>s.setAttribute('opacity','0'))}}
-  fx.frame(Math.min(1,Math.abs(vel)/MAXV),k);
+    popEls.forEach((s,i)=>{const a=popA+i*Math.PI/4,r=150+140*e;sa(s,'transform',`translate(${(300+r*Math.cos(a)).toFixed(1)} ${(300+r*Math.sin(a)).toFixed(1)}) scale(${(.7-.3*p).toFixed(2)}) rotate(${(p*200).toFixed(0)})`);sa(s,'opacity',(1-p*p).toFixed(2))});
+    if(p>=1){popT=-1;popEls.forEach(s=>sa(s,'opacity','0'))}}
+  sa(sway,'transform',M&&k>.001?`rotate(${(Math.sin(t*1.7)*k*7).toFixed(2)} 300 600)`:'');
+  // Strax före Kör! tar huvudet ett kort tag åt motsatt håll. Det är bara en bild: rundan räknar inte med det.
+  const cdK=rd&&rd.phase==='cd'?Math.max(0,(now-rd.t0-2450)/550):0;
+  mv.tag=M?(cdK>0?-15*Math.sin(Math.min(1,cdK)*Math.PI/2):(mv.tag||0)*Math.exp(-dt*14)):0;if(Math.abs(mv.tag)<.05)mv.tag=0;
+  const vinkel=angPrev+(ang-angPrev)*acc+mv.tag;
+  sa(head,'transform',`rotate(${vinkel.toFixed(2)} 300 300)`);
+  sa(fartEl,'opacity',Math.max(0,Math.min(1,(rps-1)/1.6)).toFixed(2));
+  // Hatt och hår släpar efter snurret och svänger tillbaka
+  if(M){const f2=Math.min(dt,.034);fjader(fjH,Math.max(-8,Math.min(8,-vel*.006)),260,11,f2);fjader(fjK,Math.max(-30,Math.min(30,-vel*.022)),170,7,f2)}else fjH.x=fjK.x=fjH.v=fjK.v=0;
 
-  head.setAttribute('transform',`rotate(${(angPrev+(ang-angPrev)*acc).toFixed(2)} 300 300)`);
-  burst.setAttribute('transform',`rotate(${bAng.toFixed(2)})`);
-  sway.setAttribute('transform',still?'':`rotate(${(Math.sin(t*1.7)*k*7).toFixed(2)} 300 600)`);
+  // ---- Ansiktet ----
+  const glad=gladT>now,cd=rd&&rd.phase==='cd';
+  // Ett öga i taget reder ut sig när yrseln sjunker, och innan någon rört huvudet ser det lite vimmelkantigt ut
+  mv.yrV=d>=45;mv.yrH=d>=45||(mv.yrH&&d>=26);
+  const yr0=!rort&&!cd&&demo.n===0&&handO.closest('[hidden]')===null,yr=[mv.yrV&&!glad,(mv.yrH||yr0)&&!glad];
+  const vakna=mv.vak>now,oj=mv.forv>now&&d<45,somnar=stillT>=17&&stillT<19.4&&rort,sover=stillT>=19.4&&rort;mv.sover=sover;
+  if(M&&!sover&&!somnar&&!yr[0]&&!glad){if(mv.blinkT<0&&now>mv.blink)mv.blinkT=0}
+  let bl=0;if(mv.blinkT>=0){mv.blinkT+=dt/.17;bl=Math.max(0,1-Math.abs(mv.blinkT*2-1));if(mv.blinkT>=1){mv.blinkT=-1;bl=0;mv.blink=now+(Math.random()<.18?180:2200+Math.random()*3800)}}
+  const lid=sover?1:somnar?.9:vakna?.5:cd?.36:0;
+  for(const i of [0,1]){visa(glada[i],glad);visa(sps[i],yr[i]);visa(pupils[i],!yr[i]&&!glad);setLid(i,glad||yr[i]?0:Math.max(lid,bl))}
+  if(yr[0]||yr[1]){const r=M*(t*360)%360;sa(sps[0],'transform',`rotate(${r.toFixed(0)} 245 278)`);sa(sps[1],'transform',`rotate(${(-r).toFixed(0)} 355 278)`)}
+  // Blicken: handen, pekaren, startknappen eller lite varstans. Räknas i skärmens riktning och vrids sedan in i huvudet.
+  if(!rort&&!handO.closest('[hidden]')){const a=demo.a*Math.PI/180;blick.tx=Math.cos(a)*.9;blick.ty=Math.sin(a)*.9}
+  else if(dlg.open){blick.tx=innerWidth>900?.8:0;blick.ty=innerWidth>900?.1:.35}
+  else if(now-mv.pek<2600&&matchMedia('(hover:hover)').matches){const s=stage.getBoundingClientRect(),x=mv.px-s.left-s.width/2,y=mv.py-s.top-s.height/2,l=Math.hypot(x,y)||1,m=Math.min(1,l/130);blick.tx=x/l*m;blick.ty=y/l*m;mv.glo=now+800}
+  else if(now>mv.glo){mv.glo=now+1400+Math.random()*2600;const z=Math.random();[blick.tx,blick.ty]=z<.4?[0,0]:z<.75?mot(goSyns?goBtn:go2):[Math.random()*1.4-.7,Math.random()*.8-.4]}
+  if(stillT>14&&stillT<17){blick.tx=-.9;blick.ty=.1}
+  if(M){const m=Math.min(1,dt*9);blick.x+=(blick.tx-blick.x)*m;blick.y+=(blick.ty-blick.y)*m}else{blick.x=blick.tx;blick.y=blick.ty}
+  const lagg=Math.max(0,1-fartN/220),v=-vinkel*Math.PI/180,cv=Math.cos(v),sv=Math.sin(v),bx=(blick.x*cv-blick.y*sv)*lagg,by=(blick.x*sv+blick.y*cv)*lagg;
+  const look=Math.max(-1,Math.min(1,vel/300))*9*(1-lagg),wob=d>18?M*Math.sin(t*9)*k*16:0,wy=d>18?M*Math.cos(t*7)*k*10:0,liten=oj?.62:1;
+  pupils.forEach((p,i)=>{const s=i?-1:1,cx=i?355:245;sa(p,'transform',`translate(${(look+bx*12+s*wob+cx*(1-liten)).toFixed(1)} ${(by*11+s*wy+280*(1-liten)).toFixed(1)})${liten<1?` scale(${liten})`:''}`)});
+  // Lutningen: ansiktet vänder sig lite mot det huvudet tittar på. Med ?boll i adressen vinglar det också under snurret (försök).
+  let lx=M*bx*.2,ly=M*by*.17;
+  if(BOLL&&M){const g=k*.24,w=t*3.8+v;lx+=g*Math.cos(w);ly+=g*Math.sin(w)}
+  vrid(lx,ly);
+  sa(hatEl,'transform',`translate(${(lx*55).toFixed(1)} ${(ly*35).toFixed(1)}) rotate(${fjH.x.toFixed(1)} 300 205)`);sa(curl,'transform',`translate(${(lx*30).toFixed(1)} ${(ly*18).toFixed(1)}) rotate(${fjK.x.toFixed(1)} 300 168)`);
+  const mk=glad?'grin':sover?'sov':somnar?'gasp':vakna||oj?'oj':cd?'kis':d<20?(yr[1]?'wave':'smile'):d<62?'wave':'open';
+  if(mk!==mouthKey){mouth.setAttribute('d',MOUTH[mk]);mouth.setAttribute('fill',/open|grin|oj|gasp/.test(mk)?'#1d1222':'none');mouthKey=mk}
+  visa(tongue,d>=80&&!glad);
+  const zo=sover?'1':'0';if(zzz.style.opacity!==zo)zzz.style.opacity=zo;
 
-  const glad=gladT>now,dizzy=d>=45&&!glad;
-  eyesG.style.display=glad?'':'none';eyesN.style.display=dizzy||glad?'none':'';eyesS.style.display=dizzy?'':'none';
-  if(dizzy){const r=still?0:(t*360)%360;sps[0].setAttribute('transform',`rotate(${r} 245 278)`);sps[1].setAttribute('transform',`rotate(${-r} 355 278)`)}
-  else{const look=Math.max(-1,Math.min(1,vel/300))*9,wob=d>18&&!still?Math.sin(t*9)*k*16:0;
-    pupils[0].setAttribute('transform',`translate(${(look+wob).toFixed(1)} ${(still?0:Math.cos(t*7)*k*10).toFixed(1)})`);
-    pupils[1].setAttribute('transform',`translate(${(look-wob).toFixed(1)} ${(still?0:-Math.cos(t*7)*k*10).toFixed(1)})`)}
-  const mk=glad?'grin':d<20?'smile':d<62?'wave':'open';
-  if(mk!==mouthKey){mouth.setAttribute('d',MOUTH[mk]);mouth.setAttribute('fill',mk==='open'||mk==='grin'?'#1d1222':'none');mouthKey=mk}
-  tongue.style.display=d>=80&&!glad?'':'none';
+  const so=Math.max(0,Math.min(1,(d-55)/15)),fest=alla&&!M;
+  starEls.forEach((s,i)=>{const a=M*t*2.4+i*Math.PI*2/5,depth=(Math.sin(a)+1)/2,sc=.6+depth*.55;
+    if(so>0||fest)sa(s,'transform',`translate(${(300+175*Math.cos(a)).toFixed(1)} ${(128+34*Math.sin(a)).toFixed(1)}) scale(${sc.toFixed(2)}) rotate(${(M*t*200+i*40)%360|0})`);
+    sa(s,'opacity',(fest?1:so*(.55+depth*.45)).toFixed(2))});
 
-  const so=Math.max(0,Math.min(1,(d-55)/15));
-  starEls.forEach((s,i)=>{const a=(still?0:t*2.4)+i*Math.PI*2/5,depth=(Math.sin(a)+1)/2,sc=.6+depth*.55;
-    s.setAttribute('transform',`translate(${(300+175*Math.cos(a)).toFixed(1)} ${(128+34*Math.sin(a)).toFixed(1)}) scale(${sc.toFixed(2)}) rotate(${((still?0:t*200)+i*40)%360})`);
-    s.setAttribute('opacity',(so*(.55+depth*.45)).toFixed(2))});
+  letters.forEach((l,i)=>{const x=M&&k>.02&&lag<1?`translateY(${(Math.sin(t*3+i*.9)*k*12).toFixed(1)}px) rotate(${(Math.sin(t*2.3+i*1.7)*k*14).toFixed(1)}deg)`:'';if(l._t!==x){l._t=x;l.style.transform=x}});
 
-  letters.forEach((l,i)=>{l.style.transform=!still&&k>.02?`translateY(${(Math.sin(t*3+i*.9)*k*12).toFixed(1)}px) rotate(${(Math.sin(t*2.3+i*1.7)*k*14).toFixed(1)}deg)`:''});
-
-  const p=(soft&&rd.mode==='pricka'?fmt(d):Math.round(d))+' %';if(pctEl.textContent!==p)pctEl.textContent=p;
-  fillEl.style.width=minF.style.width=d.toFixed(1)+'%';
+  const p=(soft&&rd.mode==='pricka'?fmt(d):Math.round(d))+' %';if(pctEl.textContent!==p)pctEl.textContent=skyltP.textContent=p;
+  const bw=d.toFixed(1)+'%';if(fillEl._w!==bw){fillEl._w=bw;fillEl.style.width=bw}
   const r=fmt(rps);if(rpsEl.textContent!==r)rpsEl.textContent=r;
   let li=0;LEVELS.forEach((l,i)=>{if(d>=l.min)li=i});
-  if(li!==lvlIdx){if(li>lvlIdx&&lvlIdx>=0){fx.level(li);if(!still){pop();bounce=.06;bt=0}}lvlIdx=li;lvlEl.textContent=LEVELS[li].name;lvldEl.textContent=LEVELS[li].d;lis.forEach((x,i)=>x.classList.toggle('on',i===li))}
-  requestAnimationFrame(frame);
+  if(li!==lvlIdx){if(li>lvlIdx&&lvlIdx>=0){fx.level(li);rorelse(()=>{pop();bounce=.06;bt=0})}lvlIdx=li;lvlEl.textContent=skyltL.textContent=LEVELS[li].name;lvldEl.textContent=LEVELS[li].d;lis.forEach((x,i)=>x.classList.toggle('on',i===li))}
 }
+let tidigare=performance.now(),vilaT=0,lampN=-1,tempo=16.7,lag=0,iBild=true;
+const vackSlingan=()=>{if(vilaT){clearTimeout(vilaT);vilaT=0;requestAnimationFrame(frame)}};
+['pointerdown','pointermove','keydown','click','focusin','change','visibilitychange'].forEach(e=>addEventListener(e,vackSlingan,{capture:true,passive:true}));
+if(window.IntersectionObserver)new IntersectionObserver(l=>{iBild=l[l.length-1].isIntersecting;if(iBild)vackSlingan()}).observe(stage);
 requestAnimationFrame(frame);
 showMode();
 
