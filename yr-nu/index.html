@@ -112,7 +112,7 @@ nav a:not(.logo):hover{border-color:var(--hot)}
 #zzz{transition:opacity .4s}
 #ch{overflow:visible}
 /* Tivolibokstäver: ljus fyllning, bläckkant och en hård skugga nedåt höger. Bara rubriken får dem. */
-h1{font-size:clamp(3.25rem,5.6vw,4.75rem);display:inline-block;letter-spacing:.035em;color:light-dark(#ff4f8b,#ffd23f);--kant:#1d1222;text-shadow:0.042em 0.000em var(--kant),0.036em 0.021em var(--kant),0.021em 0.036em var(--kant),0.000em 0.042em var(--kant),-0.021em 0.036em var(--kant),-0.036em 0.021em var(--kant),-0.042em 0.000em var(--kant),-0.036em -0.021em var(--kant),-0.021em -0.036em var(--kant),-0.000em -0.042em var(--kant),0.021em -0.036em var(--kant),0.036em -0.021em var(--kant),0.062em 0.062em var(--kant),0.082em 0.082em var(--kant),0.102em 0.102em var(--kant),0.122em 0.122em var(--kant)}
+h1{font-size:clamp(3.25rem,5.6vw,4.75rem);display:inline-block;letter-spacing:.035em;color:light-dark(#ff4f8b,#ffd23f);--kant:#1d1222;text-shadow:.042em 0 var(--kant),-.042em 0 var(--kant),0 .042em var(--kant),0 -.042em var(--kant),-.03em -.03em var(--kant),.03em -.03em var(--kant),-.03em .03em var(--kant),.055em .055em var(--kant),.085em .085em var(--kant),.115em .115em var(--kant)}
 h1 .w{display:inline-block;white-space:nowrap}
 h1 .l{display:inline-block}
 .lead{font-size:var(--f3);max-width:34em;margin:14px 0 0}
@@ -151,6 +151,8 @@ button:active{transform:translateY(1px)}
 /* Tivolit: scenens lager ligger på varandra med samma mått (viewBox sätts i skriptet). Allt utom hjulet, lamporna och huvudet står still.
    Lamporna runt huvudet är yrselmätaren: bågen fylls från vänster till höger och klockan sitter vid 100 %. */
 #stage svg{overflow:visible}
+/* Lagren som står still får egna ytor, så att de inte målas om när huvudet snurrar */
+#bg,#ring,#fram{will-change:transform}
 #hjul{position:absolute;left:50%;top:calc(50% + var(--cy,0px));width:var(--hj,290px);height:var(--hj,290px);margin:calc(var(--hj,290px)/-2) 0 0 calc(var(--hj,290px)/-2);border-radius:50%;background:repeating-conic-gradient(var(--h1) 0 22.5deg,var(--h2) 22.5deg 45deg);will-change:transform;pointer-events:none}
 #stage.pricka #hjul{background:radial-gradient(var(--h2) 0 76%,transparent 76%),var(--h1)}
 #lampor circle{fill:#3c2468;transition:fill .15s}
@@ -1018,6 +1020,7 @@ recEl.textContent=fmt(rec);
 // Huvudet blinkar, tittar mot pekaren eller startknappen, och somnar om ingen rör det på tjugo sekunder. Det avbryter aldrig
 // och ser aldrig ledset ut. mv = minspelets tider, blick = vart det tittar (-1 till 1), fj = fjädrarna i hatt och hår.
 const mv={forv:0,vak:0,blink:2500,blinkT:-1,sover:false,rata:false,stopp:0,glo:0,pek:-1e9,px:0,py:0,yrV:false,yrH:false,klocka:false,kvall:0};
+const HOVER=matchMedia('(hover:hover)');
 const blick={x:0,y:0,tx:0,ty:0},luta={x:0,y:0},fjH={x:0,v:0},fjK={x:0,v:0};
 // Visningen för den som inte har rört huvudet: handen drar runt det i 2,6 sekunder, högst tre gånger
 const demo={t:-1,n:0,nasta:3200,a:0};
@@ -1957,7 +1960,8 @@ function frame(now){
     }else if(rd.mode==='pricka'){if(S.fas==='mal')hudT.textContent=fmt(Math.max(0,(F.MAL_STEG-S.t)/F.STEG))+' s'}
     else{showBand(S.c);hudT.textContent=fmt(Math.max(0,(F.LANGD.lagom-S.n)/F.STEG))+' s';hudV.textContent=`I bandet ${fmt(S.inne/F.STEG)} s`}
   }
-  hudT.style.setProperty('--kvar',rd&&rd.phase==='run'?(rd.mode==='pricka'?1-Math.min(1,rd.sim.t/F.MAL_STEG):1-rd.sim.n/F.LANGD[rd.mode]).toFixed(3):1);
+  const kv=rd&&rd.phase==='run'?(rd.mode==='pricka'?1-Math.min(1,rd.sim.t/F.MAL_STEG):1-rd.sim.n/F.LANGD[rd.mode]).toFixed(2):'1';
+  if(hudT._k!==kv){hudT._k=kv;hudT.style.setProperty('--kvar',kv)}
   const rps=sF/60,spelar=busy(),fartN=Math.abs(vel);
   const soft=rd&&rd.phase!=='done'&&rd.mode!=='rekord';
   // M är grinden: 0 i lugnt läge, och då står allt still och byter bara läge
@@ -2030,7 +2034,7 @@ function rita(now,dt,M,k,rps,soft,fartN,rd){
   // Blicken: handen, pekaren, startknappen eller lite varstans. Räknas i skärmens riktning och vrids sedan in i huvudet.
   if(!rort&&!handO.closest('[hidden]')){const a=demo.a*Math.PI/180;blick.tx=Math.cos(a)*.9;blick.ty=Math.sin(a)*.9}
   else if(dlg.open){blick.tx=innerWidth>900?.8:0;blick.ty=innerWidth>900?.1:.35}
-  else if(now-mv.pek<2600&&matchMedia('(hover:hover)').matches){const s=stage.getBoundingClientRect(),x=mv.px-s.left-s.width/2,y=mv.py-s.top-s.height/2,l=Math.hypot(x,y)||1,m=Math.min(1,l/130);blick.tx=x/l*m;blick.ty=y/l*m;mv.glo=now+800}
+  else if(now-mv.pek<2600&&HOVER.matches){const s=stage.getBoundingClientRect(),x=mv.px-s.left-s.width/2,y=mv.py-s.top-s.height/2,l=Math.hypot(x,y)||1,m=Math.min(1,l/130);blick.tx=x/l*m;blick.ty=y/l*m;mv.glo=now+800}
   else if(now>mv.glo){mv.glo=now+1400+Math.random()*2600;const z=Math.random();[blick.tx,blick.ty]=z<.4?[0,0]:z<.75?mot(goSyns?goBtn:go2):[Math.random()*1.4-.7,Math.random()*.8-.4]}
   if(stillT>14&&stillT<17){blick.tx=-.9;blick.ty=.1}
   if(M){const m=Math.min(1,dt*9);blick.x+=(blick.tx-blick.x)*m;blick.y+=(blick.ty-blick.y)*m}else{blick.x=blick.tx;blick.y=blick.ty}
@@ -2052,7 +2056,7 @@ function rita(now,dt,M,k,rps,soft,fartN,rd){
     if(so>0||fest)sa(s,'transform',`translate(${(300+175*Math.cos(a)).toFixed(1)} ${(128+34*Math.sin(a)).toFixed(1)}) scale(${sc.toFixed(2)}) rotate(${(M*t*200+i*40)%360|0})`);
     sa(s,'opacity',(fest?1:so*(.55+depth*.45)).toFixed(2))});
 
-  letters.forEach((l,i)=>{const x=M&&k>.02&&lag<1?`translateY(${(Math.sin(t*3+i*.9)*k*12).toFixed(1)}px) rotate(${(Math.sin(t*2.3+i*1.7)*k*14).toFixed(1)}deg)`:'';if(l._t!==x){l._t=x;l.style.transform=x}});
+  letters.forEach((l,i)=>{const x=M&&k>.02&&lag<1?`translateY(${(Math.sin(t*3+i*.9)*k*12).toFixed(1)}px) rotate(${(Math.sin(t*2.3+i*1.7)*k*14).toFixed(1)}deg)`:'';if(l._t!==x){if(!l._t||!x)l.style.willChange=x?'transform':'';l._t=x;l.style.transform=x}});
 
   const p=(soft&&rd.mode==='pricka'?fmt(d):Math.round(d))+' %';if(pctEl.textContent!==p)pctEl.textContent=skyltP.textContent=p;
   const bw=d.toFixed(1)+'%';if(fillEl._w!==bw){fillEl._w=bw;fillEl.style.width=bw}
