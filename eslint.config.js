@@ -18,4 +18,9 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    // Serverkod, skript och tester körs i Node.
+    files: ['api/**/*.js', 'lib/**/*.js', 'scripts/**/*.{js,mjs}', 'test/**/*.js'],
+    languageOptions: { globals: globals.node },
+  },
 ])

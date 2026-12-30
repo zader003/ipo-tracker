@@ -26,3 +26,7 @@ dist-ssr
 
 # Investeringsteamet: personliga uppgifter (profil, innehav, beslutslogg) får aldrig committas – repot är publikt
 investeringsteam/privat/
+
+# Lokala researchanteckningar och rapporter – ska inte ligga i det publika repot
+research_notes/
+reports/
