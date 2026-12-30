@@ -6,8 +6,10 @@
 <title>Yr i bollen – snurra huvudet och slå rekordet</title>
 <meta name="description" content="yr.nu – ta tag i huvudet och snurra tills du blir yr i bollen.">
 <link rel="canonical" href="https://yr.nu/">
+<meta name="robots" content="max-image-preview:large">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Yr i bollen","alternateName":"yr.nu","url":"https://yr.nu/"}</script>
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="yr.nu">
+<meta property="og:site_name" content="Yr i bollen">
 <meta property="og:locale" content="sv_SE">
 <meta property="og:url" content="https://yr.nu/">
 <meta property="og:title" content="Yr i bollen">
@@ -293,6 +295,8 @@ dialog h2.sla{animation:sla .34s cubic-bezier(.2,1.5,.4,1) both}
 #konf{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 #konf i{position:absolute;border:2px solid #1d1222;border-radius:2px}
 @media(max-width:900px){dialog{margin:auto auto 0;width:min(600px,100vw);max-width:none;border-width:3px 3px 0;border-radius:26px 26px 0 0;padding:16px 18px max(16px,env(safe-area-inset-bottom,0px))}dialog h2{font-size:var(--f5)}dialog.namn{margin:8px auto auto;border-width:3px;border-radius:26px;width:calc(100vw - 22px);box-shadow:5px 5px 0 var(--skugga)}.dbtns button{font-size:var(--f3);padding:0 15px}.dbtns .go{font-size:var(--f3)}}
+/* Arket får aldrig täcka huvudet: det är högst 56 % av skärmen, det nya i samlingen ligger på en rad och knapparna står kvar i nederkanten */
+@media(max-width:900px){dialog:not(.namn){max-height:56vh;max-height:56dvh}#dNya{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#dNya>*{flex:none}#dMsg{scroll-margin-bottom:140px}dialog:not(.namn) .dbtns{position:sticky;bottom:calc(-1*max(16px,env(safe-area-inset-bottom,0px)));background:var(--bg);margin-inline:-18px;padding:10px 18px max(16px,env(safe-area-inset-bottom,0px));margin-bottom:calc(-1*max(16px,env(safe-area-inset-bottom,0px)))}}
 @media(min-width:901px){dialog{margin-left:auto;margin-right:max(5vw,calc(50vw - 620px));box-shadow:8px 8px 0 var(--skugga)}}
 dialog label{display:block;font-weight:800;margin:18px 0 6px}
 dialog input,dialog textarea{font:700 var(--f3) Nunito,system-ui,sans-serif;width:100%;min-height:50px;padding:0 14px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink)}
@@ -335,8 +339,8 @@ footer .logo svg{display:block}
 @media(max-width:900px){#toast{bottom:auto;top:max(10px,env(safe-area-inset-top,0px))}}
 </style>
 <script>
-// Fem huvuden. Första gången slumpas ett fram, och sedan behåller besökaren det. Det sätts här, före bilden, så att rätt huvud syns direkt.
-(()=>{const H=['hallon','apelsin','paron','blabar','plommon'];let h=null;try{h=JSON.parse(localStorage.getItem('yr-huvud'))}catch(e){}if(!H.includes(h)){h=H[Math.floor(Math.random()*H.length)];try{localStorage.setItem('yr-huvud',JSON.stringify(h))}catch(e){}}document.documentElement.dataset.huvud=h})();
+// Fem huvuden. Första gången slumpas ett fram, och sedan behåller besökaren det. Blåbär lottas inte ut till nya besökare, men den som redan har det behåller det. Det sätts här, före bilden, så att rätt huvud syns direkt.
+(()=>{const H=['hallon','apelsin','paron','blabar','plommon'];let h=null;try{h=JSON.parse(localStorage.getItem('yr-huvud'))}catch(e){}if(!H.includes(h)){const L=H.filter(x=>x!=='blabar');h=L[Math.floor(Math.random()*L.length)];try{localStorage.setItem('yr-huvud',JSON.stringify(h))}catch(e){}}document.documentElement.dataset.huvud=h})();
 </script>
 </head>
 <body>
@@ -867,6 +871,8 @@ const fx=(()=>{
 const setQuiet=q=>{quiet=q;document.documentElement.classList.toggle('lugn',q);quietBtn.setAttribute('aria-pressed',q?'true':'false');try{localStorage.setItem('yr-lugnt',q?'1':'0')}catch(e){}fx.sync()};
 setQuiet(quiet);
 quietBtn.addEventListener('click',()=>setQuiet(!quiet));
+// Ändras systemets inställning för minskad rörelse medan sidan är öppen följer lugnt läge med
+if(RM.addEventListener)RM.addEventListener('change',()=>{setQuiet(RM.matches);showMode()});
 try{rec=parseFloat(localStorage.getItem('yr-basta'))||0}catch(e){}
 recEl.textContent=fmt(rec);
 // Handen visas för den som aldrig har rört huvudet och inte har något rekord. Radien följer scenens storlek.
@@ -1168,6 +1174,8 @@ go2.addEventListener('click',()=>goBtn.click());
 $('#dAgain').addEventListener('click',()=>{dlg.close();startRound(round?round.mode:mode)});
 $('#dClose').addEventListener('click',()=>dlg.close());
 $('#dByt').addEventListener('click',oppnaNamn);
+// Besked under rundans resultat rullas fram, så att de inte hamnar bakom knapparna i det låga arket på telefon
+if(window.MutationObserver)new MutationObserver(()=>{if(dMsg.textContent&&dlg.open&&!dlg.classList.contains('namn'))dMsg.scrollIntoView({block:'nearest'})}).observe(dMsg,{childList:true});
 dlg.addEventListener('close',()=>dlg.classList.remove('namn'));
 
 const better=(l,a,b)=>l==='pricka'?a<b:a>b;
